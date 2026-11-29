@@ -114,9 +114,9 @@ export const accountApi = {
     setSignedIn(false);
     return res;
   },
-  sendLink: (email: string) => call<{ ok: boolean }>('/api/cuenta/link', { email }),
+  sendLink: (email: string, destino?: 'exchange') => call<{ ok: boolean }>('/api/cuenta/link', { email, ...(destino === undefined ? {} : { destino }) }),
   /** Cuenta con solo el mail (quien regala con el código, sin passkey): manda el link para confirmarlo. */
-  registerMail: (email: string, idioma: string) => call<{ ok: boolean }>('/api/cuenta/registro-mail', { email, idioma, ...signupStats() }),
+  registerMail: (email: string, idioma: string, destino?: 'exchange') => call<{ ok: boolean }>('/api/cuenta/registro-mail', { email, idioma, ...signupStats(), ...(destino === undefined ? {} : { destino }) }),
   /** ¿Hay una sesión iniciada? (por ejemplo, abrió el link del mail en otra pestaña). */
   signedIn: async () => (await call<{ abierta: boolean }>('/api/cuenta/sesion')).abierta,
   redeemLink: async (token: string) => {

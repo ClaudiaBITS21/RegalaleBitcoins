@@ -955,6 +955,13 @@ try {
   await otraVisita.getByRole('heading').first().waitFor();
   await otraVisita.waitForTimeout(1500);
   if ((await otraVisita.locator('.franja-exchange').count()) > 0) fail('un exchange no aprobado se muestra');
+  // La cuenta del exchange: sin sesión pide solo el mail (sin passkey); con sesión, sus datos y la vista previa.
+  await otraVisita.goto(`${BASE}/exchange`);
+  await otraVisita.getByLabel('El mail de tu empresa').waitFor({ timeout: 15_000 });
+  await shot2(otraVisita, 'x2-alta');
+  await giver.goto(`${BASE}/exchange`);
+  await giver.getByText('Arriba de todas las páginas:').waitFor({ timeout: 15_000 });
+  await shot2(giver, 'x3-cuenta');
 
   if (problems.length > 0) fail(`problemas en el navegador:\n${problems.join('\n')}`);
   console.log(`OK: reclamo simulado de punta a punta. txid ${tx.txid}, comisión ${fee} sats, ${tx.vsize} vB.`);

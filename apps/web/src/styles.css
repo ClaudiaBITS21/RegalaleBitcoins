@@ -4029,3 +4029,5 @@ a.chip {
 .admin-item { padding: 14px; border: 2px solid var(--borde); border-radius: 14px; }
 .admin-item-cabeza { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .admin-acciones { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 10px 0; }
+.exchange-vista-titulo { margin: 8px 0 0; font-size: 1.1rem; }
+.exchange-vista-donde { margin: 0; font-size: 13px; font-weight: 700; color: var(--suave); }
