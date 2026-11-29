@@ -1,4 +1,4 @@
-import { decodeGiftFragment, openCard } from '@regalale/core';
+import { decodeGiftFragment, type Equivale, openCard } from '@regalale/core';
 import { useEffect, useState } from 'preact/hooks';
 import type { GiftView } from './api.ts';
 
@@ -10,7 +10,7 @@ import type { GiftView } from './api.ts';
 export async function openGiftCard(view: GiftView, seed: Uint8Array): Promise<GiftView> {
   if (view.tarjeta == null) return view;
   const card = await openCard(seed, view.direccion, view.tarjeta);
-  return { ...view, para: card.para, de: card.de, mensaje: card.mensaje };
+  return { ...view, para: card.para, de: card.de, mensaje: card.mensaje, equivale: card.equivale ?? null };
 }
 
 /** La semilla del regalo desde su link completo (lo que va después del #). */
@@ -29,18 +29,18 @@ export function seedFromLink(link: string): Uint8Array | null {
  * como vienen; los textos ya abiertos se conservan aunque la vista se actualice (estado, saldo).
  */
 export function useOpenedView(view: GiftView | null, seed: Uint8Array | null): GiftView | null {
-  const [card, setCard] = useState<{ key: string; para: string | null; de: string | null; mensaje: string } | null>(null);
+  const [card, setCard] = useState<{ key: string; para: string | null; de: string | null; mensaje: string; equivale: Equivale | null } | null>(null);
   const key = view?.tarjeta ?? '';
   useEffect(() => {
     if (view === null || view.tarjeta == null || seed === null || card?.key === key) return;
     let alive = true;
     openGiftCard(view, seed)
-      .then((v) => alive && setCard({ key, para: v.para, de: v.de, mensaje: v.mensaje }))
+      .then((v) => alive && setCard({ key, para: v.para, de: v.de, mensaje: v.mensaje, equivale: v.equivale ?? null }))
       .catch(() => undefined);
     return () => {
       alive = false;
     };
   }, [key, seed]);
   if (view === null) return null;
-  return card !== null && card.key === key ? { ...view, para: card.para, de: card.de, mensaje: card.mensaje } : view;
+  return card !== null && card.key === key ? { ...view, para: card.para, de: card.de, mensaje: card.mensaje, equivale: card.equivale } : view;
 }

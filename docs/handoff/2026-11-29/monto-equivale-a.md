@@ -4,10 +4,16 @@ Estado: INTEGRADO EN PARTE (commit 1a40775, PR #164).
 - Hecho: punto 1, íconos de trazo propios (remera, jean, zapatillas) en los montos sugeridos de 25,
   50 y 100, decorativos y sin texto de equivalencia (`apps/web/src/content/MontoIconos.tsx`). En
   pesos y en sats van en los mismos tres botones (25.000, 50.000, 100.000).
-- Pendiente: puntos 2 a 4 (descripción con artículo, foto y bloque en la página del regalo). Van en la
-  tarjeta cifrada con el link, así que cambian su formato (`docs/derivacion.md`, «Tarjeta») y la
-  herramienta sin conexión: se consulta antes. También quedan ABIERTOS los campos visibles o plegados,
-  el caso «solo foto», el completar con un toque y si se permite «una parte de…».
+- Decisiones de la responsable (29/11): 1a, la descripción va cifrada en la tarjeta; 1b, campos a la
+  vista (no plegados) en «Otro monto»; 1c, con foto y sin descripción dice «esto»; 1d, con 25, 50 y
+  100 no se ofrece nada (va directo, sin descripción ni foto); 1e, por encima del tope solo se avisa,
+  como siempre; 1f, se ve solo al abrir el regalo (ni WhatsApp ni mail).
+- Hecho (etapa 1, PR «Equivale a…: la descripción»): artículo (un · una · unos · unas; en inglés a ·
+  some) y texto de hasta 40 caracteres en «Otro monto», con el ejemplo y la vista previa; va dentro de
+  la tarjeta cifrada (`docs/derivacion.md`, «Tarjeta»); al abrir, el bloque debajo de la tarjeta; se
+  conserva al editar el mensaje desde «Mis regalos».
+- Pendiente (etapa 2): la foto opcional y el cambio de artículo con foto («estas zapatillas»,
+  «esto»).
 
 Idea y decisiones de Rodolfo, chat del 29/11/2026. **Reemplaza** a las versiones anteriores del mismo día (marcadas REEMPLAZADO). Lo marcado **ABIERTO** se consulta con él antes de implementar.
 

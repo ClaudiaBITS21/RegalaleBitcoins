@@ -4001,3 +4001,13 @@ a.chip {
 .contador-como { max-width: 560px; margin: 0 auto; text-align: left; }
 .contador-como summary { cursor: pointer; text-align: center; text-decoration: underline; color: var(--tinta); }
 .contador-como ul { padding-left: 20px; }
+
+/* «Equivale a…» (handoff 2026-11-29): campos en «Otro monto» y el bloque al abrir el regalo. */
+.equivale-campos { margin: 16px 0 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px; }
+.equivale-campos legend { padding: 0; font-weight: 700; }
+.equivale-fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+.equivale-articulos { display: flex; gap: 6px; }
+.equivale-articulos .unidad { min-height: 44px; padding: 6px 12px; }
+.equivale-texto { flex: 1 1 180px; margin: 0; }
+.equivale p { margin: 0; }
+.equivale { border: 2px dashed var(--borde); border-radius: 14px; padding: 12px 14px; }

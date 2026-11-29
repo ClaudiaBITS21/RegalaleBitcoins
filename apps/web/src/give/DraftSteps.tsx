@@ -12,6 +12,9 @@ import { Button, Notice, PlanesLink, StepTitle, useI18n } from '../ui.tsx';
 import type { Draft } from './GivePage.tsx';
 import { StylePicker } from './StylePicker.tsx';
 import { IconoMonto, iconosDeMontos } from '../content/MontoIconos.tsx';
+import { type Articulo, EQUIVALE_MAX, type Equivale } from '@regalale/core';
+import { articleChoices, articleLabel, SAMPLE_ARTICLE } from '../equivale.ts';
+import { EquivaleBlock } from './EquivaleBlock.tsx';
 
 export const LIMITS = { to: 30, from: 30, message: 280, messageWarn: 240 } as const;
 /** Techo de la beta, en dólares. El servidor lo vuelve a controlar. */
@@ -164,6 +167,7 @@ export function AmountStep({
   ceilingNote,
   perContribution = false,
   showValueOption = false,
+  equivaleOption = false,
   onNext,
 }: {
   draft: Draft;
@@ -178,7 +182,9 @@ export function AmountStep({
   perContribution?: boolean;
   /** En un regalo (no en una lista): el tilde de si quien recibe ve cuánto vale en plata. */
   showValueOption?: boolean;
-  onNext: (a: Picked & { showValue: boolean }) => void;
+  /** En un regalo: en «Otro monto», a qué equivale (handoff 2026-11-29). */
+  equivaleOption?: boolean;
+  onNext: (a: Picked & { showValue: boolean; equivale: Equivale | null }) => void;
 }) {
   const { t, lang } = useI18n();
   const [market, setMarket] = useState<Market | null>(null);
@@ -186,6 +192,8 @@ export function AmountStep({
   const [unit, setUnit] = useState<Unit | null>(null);
   const [choice, setChoice] = useState<Choice | null>(null);
   const [showValue, setShowValue] = useState(draft.showValue === true);
+  const [articulo, setArticulo] = useState<Articulo>(draft.equivale?.articulo ?? SAMPLE_ARTICLE[lang]);
+  const [objeto, setObjeto] = useState(draft.equivale?.texto ?? '');
 
   const load = async () => {
     setFailed(false);
@@ -258,7 +266,7 @@ export function AmountStep({
       class="paso"
       onSubmit={(e) => {
         e.preventDefault();
-        if (valid && picked !== null) onNext({ ...picked, showValue: showValueOption && showValue });
+        if (valid && picked !== null) onNext({ ...picked, showValue: showValueOption && showValue, equivale: equivaleOption && otro !== null && objeto.trim() !== '' ? { articulo, texto: objeto.trim() } : null });
       }}
     >
       <StepTitle>{t('regalar.cuanto.titulo')}</StepTitle>
@@ -311,6 +319,38 @@ export function AmountStep({
             />
           </label>
           {unit === 'SAT' && <small class="texto-suave">{t('regalar.cuanto.queEsSat')}</small>}
+          {/* «Equivale a…» a la vista (decisión de la responsable, 29/11): solo en «Otro monto». */}
+          {equivaleOption && (
+            <fieldset class="equivale-campos">
+              <legend>{t('regalar.equivale.titulo')}</legend>
+              <small class="texto-suave">{t('regalar.equivale.ayuda')}</small>
+              <div class="equivale-fila">
+                <div class="equivale-articulos" role="group" aria-label={t('regalar.equivale.articulo')}>
+                  {articleChoices(lang).map((a) => (
+                    <button type="button" key={a} class={`unidad${articulo === a ? ' elegida' : ''}`} aria-pressed={articulo === a} onClick={() => setArticulo(a)}>
+                      {articleLabel(lang, a)}
+                    </button>
+                  ))}
+                </div>
+                <label class="campo equivale-texto">
+                  <input
+                    type="text"
+                    aria-label={t('regalar.equivale.texto')}
+                    maxLength={EQUIVALE_MAX}
+                    autocomplete="off"
+                    placeholder={t('regalar.equivale.placeholder')}
+                    value={objeto}
+                    onInput={(e) => setObjeto((e.currentTarget as HTMLInputElement).value.slice(0, EQUIVALE_MAX))}
+                  />
+                </label>
+              </div>
+              <small class="texto-suave">{t('regalar.equivale.vista')}</small>
+              <EquivaleBlock
+                equivale={objeto.trim() === '' ? { articulo: SAMPLE_ARTICLE[lang], texto: t('regalar.equivale.placeholder') } : { articulo, texto: objeto.trim() }}
+                de={draft.from}
+              />
+            </fieldset>
+          )}
         </div>
       )}
       {picked !== null && problem === null && (

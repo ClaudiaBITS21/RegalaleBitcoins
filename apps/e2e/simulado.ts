@@ -290,6 +290,11 @@ try {
   await page.getByLabel('Monto', { exact: true }).fill('30,5');
   await page.getByText('Vas a regalar 30.500 sats.').waitFor();
   await page.getByText('Hoy equivale a US$ 30,50.').waitFor();
+  // «Equivale a…» (29/11): en «Otro monto», a la vista, con el ejemplo y después la vista previa real.
+  await page.getByText('Rodo pensó en regalarte unas zapatillas Adidas… pero prefirió regalarte su valor en bitcoin.').waitFor();
+  await page.getByRole('button', { name: 'unas', exact: true }).click();
+  await page.getByLabel('Qué es').fill('zapatillas Adidas Samba');
+  await page.getByText('Rodo pensó en regalarte unas zapatillas Adidas Samba… pero prefirió regalarte su valor en bitcoin.').waitFor();
   await shot('r3-cuanto');
   await page.getByRole('button', { name: 'Seguir' }).click();
 
@@ -423,6 +428,8 @@ try {
   receiver.on('pageerror', (e) => problems.push(`error de página (recibe): ${e.message}`));
   await receiver.goto(giftLink);
   await receiver.getByRole('heading', { name: 'Rodo te deu um presente' }).waitFor();
+  // El «equivale a…» viaja cifrado en la tarjeta y aparece solo al abrir (en el idioma de quien recibe).
+  await receiver.getByText('Rodo pensou em te dar umas zapatillas Adidas Samba… mas preferiu te dar o valor em bitcoin.').waitFor();
   // Sin el tilde de mostrar el valor: ni sats ni plata.
   if ((await receiver.getByText(/\bsats\b|US\$/).count()) > 0) fail('quien recibe ve un monto sin que quien regala lo eligiera');
   await receiver.getByRole('button', { name: 'Receber meu presente' }).click();
@@ -434,6 +441,10 @@ try {
   await receiver.getByRole('button', { name: 'Continuar' }).click();
   await receiver.getByRole('button', { name: 'Receber', exact: true }).click();
   await receiver.getByRole('heading', { name: 'Pronto!' }).waitFor();
+  // El agradecimiento para copiar, con la descripción (redacción B de la responsable).
+  const gracias = await receiver.locator('.agradecer textarea').inputValue();
+  if (gracias !== 'Obrigado, Rodo! Adorei a ideia das zapatillas Adidas Samba, e ainda mais que fosse em bitcoin! 🤣') fail(`agradecimiento inesperado: ${gracias}`);
+  await shot2(receiver, 'r7-agradecer');
   if ((chain.broadcasts.length as number) !== 2) fail(`se esperaban 2 difusiones y hubo ${chain.broadcasts.length}`);
   const tx2 = inspectTransaction(chain.broadcasts[1] as string);
   if (tx2.inputs.length !== 2) fail('el barrido del regalo nuevo no gasta los dos pagos');
@@ -914,7 +925,7 @@ try {
 
   if (problems.length > 0) fail(`problemas en el navegador:\n${problems.join('\n')}`);
   console.log(`OK: reclamo simulado de punta a punta. txid ${tx.txid}, comisión ${fee} sats, ${tx.vsize} vB.`);
-  console.log(`OK: regalar en 5 pasos, pago en dos partes, link y palabras en portugués, reclamo. txid ${tx2.txid}.`);
+  console.log(`OK: regalar en 5 pasos, pago en dos partes, «equivale a…» cifrado en la tarjeta, link y palabras en portugués, reclamo y agradecimiento. txid ${tx2.txid}.`);
   console.log('OK: paso 4 con passkey (PRF), bóveda cifrada, panel reconstruye link y palabras, tarjeta en PDF desde «Mis regalos», reingreso con passkey; passkey que no abre la bóveda (QR) se repara vinculando el celu o con las 12 palabras.');
   console.log('OK: lista de regalos con vpub, invitado paga a una dirección de la llave, ve solo su aporte, el panel lo muestra.');
   console.log('OK: lista con semilla nueva: 12 palabras verificadas en el navegador, al servidor solo la llave pública.');

@@ -6,8 +6,8 @@ import { SiteFooter, SiteHeader, useI18n } from './ui.tsx';
 // en castellano y escrita sin vos ni tú, para que valga con los dos tratos. Si cambia lo que se
 // guarda o con quién se comparte, esta página cambia con el mismo PR.
 
-// Versión del embudo por campaña (Claudia, 24/11/2026; antes, etapa de privacidad B, C y D del 08/11).
-const VERSION = '24 de noviembre de 2026';
+// Versión del «equivale a…» cifrado en la tarjeta (29/11/2026; antes, embudo por campaña del 24/11).
+const VERSION = '29 de noviembre de 2026';
 const CONTACTO = 'hola@regalalebitcoin.com';
 
 export function PrivacyPage() {
@@ -34,7 +34,7 @@ export function PrivacyPage() {
           <h2>En pocas palabras</h2>
           <ul>
             <li>
-              <strong>No sabemos para quién es cada regalo ni quién lo mandó.</strong> El nombre, quién lo manda y el mensaje se cifran en el navegador con la clave del link.
+              <strong>No sabemos para quién es cada regalo ni quién lo mandó.</strong> El nombre, quién lo manda, el mensaje y a qué equivale el monto se cifran en el navegador con la clave del link.
             </li>
             <li>
               <strong>El historial de regalos es de cada persona.</strong> Se guarda en su cuenta cifrado con su código de 12 palabras: lo ve completo en «Mis regalos», pero nosotros
@@ -83,7 +83,7 @@ export function PrivacyPage() {
             </li>
             <li>
               <strong>Regalos:</strong> la dirección bitcoin, la ocasión, el idioma, el monto, el estilo de la tarjeta y la imagen propia si se sube
-              una (se achica y se le sacan los datos ocultos, como la ubicación, en el propio teléfono antes de enviarla). También su estado y las transacciones, que son públicas en la red de bitcoin. El nombre de quien recibe, quién lo manda y el mensaje se cifran en el navegador con una clave que va en el link del regalo: los guardamos así y no los podemos leer (los regalos anteriores al 8 de noviembre de 2026 se cifran cuando quien regala entra a «Mis regalos»). Cuando
+              una (se achica y se le sacan los datos ocultos, como la ubicación, en el propio teléfono antes de enviarla). También su estado y las transacciones, que son públicas en la red de bitcoin. El nombre de quien recibe, quién lo manda, el mensaje y, si quien regala lo cuenta, a qué objeto equivale el monto se cifran en el navegador con una clave que va en el link del regalo: los guardamos así y no los podemos leer (los regalos anteriores al 8 de noviembre de 2026 se cifran cuando quien regala entra a «Mis regalos»). Cuando
               el regalo se abre, no anotamos a qué billetera fue (la red de bitcoin lo muestra, como toda transacción). Si quien lo abre elige esperar a que baje la comisión, guardamos el
               envío ya firmado solo hasta mandarlo a la red; después se borra.
             </li>

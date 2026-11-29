@@ -91,5 +91,5 @@ export {
   type RecoveryPsbtOptions,
   sealRecoveryKey,
 } from './recovery.ts';
-export { CARD_VERSION, type CardText, isSealedCard, openCard, sealCard } from './card.ts';
+export { ARTICULOS, type Articulo, CARD_VERSION, type CardText, EQUIVALE_MAX, type Equivale, isSealedCard, openCard, sealCard } from './card.ts';
 export { editKeyHash, giftEditKey, GIFT_LIST_VERSION, type GiftListEntry, isSealedGiftList, openGiftList, sealGiftList } from './giftlist.ts';
