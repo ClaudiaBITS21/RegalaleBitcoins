@@ -1,6 +1,6 @@
 # Handoff 29/11/2026 (FINAL v3): el monto "equivale a…"
 
-Estado: INTEGRADO EN PARTE (PR «Handoffs del 29/11: contador, comparativa, íconos de montos y agradecimiento»).
+Estado: INTEGRADO EN PARTE (commit 1a40775, PR #164).
 - Hecho: punto 1, íconos de trazo propios (remera, jean, zapatillas) en los montos sugeridos de 25,
   50 y 100, decorativos y sin texto de equivalencia (`apps/web/src/content/MontoIconos.tsx`). En
   pesos y en sats van en los mismos tres botones (25.000, 50.000, 100.000).
