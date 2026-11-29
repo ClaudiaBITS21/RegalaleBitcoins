@@ -94,7 +94,7 @@ const post = (path: string, body: unknown) =>
 describe('API del reclamo', () => {
   before(async () => {
     sql = connect(DB);
-    await sql`drop table if exists contador, embudo_semana, topes_diarios, claves, compras_historial, compras, denuncias, vinculos, bovedas_extra, cupon_usos, cupones_vistas, cupones_logos, cupones, altas_semana, cupon_lotes, admins, vistas, arrepentimientos, registro_admin, pagos, movimientos, planes, productos, ajustes, transferencias, aportes, listas, imagenes, difusiones, regalos, enlaces, desafios, sesiones, credenciales, usuarios, migraciones cascade`;
+    await sql`drop table if exists fotos_equivale, contador, embudo_semana, topes_diarios, claves, compras_historial, compras, denuncias, vinculos, bovedas_extra, cupon_usos, cupones_vistas, cupones_logos, cupones, altas_semana, cupon_lotes, admins, vistas, arrepentimientos, registro_admin, pagos, movimientos, planes, productos, ajustes, transferencias, aportes, listas, imagenes, difusiones, regalos, enlaces, desafios, sesiones, credenciales, usuarios, migraciones cascade`;
     await sql`drop function if exists movimientos_sin_cambios()`;
     await sql`drop function if exists nuevo_corto_cupon()`;
     await migrate(sql);
@@ -451,6 +451,16 @@ describe('API para regalar', () => {
     assert.match(img.headers.get('content-security-policy') ?? '', /sandbox/);
     assert.deepEqual(Buffer.from(await img.arrayBuffer()), webp);
     assert.equal((await app.request(`/api/gifts/${plain.id}/imagen`)).status, 404);
+    // Foto del «equivale a…» (29/11): aparte de la imagen de la tarjeta, con las mismas reglas.
+    assert.equal((await post('/api/gifts', nuevo(5, { fotoEquivale: svg.toString('base64') }))).status, 400);
+    const conFoto = (await (await post('/api/gifts', nuevo(5, { fotoEquivale: webp.toString('base64') }))).json()) as { id: string };
+    assert.equal(((await (await app.request(`/api/gifts/${conFoto.id}`)).json()) as { foto: boolean }).foto, true);
+    assert.equal(((await (await app.request(`/api/gifts/${plain.id}`)).json()) as { foto: boolean }).foto, false);
+    const foto = await app.request(`/api/gifts/${conFoto.id}/foto`);
+    assert.equal(foto.headers.get('content-type'), 'image/webp');
+    assert.match(foto.headers.get('content-security-policy') ?? '', /sandbox/);
+    assert.deepEqual(Buffer.from(await foto.arrayBuffer()), webp);
+    assert.equal((await app.request(`/api/gifts/${plain.id}/foto`)).status, 404);
   });
 
   it('una dirección con movimientos previos cuenta como usada (base perdida o restaurada)', async () => {

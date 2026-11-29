@@ -82,8 +82,8 @@ export function PrivacyPage() {
               guardamos ese paquete, que no podemos abrir, hasta que la compu lo recibe o pasan 10 minutos.
             </li>
             <li>
-              <strong>Regalos:</strong> la dirección bitcoin, la ocasión, el idioma, el monto, el estilo de la tarjeta y la imagen propia si se sube
-              una (se achica y se le sacan los datos ocultos, como la ubicación, en el propio teléfono antes de enviarla). También su estado y las transacciones, que son públicas en la red de bitcoin. El nombre de quien recibe, quién lo manda, el mensaje y, si quien regala lo cuenta, a qué objeto equivale el monto se cifran en el navegador con una clave que va en el link del regalo: los guardamos así y no los podemos leer (los regalos anteriores al 8 de noviembre de 2026 se cifran cuando quien regala entra a «Mis regalos»). Cuando
+              <strong>Regalos:</strong> la dirección bitcoin, la ocasión, el idioma, el monto, el estilo de la tarjeta, la imagen propia si se sube
+              una y la foto de a qué equivale el monto si se suma una (las dos se achican y se les sacan los datos ocultos, como la ubicación, en el propio teléfono antes de enviarlas). También su estado y las transacciones, que son públicas en la red de bitcoin. El nombre de quien recibe, quién lo manda, el mensaje y, si quien regala lo cuenta, a qué objeto equivale el monto se cifran en el navegador con una clave que va en el link del regalo: los guardamos así y no los podemos leer (los regalos anteriores al 8 de noviembre de 2026 se cifran cuando quien regala entra a «Mis regalos»). Cuando
               el regalo se abre, no anotamos a qué billetera fue (la red de bitcoin lo muestra, como toda transacción). Si quien lo abre elige esperar a que baje la comisión, guardamos el
               envío ya firmado solo hasta mandarlo a la red; después se borra.
             </li>

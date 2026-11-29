@@ -295,6 +295,9 @@ try {
   await page.getByRole('button', { name: 'unas', exact: true }).click();
   await page.getByLabel('Qué es').fill('zapatillas Adidas Samba');
   await page.getByText('Rodo pensó en regalarte unas zapatillas Adidas Samba… pero prefirió regalarte su valor en bitcoin.').waitFor();
+  // Con foto (etapa 2), el artículo pasa a «estas».
+  await page.locator('.equivale-foto-acciones input[type=file]').setInputFiles({ name: 'zapas.png', mimeType: 'image/png', buffer: testPng(1200, 900) });
+  await page.getByText('Rodo pensó en regalarte estas zapatillas Adidas Samba… pero prefirió regalarte su valor en bitcoin.').waitFor({ timeout: 10_000 });
   await shot('r3-cuanto');
   await page.getByRole('button', { name: 'Seguir' }).click();
 
@@ -429,7 +432,9 @@ try {
   await receiver.goto(giftLink);
   await receiver.getByRole('heading', { name: 'Rodo te deu um presente' }).waitFor();
   // El «equivale a…» viaja cifrado en la tarjeta y aparece solo al abrir (en el idioma de quien recibe).
-  await receiver.getByText('Rodo pensou em te dar umas zapatillas Adidas Samba… mas preferiu te dar o valor em bitcoin.').waitFor();
+  await receiver.getByText('Rodo pensou em te dar estas zapatillas Adidas Samba… mas preferiu te dar o valor em bitcoin.').waitFor();
+  if (!(await receiver.locator('.equivale-foto').evaluate((img) => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0))) fail('la foto del «equivale a…» no se ve');
+  await shot2(receiver, 'r7-equivale');
   // Sin el tilde de mostrar el valor: ni sats ni plata.
   if ((await receiver.getByText(/\bsats\b|US\$/).count()) > 0) fail('quien recibe ve un monto sin que quien regala lo eligiera');
   await receiver.getByRole('button', { name: 'Receber meu presente' }).click();

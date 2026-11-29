@@ -15,6 +15,7 @@ import { IconoMonto, iconosDeMontos } from '../content/MontoIconos.tsx';
 import { type Articulo, EQUIVALE_MAX, type Equivale } from '@regalale/core';
 import { articleChoices, articleLabel, SAMPLE_ARTICLE } from '../equivale.ts';
 import { EquivaleBlock } from './EquivaleBlock.tsx';
+import { type ProcessedImage, processOwnImage } from './ownImage.ts';
 
 export const LIMITS = { to: 30, from: 30, message: 280, messageWarn: 240 } as const;
 /** Techo de la beta, en dólares. El servidor lo vuelve a controlar. */
@@ -184,7 +185,7 @@ export function AmountStep({
   showValueOption?: boolean;
   /** En un regalo: en «Otro monto», a qué equivale (handoff 2026-11-29). */
   equivaleOption?: boolean;
-  onNext: (a: Picked & { showValue: boolean; equivale: Equivale | null }) => void;
+  onNext: (a: Picked & { showValue: boolean; equivale: Equivale | null; equivalePhoto: ProcessedImage | null }) => void;
 }) {
   const { t, lang } = useI18n();
   const [market, setMarket] = useState<Market | null>(null);
@@ -194,6 +195,21 @@ export function AmountStep({
   const [showValue, setShowValue] = useState(draft.showValue === true);
   const [articulo, setArticulo] = useState<Articulo>(draft.equivale?.articulo ?? SAMPLE_ARTICLE[lang]);
   const [objeto, setObjeto] = useState(draft.equivale?.texto ?? '');
+  const [photo, setPhoto] = useState<ProcessedImage | null>(draft.equivalePhoto ?? null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState(false);
+  const uploadPhoto = async (file: File | undefined) => {
+    if (file === undefined) return;
+    setPhotoBusy(true);
+    setPhotoError(false);
+    try {
+      setPhoto(await processOwnImage(file));
+    } catch {
+      setPhotoError(true);
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
 
   const load = async () => {
     setFailed(false);
@@ -266,7 +282,7 @@ export function AmountStep({
       class="paso"
       onSubmit={(e) => {
         e.preventDefault();
-        if (valid && picked !== null) onNext({ ...picked, showValue: showValueOption && showValue, equivale: equivaleOption && otro !== null && objeto.trim() !== '' ? { articulo, texto: objeto.trim() } : null });
+        if (valid && picked !== null) onNext({ ...picked, showValue: showValueOption && showValue, equivale: equivaleOption && otro !== null && objeto.trim() !== '' ? { articulo, texto: objeto.trim() } : null, equivalePhoto: equivaleOption && otro !== null ? photo : null });
       }}
     >
       <StepTitle>{t('regalar.cuanto.titulo')}</StepTitle>
@@ -344,10 +360,34 @@ export function AmountStep({
                   />
                 </label>
               </div>
+              <div class="equivale-foto-acciones">
+                <label class="boton boton-contorno">
+                  {photoBusy ? t('regalar.ia.procesando') : t(photo === null ? 'regalar.equivale.foto' : 'regalar.equivale.fotoCambiar')}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    class="visualmente-oculto"
+                    disabled={photoBusy}
+                    onChange={(e) => {
+                      const input = e.currentTarget as HTMLInputElement;
+                      void uploadPhoto(input.files?.[0]);
+                      input.value = '';
+                    }}
+                  />
+                </label>
+                {photo !== null && (
+                  <button type="button" class="boton-texto" onClick={() => setPhoto(null)}>
+                    {t('regalar.equivale.fotoQuitar')}
+                  </button>
+                )}
+              </div>
+              {photoError && <Notice kind="error">{t('regalar.ia.error')}</Notice>}
+              {photo !== null && <small class="texto-suave">{t('regalar.ia.aviso')}</small>}
               <small class="texto-suave">{t('regalar.equivale.vista')}</small>
               <EquivaleBlock
-                equivale={objeto.trim() === '' ? { articulo: SAMPLE_ARTICLE[lang], texto: t('regalar.equivale.placeholder') } : { articulo, texto: objeto.trim() }}
+                equivale={objeto.trim() !== '' ? { articulo, texto: objeto.trim() } : photo === null ? { articulo: SAMPLE_ARTICLE[lang], texto: t('regalar.equivale.placeholder') } : null}
                 de={draft.from}
+                photo={photo?.dataUrl ?? null}
               />
             </fieldset>
           )}

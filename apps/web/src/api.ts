@@ -18,6 +18,8 @@ export interface GiftView {
   readonly tarjeta?: string | null;
   /** A qué equivale el monto (va dentro de la tarjeta cifrada; solo en el navegador, al abrirla). */
   readonly equivale?: Equivale | null;
+  /** Si el regalo trae foto del «equivale a…» (en /api/gifts/:id/foto). */
+  readonly foto?: boolean;
   readonly imagen: number;
   /** Estilo de la tarjeta (ilustracion, mano, elegante, propia). Falta en regalos viejos. */
   readonly estilo?: string;
@@ -55,6 +57,8 @@ export interface NewGift {
   readonly estilo?: string;
   /** Base64 de la imagen propia (solo con estilo 'propia'). */
   readonly imagenPropia?: string;
+  /** Foto del «equivale a…» en base64 (opcional). */
+  readonly fotoEquivale?: string;
   /** Imagen para compartir el link (JPEG en base64; give/vistaCompartir.ts). */
   readonly vista?: string;
   readonly moneda: 'USD' | 'ARS' | 'SAT';

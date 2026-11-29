@@ -5,7 +5,7 @@ import { Hono } from 'hono';
 import { type ArsPriceClient, ChainError, type ChainClient, type PriceClient, type Utxo } from './chain.ts';
 import type { Sql } from './db.ts';
 import { processPending } from './broadcaster.ts';
-import { CARD_STYLES, type CardStyle, clearClaim, findGift, findOwnImage, type OwnImage, type Gift, insertGift, isDuplicateAddress, pendingFor, recordClaim, schedulePending } from './gifts.ts';
+import { CARD_STYLES, type CardStyle, clearClaim, findGift, findEquivalePhoto, findOwnImage, hasEquivalePhoto, type OwnImage, type Gift, insertGift, isDuplicateAddress, pendingFor, recordClaim, schedulePending } from './gifts.ts';
 import { RateLimiter } from './ratelimit.ts';
 import { parsePreview, registerShareRoutes } from './share.ts';
 import { ApiError } from './errors.ts';
@@ -364,6 +364,8 @@ export function createApp(deps: AppDeps): Hono {
       mensaje: gift.message,
       // Tarjeta cifrada con el link (08/11/2026): la abre el navegador; entonces para/de/mensaje van vacíos.
       tarjeta: gift.card,
+      // Si quien regala sumó una foto al «equivale a…» (29/11): se ve en /api/gifts/:id/foto.
+      foto: await hasEquivalePhoto(sql, gift.id),
       imagen: gift.image,
       estilo: gift.style,
       direccion: gift.address,
@@ -426,6 +428,18 @@ export function createApp(deps: AppDeps): Hono {
     const txids = [...new Set(utxos.map((u) => u.txid))];
     const raw = new Map(await Promise.all(txids.map(async (t) => [t, await chain.txHex(t)] as const)));
     return c.json({ utxos: utxos.map((u) => ({ txid: u.txid, vout: u.vout, rawTx: raw.get(u.txid) })) });
+  });
+
+  /** Foto del «equivale a…»: como la imagen propia, nunca cambia y se sirve como archivo inerte. */
+  app.get('/api/gifts/:id/foto', async (c) => {
+    const image = await findEquivalePhoto(sql, c.req.param('id'));
+    if (image === null) throw new ApiError(404, 'regalo_no_encontrado');
+    return c.body(image.data as Uint8Array<ArrayBuffer>, 200, {
+      'content-type': image.type,
+      'cache-control': 'public, max-age=31536000, immutable',
+      'content-security-policy': "default-src 'none'; sandbox",
+      'content-disposition': 'inline',
+    });
   });
 
   /** Imagen propia de la tarjeta: nunca cambia, se sirve como archivo inerte. */
@@ -544,6 +558,7 @@ function parseNewGift(body: unknown, network: Network): ParsedGift {
   if (b.moneda !== 'USD' && b.moneda !== 'ARS' && b.moneda !== 'SAT') throw new ApiError(400, 'monto_invalido');
   const style: CardStyle = b.estilo === undefined ? 'ilustracion' : (CARD_STYLES as readonly unknown[]).includes(b.estilo) ? (b.estilo as CardStyle) : badRequest();
   const ownImage = style === 'propia' ? parseOwnImage(b.imagenPropia) : null;
+  const equivalePhoto = b.fotoEquivale === undefined || b.fotoEquivale === null ? null : parseOwnImage(b.fotoEquivale);
   if (typeof b.monto !== 'number' || !Number.isFinite(b.monto) || b.monto <= 0) throw new ApiError(400, 'monto_invalido');
   return {
     address,
@@ -557,6 +572,7 @@ function parseNewGift(body: unknown, network: Network): ParsedGift {
     image: b.imagen,
     style,
     ownImage,
+    equivalePhoto,
     // Imagen para compartir el link (opcional: los navegadores que no la arman siguen igual).
     preview: b.vista === undefined ? null : parsePreview(b.vista),
     currency: b.moneda,
