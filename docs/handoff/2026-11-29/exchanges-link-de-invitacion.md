@@ -1,6 +1,6 @@
 # Handoff 29/11/2026: exchanges — link de invitación (versión gratis) — v2
 
-Estado: INTEGRADO EN PARTE (PR «Exchanges: link de invitación, versión gratis»). Plan en
+Estado: INTEGRADO EN PARTE (commit 88c5797, PR #173). Plan en
 `docs/analisis/2026-11-29-plan-exchanges.md`; E1 a E7 aprobados por la responsable el 29/11.
 - Hecho: etapas 3.1 a 3.6 del plan (cuenta del exchange en /exchange, aprobación desde el admin,
   link /de/<slug>, franja «Te invita…», primero en «¿No tenés bitcoin?», solo en sus países, el
