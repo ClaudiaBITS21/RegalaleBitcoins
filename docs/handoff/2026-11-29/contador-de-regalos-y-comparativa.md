@@ -1,6 +1,6 @@
 # Handoff 29/11/2026 (FINAL): contador "regalos realizados, medidos en sats" + comparativa
 
-Estado: INTEGRADO EN PARTE (PR «Handoffs del 29/11: contador, comparativa, íconos de montos y agradecimiento»).
+Estado: INTEGRADO EN PARTE (commit 1a40775, PR #164).
 - Hecho: contador del lado del servidor (`apps/api/src/contador.ts`, migración 044): suma depósitos a
   regalos y aportes en bitcoin al verlos en la red, transferencias recibidas al precio del día con tope
   de USD 250, carga inicial de todo lo anterior, marca de «ya contado», nunca resta; `GET
