@@ -4011,3 +4011,5 @@ a.chip {
 .equivale-texto { flex: 1 1 180px; margin: 0; }
 .equivale p { margin: 0; }
 .equivale { border: 2px dashed var(--borde); border-radius: 14px; padding: 12px 14px; }
+.equivale-foto { display: block; width: 100%; max-width: 360px; margin: 0 auto 10px; border-radius: 10px; }
+.equivale-foto-acciones { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }

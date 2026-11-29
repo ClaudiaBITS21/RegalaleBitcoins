@@ -332,7 +332,7 @@ function GiftCard({ gift, onReceive, onReload }: { gift: GiftView; onReceive: ()
           {before !== null && <p class="tarjeta-valor">{t('reclamo.valor', { valor: before })}</p>}
         </div>
       </article>
-      {gift.equivale != null && <EquivaleBlock equivale={gift.equivale} de={gift.de} />}
+      <EquivaleBlock equivale={gift.equivale ?? null} de={gift.de} photo={gift.foto === true ? `/api/gifts/${gift.id}/foto` : null} />
       {/* Sin sats ni cuentas (Claudia, 25/10): lo que le llegó es lo que le llegó. En plata, solo si quien regala quiso. */}
       {valueLine !== null && (
         <div class="caja monto">

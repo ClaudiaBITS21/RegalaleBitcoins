@@ -61,6 +61,8 @@ export interface NewGift {
   readonly style?: CardStyle;
   /** Solo con style 'propia'. */
   readonly ownImage?: OwnImage | null;
+  /** Foto del «equivale a…» (opcional, aparte de la imagen de la tarjeta). */
+  readonly equivalePhoto?: OwnImage | null;
   /** Imagen para compartir el link (JPEG; ver share.ts). */
   readonly preview?: Uint8Array | null;
   readonly currency?: string | null;
@@ -157,9 +159,24 @@ export async function insertGift(sql: Sql, g: NewGift): Promise<Gift> {
     if (g.ownImage != null) {
       await tx`insert into imagenes (regalo_id, tipo, datos) values (${gift.id}, ${g.ownImage.type}, ${Buffer.from(g.ownImage.data)})`;
     }
+    if (g.equivalePhoto != null) {
+      await tx`insert into fotos_equivale (regalo_id, tipo, datos) values (${gift.id}, ${g.equivalePhoto.type}, ${Buffer.from(g.equivalePhoto.data)})`;
+    }
     if (g.preview != null) await tx`insert into vistas (regalo_id, datos) values (${gift.id}, ${Buffer.from(g.preview)})`;
     return gift;
   }) as Promise<Gift>;
+}
+
+/** Foto del «equivale a…» de un regalo, si tiene. */
+export async function findEquivalePhoto(sql: Sql, id: string): Promise<OwnImage | null> {
+  if (!GIFT_ID.test(id)) return null;
+  const [r] = await sql<{ tipo: OwnImage['type']; datos: Buffer }[]>`select tipo, datos from fotos_equivale where regalo_id = ${id}`;
+  return r === undefined ? null : { type: r.tipo, data: new Uint8Array(r.datos) };
+}
+
+export async function hasEquivalePhoto(sql: Sql, id: string): Promise<boolean> {
+  const [r] = await sql<{ n: number }[]>`select 1 as n from fotos_equivale where regalo_id = ${id}`;
+  return r !== undefined;
 }
 
 export async function findOwnImage(sql: Sql, id: string): Promise<OwnImage | null> {

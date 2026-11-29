@@ -50,6 +50,10 @@ export function articleChoices(lang: UiLang): readonly Articulo[] {
 
 export const articleLabel = (lang: UiLang, a: Articulo): string => FORMAS[lang][a].indefinido;
 
+/** Con foto y sin descripción (decisión de la responsable, 29/11): «esto». */
+const ESTO: Readonly<Record<UiLang, string>> = { es: 'esto', pt: 'isto', en: 'this', it: 'questo' };
+export const thisThing = (lang: UiLang): string => ESTO[lang];
+
 /** «unas zapatillas Adidas» (sin foto) o «estas zapatillas Adidas» (con foto). */
 export function objectText(lang: UiLang, e: Equivale, withPhoto: boolean): string {
   const f = FORMAS[lang][e.articulo];

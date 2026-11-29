@@ -63,6 +63,8 @@ export interface Draft {
   showValue: boolean;
   /** A qué equivale el monto (handoff 2026-11-29): va dentro de la tarjeta cifrada. */
   equivale?: Equivale | null;
+  /** Foto opcional del «equivale a…», ya procesada en el navegador. */
+  equivalePhoto?: ProcessedImage | null;
 }
 
 /** Un regalo ya registrado y esperando (o con) su pago. */
@@ -126,6 +128,7 @@ async function register(session: Session, draft: Draft, network: Network): Promi
         imagen: 1, // una sola imagen por estilo; el campo queda por compatibilidad
         estilo: draft.style,
         ...(draft.style === 'propia' && draft.ownImage !== null ? { imagenPropia: draft.ownImage.base64 } : {}),
+        ...(draft.equivalePhoto != null ? { fotoEquivale: draft.equivalePhoto.base64 } : {}),
         ...(vista === null ? {} : { vista }),
         moneda: draft.currency,
         monto: draft.amount,
@@ -375,7 +378,7 @@ export function GivePage() {
 
   const another = () => {
     setGift(null);
-    setDraft((d) => ({ ...d, occasion: '', occasionFree: '', to: '', message: '', example: null, undo: null, style: 'ilustracion', ownImage: null, amount: 0, sats: 0n, showValue: false, equivale: null }));
+    setDraft((d) => ({ ...d, occasion: '', occasionFree: '', to: '', message: '', example: null, undo: null, style: 'ilustracion', ownImage: null, amount: 0, sats: 0n, showValue: false, equivale: null, equivalePhoto: null }));
     restart('ocasion');
   };
 
