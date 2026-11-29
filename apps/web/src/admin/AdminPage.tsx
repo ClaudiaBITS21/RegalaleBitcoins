@@ -270,6 +270,13 @@ export function AdminPage() {
           <Tile label="Pagados" value={n(paid)} detail={`${pct(paid, data.regalos.muestra)} de los creados`} />
           <Tile label="Abiertos (reclamados)" value={n(opened)} detail={`${pct(opened, paid)} de los pagados`} />
           <Tile label="Recibido en regalos" value={sats(data.sats.recibidos)} detail={`Todavía en regalos: ${sats(data.sats.enRegalos)}`} />
+          {data.contador !== undefined && (
+            <Tile
+              label="Contador de regalos realizados"
+              value={sats(data.contador.total)}
+              detail={`Regalos ${sats(data.contador.regalos)} · aportes en bitcoin ${sats(data.contador.aportes)} · transferencias ${sats(data.contador.transferencias)} · ${data.contador.hito === null ? 'todavía no se publica (piso: 1,05 millones)' : `en la web: más de ${sats(data.contador.hito)}`}`}
+            />
+          )}
         </div>
         {data.regalos.parcial && <Notice>Estados y montos de los {n(data.regalos.muestra)} regalos más recientes.</Notice>}
         <Days data={data.porDia} />

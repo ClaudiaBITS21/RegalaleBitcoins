@@ -1,7 +1,7 @@
 {
   "version": 1,
   "locale": "es-AR",
-  "relevado": "2026-10",
+  "relevado": "2026-11",
   "kicker": "Comparativa",
   "titulo": "¿En qué se diferencia *Regalale Bitcoin*?",
   "bajada": "Hay muchas formas de regalar bitcoin, pero ninguna tan cómoda y humanizada como *Regalale Bitcoin*.",
@@ -100,7 +100,7 @@
       "nosotros": "si",
       "valores": {
         "gift_cards": "si",
-        "vouchers_ln": "no",
+        "vouchers_ln": "parcial",
         "tarjetas_fisicas": "no",
         "hacerlo_vos": "parcial"
       }
@@ -160,7 +160,7 @@
       "nosotros": "si",
       "valores": {
         "gift_cards": "si",
-        "vouchers_ln": "no",
+        "vouchers_ln": "parcial",
         "tarjetas_fisicas": "no",
         "hacerlo_vos": "no"
       }
@@ -196,7 +196,7 @@
       "nosotros": "si",
       "valores": {
         "gift_cards": "no",
-        "vouchers_ln": "si",
+        "vouchers_ln": "parcial",
         "tarjetas_fisicas": "no",
         "hacerlo_vos": "no"
       }
@@ -237,5 +237,5 @@
     }
   },
   "cta": "Regalá bitcoin de verdad",
-  "pie": "Relevamiento propio con información pública, octubre de 2026. Los servicios cambian: si ves un dato desactualizado, escribinos a hola@regalalebitcoin.com y lo corregimos."
+  "pie": "Relevamiento propio con información pública, noviembre de 2026. Los servicios cambian: si ves un dato desactualizado, escribinos a hola@regalalebitcoin.com y lo corregimos."
 }

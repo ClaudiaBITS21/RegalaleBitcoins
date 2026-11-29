@@ -33,22 +33,22 @@ export const VALORES: Readonly<Record<Fila, Readonly<Record<Columna, Valor>>>> =
   solo_bitcoin: { gift_cards: 'parcial', vouchers_ln: 'si', tarjetas_fisicas: 'si', hacerlo_vos: 'si' },
   sin_kyc: { gift_cards: 'no', vouchers_ln: 'si', tarjetas_fisicas: 'si', hacerlo_vos: 'si' },
   sin_comisiones: { gift_cards: 'parcial', vouchers_ln: 'no', tarjetas_fisicas: 'si', hacerlo_vos: 'si' },
-  mensaje: { gift_cards: 'si', vouchers_ln: 'no', tarjetas_fisicas: 'no', hacerlo_vos: 'parcial' },
+  mensaje: { gift_cards: 'si', vouchers_ln: 'parcial', tarjetas_fisicas: 'no', hacerlo_vos: 'parcial' },
   diseno_ocasion: { gift_cards: 'no', vouchers_ln: 'no', tarjetas_fisicas: 'no', hacerlo_vos: 'parcial' },
   tarjeta: { gift_cards: 'si', vouchers_ln: 'si', tarjetas_fisicas: 'si', hacerlo_vos: 'parcial' },
   listas: { gift_cards: 'no', vouchers_ln: 'no', tarjetas_fisicas: 'no', hacerlo_vos: 'no' },
   sin_billetera: { gift_cards: 'si', vouchers_ln: 'si', tarjetas_fisicas: 'si', hacerlo_vos: 'parcial' },
-  guia: { gift_cards: 'si', vouchers_ln: 'no', tarjetas_fisicas: 'no', hacerlo_vos: 'no' },
+  guia: { gift_cards: 'si', vouchers_ln: 'parcial', tarjetas_fisicas: 'no', hacerlo_vos: 'no' },
   ves_si_abrio: { gift_cards: 'no', vouchers_ln: 'si', tarjetas_fisicas: 'parcial', hacerlo_vos: 'parcial' },
   no_se_pierde: { gift_cards: 'no', vouchers_ln: 'si', tarjetas_fisicas: 'no', hacerlo_vos: 'parcial' },
-  cancelar: { gift_cards: 'no', vouchers_ln: 'si', tarjetas_fisicas: 'no', hacerlo_vos: 'no' },
+  cancelar: { gift_cards: 'no', vouchers_ln: 'parcial', tarjetas_fisicas: 'no', hacerlo_vos: 'no' },
   no_vence: { gift_cards: 'si', vouchers_ln: 'no', tarjetas_fisicas: 'parcial', hacerlo_vos: 'si' },
 };
 
 /** Párrafos del bloque «¿Y si se lo mando yo directo?» que van en cada columna. */
 export const DIRECTO_COLUMNAS = { izquierda: [0, 1], derecha: [2, 3, 4] } as const;
 
-export const RELEVADO = '2026-10';
+export const RELEVADO = '2026-11';
 
 export interface TextosComparativa {
   readonly kicker: string;
@@ -102,7 +102,7 @@ const es: TextosComparativa = {
     'Y cuando decida abrirlo, va a ser porque está listo, y le va a poner cabeza propia a entender cómo guardarlo. Si no, sigue ahí para siempre, o hasta que vos decidas lo contrario.',
   ],
   cta: 'Regalá bitcoin de verdad',
-  pie: 'Relevamiento propio con información pública, octubre de 2026. Los servicios cambian: si ves un dato desactualizado, escribinos a hola@regalalebitcoin.com y lo corregimos.',
+  pie: 'Relevamiento propio con información pública, noviembre de 2026. Los servicios cambian: si ves un dato desactualizado, escribinos a hola@regalalebitcoin.com y lo corregimos.',
 };
 
 const esTu: TextosComparativa = {
@@ -143,7 +143,7 @@ const esTu: TextosComparativa = {
     'Y cuando decida abrirlo, va a ser porque está listo, y le va a poner cabeza propia a entender cómo guardarlo. Si no, sigue ahí para siempre, o hasta que tú decidas lo contrario.',
   ],
   cta: 'Regala bitcoin de verdad',
-  pie: 'Relevamiento propio con información pública, octubre de 2026. Los servicios cambian: si ves un dato desactualizado, escríbenos a hola@regalalebitcoin.com y lo corregimos.',
+  pie: 'Relevamiento propio con información pública, noviembre de 2026. Los servicios cambian: si ves un dato desactualizado, escríbenos a hola@regalalebitcoin.com y lo corregimos.',
 };
 
 const pt: TextosComparativa = {
@@ -187,7 +187,7 @@ const pt: TextosComparativa = {
     'E quando decidir abrir, vai ser porque está pronto, e vai pensar por conta própria em como guardar. Se não, continua lá para sempre, ou até você decidir o contrário.',
   ],
   cta: 'Presenteie bitcoin de verdade',
-  pie: 'Levantamento próprio com informações públicas, outubro de 2026. Os serviços mudam: se você vir um dado desatualizado, escreva para hola@regalalebitcoin.com e nós corrigimos.',
+  pie: 'Levantamento próprio com informações públicas, novembro de 2026. Os serviços mudam: se você vir um dado desatualizado, escreva para hola@regalalebitcoin.com e nós corrigimos.',
 };
 
 const en: TextosComparativa = {
@@ -228,7 +228,7 @@ const en: TextosComparativa = {
     'And when they decide to open it, it’ll be because they’re ready, and they’ll take the time to understand how to keep it. If not, it stays there forever, or until you decide otherwise.',
   ],
   cta: 'Give real bitcoin',
-  pie: 'Our own survey of public information, October 2026. Services change: if you see outdated information, write to hola@regalalebitcoin.com and we’ll fix it.',
+  pie: 'Our own survey of public information, November 2026. Services change: if you see outdated information, write to hola@regalalebitcoin.com and we’ll fix it.',
 };
 
 const it: TextosComparativa = {
@@ -272,7 +272,7 @@ const it: TextosComparativa = {
     'E quando deciderà di aprirlo, sarà perché è pronto, e ci metterà la testa per capire come conservarlo. Altrimenti resta lì per sempre, o finché non decidi tu il contrario.',
   ],
   cta: 'Regala bitcoin vero',
-  pie: 'Ricerca nostra su informazioni pubbliche, ottobre 2026. I servizi cambiano: se vedi un dato non aggiornato, scrivici a hola@regalalebitcoin.com e lo correggiamo.',
+  pie: 'Ricerca nostra su informazioni pubbliche, novembre 2026. I servizi cambiano: se vedi un dato non aggiornato, scrivici a hola@regalalebitcoin.com e lo correggiamo.',
 };
 
 export const COMPARATIVA: Readonly<Record<UiLang, TextosComparativa>> = { es, pt, en, it };

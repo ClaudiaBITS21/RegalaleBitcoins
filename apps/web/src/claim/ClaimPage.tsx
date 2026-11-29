@@ -284,6 +284,7 @@ export function ClaimPage({ id }: { id: string }) {
           <p>{t('listo.texto1')}</p>
           <p>{t('listo.texto2')}</p>
         </div>
+        <ThanksMessage de={gift.de} />
         <a class="boton boton-acento" href="/">
           {t('listo.cta')}
         </a>
@@ -370,4 +371,45 @@ function todayText(gift: GiftView, sats: bigint, before: string | null, lang: Ui
   if (value === null) return null;
   const now = value.moneda === 'ARS' ? formatWhole(value.monto, 'ARS', lang) : formatUsd(value.monto, lang);
   return before !== null && gift.original?.moneda === value.moneda ? t('reclamo.valia', { antes: before, hoy: now }) : t('reclamo.vale', { hoy: now });
+}
+
+/**
+ * Mensaje de agradecimiento para copiar (handoff 2026-11-29, «botón copiar mensaje de
+ * agradecimiento»). Se arma y se copia en el navegador: el servidor no lo recibe ni sabe a quién
+ * se manda. Queda editable para que la persona lo cambie antes de copiarlo. Por ahora solo el
+ * caso sin descripción («equivale a…» todavía no existe).
+ */
+function ThanksMessage({ de }: { readonly de: string | null }) {
+  const { t } = useI18n();
+  const name = de?.trim() ?? '';
+  const [text, setText] = useState(name === '' ? t('listo.gracias.mensaje') : t('listo.gracias.mensajeDe', { de: name }));
+  const [copied, setCopied] = useState(false);
+  return (
+    <div class="caja agradecer">
+      <strong>{t('listo.gracias.titulo')}</strong>
+      <p>{t('listo.gracias.texto')}</p>
+      <textarea
+        rows={3}
+        value={text}
+        aria-label={t('listo.gracias.titulo')}
+        onInput={(e) => {
+          setText((e.target as HTMLTextAreaElement).value);
+          setCopied(false);
+        }}
+      />
+      <Button
+        kind="contorno"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(text);
+            setCopied(true);
+          } catch {
+            // El texto queda a la vista para copiarlo a mano.
+          }
+        }}
+      >
+        {t(copied ? 'listo.gracias.copiado' : 'listo.gracias.copiar')}
+      </Button>
+    </div>
+  );
 }

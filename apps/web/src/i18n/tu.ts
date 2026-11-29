@@ -43,6 +43,8 @@ export const tu: Partial<Record<Key, string>> = {
   'listo.esperar': 'Vamos a enviar tu regalo cuando baje la comisión de la red. Puedes volver a este link para ver cómo va.',
   'listo.texto1': 'Tus bitcoins están en tu billetera, y solo tú puedes moverlos.',
   'listo.texto2': 'Si algún día quieres pesos, los vendes en un exchange de tu confianza.',
+  'listo.gracias.titulo': "¿Le quieres agradecer?",
+  'listo.gracias.texto': "Copia este mensaje, cámbialo si quieres y mándaselo por donde quieras.",
   'regalar.para.imagen': 'Elige una imagen',
   'regalar.cuanto.titulo': '¿Cuánto quieres regalar?',
   'regalar.cuanto.queEsSat': 'Un sat es la parte más pequeña de un bitcoin: 100 millones de sats hacen un bitcoin.',

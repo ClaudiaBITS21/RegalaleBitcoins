@@ -24,6 +24,7 @@ import { registerRefundRoutes } from './refunds.ts';
 import { balance, canGive, chargingActive, consumeGiftCredits, features, refundCanceledGifts } from './credits.ts';
 import { BUYABLE, createPayment, findPayment, foundersLeft, paymentKey, paymentView, refreshPayment, watchPayments } from './payments.ts';
 import { sendGenericReminders, sendReadyNotices, sendReminders } from './notices.ts';
+import { counterTotal, counterTotals, milestone, updateCounter } from './contador.ts';
 import { giftState } from './state.ts';
 
 export interface AppDeps {
@@ -264,7 +265,18 @@ export function createApp(deps: AppDeps): Hono {
     const creditos = await consumeGiftCredits({ sql, chain, adminEmails: deps.adminEmails ?? [] });
     const devoluciones = await refundCanceledGifts(sql);
     const pagos = await watchPayments({ sql, chain, price });
-    return c.json({ ...broadcasts, avisos, recordatorios, avisosGenericos, topesBorrados, creditos, devoluciones, pagos });
+    const contador = await updateCounter({ sql, chain, price, arsPrice: deps.arsPrice, network: network.name });
+    return c.json({ ...broadcasts, avisos, recordatorios, avisosGenericos, topesBorrados, creditos, devoluciones, pagos, contador });
+  });
+
+  /**
+   * Contador público de regalos realizados (handoff 2026-11-29): solo el hito («más de…»), nunca
+   * el total exacto; null mientras no cruce el piso de publicación.
+   */
+  app.get('/api/contador', async (c) => {
+    const hito = milestone(counterTotal(await counterTotals(sql, network.name)));
+    c.header('cache-control', 'public, max-age=300');
+    return c.json({ hito: hito === null ? null : hito.toString() });
   });
 
   app.get('/api/precio', async (c) => {

@@ -3987,3 +3987,9 @@ a.chip {
   font-size: 14px;
   line-height: 1.45;
 }
+
+/* Mensaje de agradecimiento para copiar, en la pantalla de regalo abierto. */
+.agradecer textarea { width: 100%; margin: 8px 0 12px; resize: vertical; }
+
+/* Ícono de escala arriba de los montos sugeridos de 25, 50 y 100 (remera, jean, zapatillas). */
+.opcion-monto-icono { opacity: 0.85; margin-bottom: 2px; }

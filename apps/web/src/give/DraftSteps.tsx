@@ -11,6 +11,7 @@ import { defaultUnit, presetsFor, type Unit } from './montos.ts';
 import { Button, Notice, PlanesLink, StepTitle, useI18n } from '../ui.tsx';
 import type { Draft } from './GivePage.tsx';
 import { StylePicker } from './StylePicker.tsx';
+import { IconoMonto, iconosDeMontos } from '../content/MontoIconos.tsx';
 
 export const LIMITS = { to: 30, from: 30, message: 280, messageWarn: 240 } as const;
 /** Techo de la beta, en dólares. El servidor lo vuelve a controlar. */
@@ -249,6 +250,8 @@ export function AmountStep({
   };
   const otro = choice?.kind === 'otro' ? choice : null;
   const usdPresets = presets ?? presetsUsd(ceilingUsd ?? 100);
+  // Remera, jean y zapatillas al lado de 25, 50 y 100 (en pesos y sats, los mismos tres botones).
+  const iconos = iconosDeMontos(usdPresets);
 
   return (
     <form
@@ -276,12 +279,14 @@ export function AmountStep({
         ))}
       </div>
       <div class="opciones-monto">
-        {presetsFor(unit, usdPresets).map((n) => {
+        {presetsFor(unit, usdPresets).map((n, i) => {
+          const icono = iconos[i] ?? null;
           const p = pick(centsOf(n));
           const out = p === null || p.sats < market.minSats || (market.maxSats !== null && p.sats > market.maxSats);
           const on = choice?.kind === 'preset' && choice.value === n;
           return (
             <button type="button" key={n} class={`opcion-monto${on ? ' elegida' : ''}`} aria-pressed={on} disabled={out} onClick={() => setChoice({ kind: 'preset', value: n })}>
+              {icono !== null && <IconoMonto icono={icono} />}
               <span>{unit === 'SAT' ? formatSats(BigInt(n), lang) : formatWhole(n, unit, lang)}</span>
               {p !== null && (
                 <small class="opcion-monto-sats">{unit === 'SAT' ? money(p) : formatSats(p.sats, lang)}</small>
