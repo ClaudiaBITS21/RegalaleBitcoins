@@ -467,7 +467,7 @@ describe('Cuentas con passkey', () => {
     const token = 't'.repeat(40);
     const tasks = createApp({ sql, chain, price, network: signet, tasksToken: token, accounts: { origins: [ORIGIN], publicUrl: ORIGIN, mailer: { send: async (m) => void mails.push(m) }, cookieSecure: true } });
     const run = async () => (await (await tasks.request('/api/tareas/difusiones', { method: 'POST', headers: { 'x-tarea-token': token } })).json()) as { avisos: number; recordatorios: number };
-    assert.deepEqual(await run(), { difundidas: 0, canceladas: 0, avisos: 2, recordatorios: 0, avisosGenericos: 0, topesBorrados: 0, creditos: 0, devoluciones: 0, pagos: 0 });
+    assert.deepEqual(await run(), { difundidas: 0, canceladas: 0, avisos: 2, recordatorios: 0, avisosGenericos: 0, topesBorrados: 0, creditos: 0, devoluciones: 0, pagos: 0, contador: '60000' });
     const pasan = (dias: number) => sql`update regalos set aviso_listo = now() - make_interval(days => ${dias})`;
     await pasan(13);
     assert.equal((await run()).recordatorios, 0);

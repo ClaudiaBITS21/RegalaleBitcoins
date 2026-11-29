@@ -106,6 +106,12 @@ export const it: Dict = {
   'listo.texto1': 'I tuoi bitcoin sono nel tuo portafoglio, e solo tu puoi spostarli.',
   'listo.texto2': 'Se un giorno vuoi euro, vendili in un exchange di cui ti fidi.',
   'listo.cta': 'Regala bitcoin a qualcuno',
+  'listo.gracias.titulo': "Vuoi ringraziare?",
+  'listo.gracias.texto': "Copia questo messaggio, cambialo se vuoi e mandalo come preferisci.",
+  'listo.gracias.mensaje': "Grazie mille per il tuo regalo in bitcoin! Lo terrò da parte.",
+  'listo.gracias.mensajeDe': "Grazie mille, {de}, per il tuo regalo in bitcoin! Lo terrò da parte.",
+  'listo.gracias.copiar': "Copia messaggio",
+  'listo.gracias.copiado': "Copiato",
 
   'regalar.paso': 'Passo {n} di 5',
   'regalar.volverAlPaso': 'Torna al passo {n}',

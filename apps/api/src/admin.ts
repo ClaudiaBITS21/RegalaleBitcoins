@@ -1,6 +1,7 @@
 import type { Hono } from 'hono';
 import { signupStats } from './altas.ts';
 import { funnelStats } from './embudo.ts';
+import { counterTotal, counterTotals, milestone } from './contador.ts';
 import { currentAccount } from './accountRoutes.ts';
 import { isAdmin } from './admins.ts';
 import type { ChainClient, PriceClient } from './chain.ts';
@@ -158,12 +159,18 @@ export async function adminSummary(deps: AdminDeps): Promise<Record<string, unkn
 
   // Embudo de las últimas 12 semanas por origen y paso: solo contadores (embudo.ts).
   const funnel = await funnelStats(sql, 12);
+  const counter = await counterTotals(sql, network);
   const embudo: Record<string, Record<string, number>> = {};
   for (const r of funnel) (embudo[r.origen] ??= {})[r.evento] = (embudo[r.origen]?.[r.evento] ?? 0) + r.cantidad;
 
   return {
     red: network,
     embudo: { porOrigen: embudo, porSemana: funnel },
+    contador: (() => {
+      const total = counterTotal(counter);
+      const hito = milestone(total);
+      return { total: total.toString(), regalos: counter.regalos.toString(), aportes: counter.aportes.toString(), transferencias: counter.transferencias.toString(), hito: hito === null ? null : hito.toString() };
+    })(),
     altas: { porPais: sumBy('pais'), porOrigen: sumBy('origen') },
     generado: new Date((deps.now ?? Date.now)()).toISOString(),
     usuarios: {

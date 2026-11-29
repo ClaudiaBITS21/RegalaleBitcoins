@@ -105,6 +105,12 @@ export const es = {
   'listo.texto1': 'Tus bitcoins están en tu billetera, y solo vos los podés mover.',
   'listo.texto2': 'Si algún día querés pesos, los vendés en un exchange de tu confianza.',
   'listo.cta': 'Regalarle bitcoin a alguien',
+  'listo.gracias.titulo': "¿Le querés agradecer?",
+  'listo.gracias.texto': "Copiá este mensaje, cambialo si querés y mandáselo por donde quieras.",
+  'listo.gracias.mensaje': "¡Mil gracias por tu regalo en bitcoin! Lo voy a guardar.",
+  'listo.gracias.mensajeDe': "¡Mil gracias, {de}, por tu regalo en bitcoin! Lo voy a guardar.",
+  'listo.gracias.copiar': "Copiar mensaje",
+  'listo.gracias.copiado': "Copiado",
 
   'regalar.paso': 'Paso {n} de 5',
   'regalar.volverAlPaso': 'Volver al paso {n}',
