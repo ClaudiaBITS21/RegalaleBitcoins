@@ -4029,3 +4029,17 @@ a.chip {
 .admin-item { padding: 14px; border: 2px solid var(--borde); border-radius: 14px; }
 .admin-item-cabeza { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .admin-acciones { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 10px 0; }
+.exchange-vista-titulo { margin: 8px 0 0; font-size: 1.1rem; }
+.exchange-vista-donde { margin: 0; font-size: 13px; font-weight: 700; color: var(--suave); }
+.paises-picker { position: relative; }
+.paises-opciones { position: absolute; z-index: 5; left: 0; right: 0; margin: 4px 0 0; padding: 4px; list-style: none; background: var(--blanco); border: 2px solid var(--borde); border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08); }
+.paises-opciones button { width: 100%; padding: 10px 12px; border: 0; background: none; text-align: left; font: inherit; color: var(--tinta); cursor: pointer; border-radius: 8px; }
+.paises-opciones button:hover, .paises-opciones button:focus { background: var(--papel); }
+.paises-elegidos { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+.paises-elegidos li { display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px 4px 12px; border-radius: 999px; background: var(--tinta); color: var(--blanco); font-size: 14px; }
+.paises-elegidos button { border: 0; background: none; color: inherit; font-size: 18px; line-height: 1; cursor: pointer; padding: 0 6px; }
+.paises-regiones { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; font-size: 13px; }
+.paises-regiones span { color: var(--suave); }
+.paises-regiones button { padding: 4px 10px; border: 2px solid var(--borde); border-radius: 999px; background: var(--blanco); font: inherit; color: var(--tinta); cursor: pointer; }
+.paises-elegidos .paises-mas { background: none; color: var(--tinta); padding: 0; }
+.paises-mas button { font-size: 14px; text-decoration: underline; padding: 4px 6px; }

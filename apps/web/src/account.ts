@@ -82,6 +82,7 @@ export interface OwnExchange {
   readonly nombre: string;
   readonly slug: string | null;
   readonly linkCompra: string;
+  readonly linkLegal: string | null;
   readonly paises: readonly string[];
   readonly estado: 'borrador' | 'pendiente' | 'activo' | 'pausado';
   readonly conLogo: boolean;
@@ -92,7 +93,7 @@ export interface OwnExchange {
 export const accountApi = {
   /** La cuenta como exchange (plan de exchanges, 29/11). */
   exchange: () => call<{ exchange: OwnExchange | null; paises: readonly string[] }>('/api/cuenta/exchange'),
-  saveExchange: (b: { nombre: string; linkCompra: string; paises: readonly string[]; logo?: string | null }) => call<{ exchange: OwnExchange }>('/api/cuenta/exchange', b),
+  saveExchange: (b: { nombre: string; linkCompra: string; linkLegal: string; paises: readonly string[]; logo?: string | null }) => call<{ exchange: OwnExchange }>('/api/cuenta/exchange', b),
   requestExchange: () => call<{ estado: string }>('/api/cuenta/exchange/activacion', {}),
   exchangeInterest: (funcion: string) => call<{ ok: boolean }>('/api/cuenta/exchange/interes', { funcion }),
   me: () => call<AccountView>('/api/cuenta'),
@@ -114,9 +115,9 @@ export const accountApi = {
     setSignedIn(false);
     return res;
   },
-  sendLink: (email: string) => call<{ ok: boolean }>('/api/cuenta/link', { email }),
+  sendLink: (email: string, destino?: 'exchange') => call<{ ok: boolean }>('/api/cuenta/link', { email, ...(destino === undefined ? {} : { destino }) }),
   /** Cuenta con solo el mail (quien regala con el código, sin passkey): manda el link para confirmarlo. */
-  registerMail: (email: string, idioma: string) => call<{ ok: boolean }>('/api/cuenta/registro-mail', { email, idioma, ...signupStats() }),
+  registerMail: (email: string, idioma: string, destino?: 'exchange') => call<{ ok: boolean }>('/api/cuenta/registro-mail', { email, idioma, ...signupStats(), ...(destino === undefined ? {} : { destino }) }),
   /** ¿Hay una sesión iniciada? (por ejemplo, abrió el link del mail en otra pestaña). */
   signedIn: async () => (await call<{ abierta: boolean }>('/api/cuenta/sesion')).abierta,
   redeemLink: async (token: string) => {

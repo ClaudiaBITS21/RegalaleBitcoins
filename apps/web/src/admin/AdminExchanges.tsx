@@ -79,6 +79,15 @@ export function AdminExchangesPanel() {
                 {x.linkCompra}
               </a>
               <br />
+              Aspectos legales:{' '}
+              {x.linkLegal === null ? (
+                <strong>sin cargar</strong>
+              ) : (
+                <a href={x.linkLegal} target="_blank" rel="noopener noreferrer">
+                  {x.linkLegal}
+                </a>
+              )}
+              <br />
               Países: {x.paises.join(', ')}
               <br />
               {x.mailDelDominio ? 'El mail de la cuenta es del dominio del link.' : <strong>El mail de la cuenta NO es del dominio del link{x.excepcionDominio ? ' (con excepción aprobada).' : '.'}</strong>}

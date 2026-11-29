@@ -147,9 +147,11 @@ export function registerAccountRoutes(
   });
 
   /** Manda el link para confirmar el mail (y entrar); vale 24 horas. */
-  const sendConfirm = async (account: Account) => {
+  /** Adónde lleva el link del mail: el panel o, para quien se da de alta como exchange, /exchange. */
+  const landing = (destino: unknown): string => (destino === 'exchange' ? '/exchange' : '/panel');
+  const sendConfirm = async (account: Account, destino?: unknown) => {
     const token = await createMailLink(sql, account.id, CONFIRM_MINUTES);
-    await config.mailer.send(confirmMail(account.email, account.lang, `${config.publicUrl}/panel#acceso=${token}`));
+    await config.mailer.send(confirmMail(account.email, account.lang, `${config.publicUrl}${landing(destino)}#acceso=${token}`));
   };
 
   /**
@@ -176,7 +178,7 @@ export function registerAccountRoutes(
         throw e;
       });
     }
-    await sendConfirm(account);
+    await sendConfirm(account, b.destino);
     return c.json({ ok: true }, 202);
   });
 
@@ -311,7 +313,7 @@ export function registerAccountRoutes(
     const account = await findAccountByEmail(sql, email);
     if (account !== null) {
       const token = await createMailLink(sql, account.id, LINK_MINUTES);
-      await config.mailer.send(loginMail(account.email, account.lang, `${config.publicUrl}/panel#acceso=${token}`));
+      await config.mailer.send(loginMail(account.email, account.lang, `${config.publicUrl}${landing(b.destino)}#acceso=${token}`));
     }
     return c.json({ ok: true }, 202);
   });

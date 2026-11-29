@@ -403,6 +403,7 @@ export const api = {
         nombre: string;
         slug: string;
         linkCompra: string;
+        linkLegal: string | null;
         paises: string[];
         estado: 'borrador' | 'pendiente' | 'activo' | 'pausado';
         plus: boolean;
