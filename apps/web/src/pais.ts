@@ -14,6 +14,19 @@ const TZ_PAIS: readonly (readonly [RegExp, string])[] = [
   [/^America\/(Mexico_City|Cancun|Merida|Monterrey|Matamoros|Chihuahua|Ciudad_Juarez|Ojinaga|Mazatlan|Bahia_Banderas|Hermosillo|Tijuana)$/, 'MX'],
   [/^America\/Lima$/, 'PE'],
   [/^America\/Caracas$/, 'VE'],
+  // Para mostrar un exchange solo donde opera (plan de exchanges, 29/11): Centroamérica y el resto.
+  [/^America\/Guatemala$/, 'GT'],
+  [/^America\/Tegucigalpa$/, 'HN'],
+  [/^America\/El_Salvador$/, 'SV'],
+  [/^America\/Managua$/, 'NI'],
+  [/^America\/Costa_Rica$/, 'CR'],
+  [/^America\/Panama$/, 'PA'],
+  [/^America\/Santo_Domingo$/, 'DO'],
+  [/^America\/(Guayaquil)$|^Pacific\/Galapagos$/, 'EC'],
+  [/^America\/Montevideo$/, 'UY'],
+  [/^America\/Asuncion$/, 'PY'],
+  [/^(Europe\/Madrid|Africa\/Ceuta|Atlantic\/Canary)$/, 'ES'],
+  [/^(America\/(New_York|Chicago|Denver|Phoenix|Los_Angeles|Anchorage|Detroit|Boise|Indiana\/.+|Kentucky\/.+)|Pacific\/Honolulu)$/, 'US'],
 ];
 
 /**
@@ -33,6 +46,16 @@ export function detectCountry(languages: readonly string[], timeZone: string | u
 export function criptoyaUrl(country: string | null): string | null {
   const ruta = country === null ? undefined : CRIPTOYA[country];
   return ruta === undefined ? null : `https://criptoya.com/${ruta}`;
+}
+
+/** El país que dice el navegador (código ISO), o null. Nunca rompe la página. */
+export function browserCountryCode(): string | null {
+  try {
+    const langs = typeof navigator === 'undefined' ? [] : (navigator.languages ?? [navigator.language]);
+    return detectCountry(langs, Intl.DateTimeFormat().resolvedOptions().timeZone);
+  } catch {
+    return null;
+  }
 }
 
 /** Lo que dice el navegador, envuelto para que nunca rompa la página. */

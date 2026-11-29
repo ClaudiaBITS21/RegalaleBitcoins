@@ -14,6 +14,9 @@ Prototipos: `docs/prototipos/` (cargan Google Fonts; la web usa tipografías pro
 - Sin recomendar grupos, exchanges ni tiendas puntuales. **Excepción (responsable, 22/10/2026):**
   en «¿No tenés bitcoin?» del pago se enlaza el comparador CriptoYa, en la versión del país de
   quien paga si tiene (`apps/web/src/pais.ts`); sin versión, no hay link.
+  **Segunda excepción (responsable, 29/11/2026, E1 del plan de exchanges):** un exchange aprobado
+  por la responsable se nombra en la franja de invitación y primero en «¿No tenés bitcoin?», solo
+  para quien entró por su link y en los países donde opera. Lo de siempre queda debajo, completo.
 - Lo marcado **ABIERTO** se confirma con Rodolfo antes de implementarlo.
 
 ## Especificación de componentes

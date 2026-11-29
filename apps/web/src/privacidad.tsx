@@ -113,6 +113,12 @@ export function PrivacyPage() {
               tenga cuenta, solo para que nadie más lo pueda usar. No le mandamos mails a esa dirección por el cupón; la invitación la manda quien la reparte.
             </li>
             <li>
+              <strong>Exchanges que invitan:</strong> si entraste por el link de un exchange, tu navegador recuerda durante una semana cuál fue, para mostrarte su
+              invitación y su link de compra. No le pasamos ningún dato tuyo al exchange: lo que pasa con su link se cuenta como total, igual que las campañas. Si
+              armás un regalo en esa semana, el nombre del exchange va cifrado dentro de la tarjeta del regalo, como el mensaje: nosotros no lo podemos leer. De
+              los exchanges guardamos su nombre, logo, link de compra, países y la cuenta que los administra.
+            </li>
+            <li>
               <strong>Datos técnicos:</strong> una cookie de sesión (<code>__session</code>) solo para mantener la cuenta abierta; el idioma elegido, en el propio navegador. La dirección IP se usa en
               memoria para frenar abusos y no se guarda en la base. Nuestro proveedor de nube lleva registros técnicos de los pedidos al servidor.
             </li>

@@ -12,6 +12,7 @@ export type FunnelEvent =
   | 'pago_visto'
   | 'regalo_compartido'
   | 'compra'
+  | 'clic_comprar'
   | 'link_abierto'
   | 'palabras_ok'
   | 'regalo_abierto';

@@ -54,5 +54,5 @@ export async function resealCard(g: AccountGift, master: string, card: CardText)
 /** El regalo con la tarjeta abierta, si se abrió. */
 export const withCard = (g: AccountGift, cards: OpenedCards): AccountGift => {
   const c = cards[g.id];
-  return c === undefined ? g : { ...g, para: c.para, de: c.de, mensaje: c.mensaje, equivale: c.equivale ?? null };
+  return c === undefined ? g : { ...g, para: c.para, de: c.de, mensaje: c.mensaje, equivale: c.equivale ?? null, ex: c.ex ?? null };
 };

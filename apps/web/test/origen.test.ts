@@ -42,4 +42,17 @@ describe('origen de la visita, recordado 7 días', () => {
   it('un vencimiento imposible (más de 7 días adelante) no vale', () => {
     assert.equal(resolveOrigin('directo', { origen: 'utm:x', vence: hoy + 400 }, ahora).origen, 'directo');
   });
+
+  it('el link de un exchange (29/11) manda como una campaña y dura una semana', async () => {
+    const { invitingSlug, showsIn } = await import('../src/exchange.ts');
+    const r = resolveOrigin('ex:coincaex', { origen: 'utm:x', vence: hoy + 3 }, ahora);
+    assert.deepEqual(r, { origen: 'ex:coincaex', recordar: { origen: 'ex:coincaex', vence: hoy + 7 } });
+    assert.equal(resolveOrigin('directo', r.recordar, ahora).origen, 'ex:coincaex');
+    assert.equal(invitingSlug('ex:coincaex'), 'coincaex');
+    assert.equal(invitingSlug('utm:coincaex'), null);
+    assert.equal(invitingSlug('ex:Con Espacios'), null);
+    assert.ok(showsIn({ paises: ['GT', 'HN'] }, 'GT'));
+    assert.ok(!showsIn({ paises: ['GT', 'HN'] }, 'AR'));
+    assert.ok(!showsIn({ paises: ['GT'] }, null));
+  });
 });

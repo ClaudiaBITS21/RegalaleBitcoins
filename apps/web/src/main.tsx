@@ -8,6 +8,7 @@ import '@fontsource/caveat/latin-700.css';
 import './styles.css';
 import { render } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
+import { ExchangeAccountPage } from './exchangeCuenta.tsx';
 import { captureOrigin } from './origen.ts';
 import { countEvent } from './eventos.ts';
 import { ComparisonPage } from './comparativa.tsx';
@@ -124,6 +125,8 @@ function App() {
         <PrivacyPage />
       ) : /^\/comparativa\/?$/.test(path) ? (
         <ComparisonPage testnet={!ALLOW_MAINNET} />
+      ) : /^\/exchange\/?$/.test(path) ? (
+        <ExchangeAccountPage testnet={!ALLOW_MAINNET} />
       ) : /^\/empresas\/?$/.test(path) ? (
         <BusinessPage testnet={!ALLOW_MAINNET} />
       ) : /^\/sin-custodia\/?$/.test(path) ? (
@@ -143,6 +146,8 @@ if (ALLOW_MAINNET && window.location.hostname === 'regalalebitcoins.web.app') {
   window.location.replace(`https://regalalebitcoin.com${window.location.pathname}${window.location.search}${window.location.hash}`);
 } else {
   captureOrigin();
+  // El link de un exchange (/de/<slug>) ya quedó anotado como origen: se ve la home de siempre.
+  if (/^\/de\/[a-z0-9-]{1,32}\/?$/.test(window.location.pathname)) window.history.replaceState(null, '', `/${window.location.search}`);
   // El panel de administración no es una visita a contar.
   if (!/^\/(admin|cupones)/.test(window.location.pathname)) countEvent('visita');
   render(<App />, document.getElementById('app') as HTMLElement);

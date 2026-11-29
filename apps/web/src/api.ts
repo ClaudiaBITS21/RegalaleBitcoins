@@ -395,6 +395,26 @@ export const api = {
       }>;
     }>('/api/admin/denuncias'),
   adminReportAction: (id: string, accion: 'reactivar' | 'baja') => post<{ estado: string }>(`/api/admin/denuncias/${encodeURIComponent(id)}`, { accion }),
+  /** Exchanges (plan del 29/11): la lista con sus números y las acciones del admin. */
+  adminExchanges: () =>
+    call<{
+      exchanges: Array<{
+        id: string;
+        nombre: string;
+        slug: string;
+        linkCompra: string;
+        paises: string[];
+        estado: 'borrador' | 'pendiente' | 'activo' | 'pausado';
+        plus: boolean;
+        conLogo: boolean;
+        logo: string | null;
+        mailDelDominio: boolean;
+        excepcionDominio: boolean;
+        numeros: Record<string, number>;
+      }>;
+    }>('/api/admin/exchanges'),
+  adminExchangeAction: (id: string, b: { accion: 'aprobar' | 'pausar' | 'reactivar' | 'plus'; slug?: string; excepcionDominio?: boolean; plus?: boolean }) =>
+    post<{ estado?: string; link?: string }>(`/api/admin/exchanges/${encodeURIComponent(id)}`, b),
   adminAdmins: () => call<{ fijos: string[]; agregados: Array<{ email: string; agregadoPor: string; creado: string }> }>('/api/admin/admins'),
   adminAddAdmin: (email: string) => post<{ email: string }>('/api/admin/admins', { email }),
   adminRemoveAdmin: (email: string) => post<{ ok: true }>('/api/admin/admins/quitar', { email }),

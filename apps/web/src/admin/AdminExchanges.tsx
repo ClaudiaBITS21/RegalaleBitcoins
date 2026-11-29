@@ -1,0 +1,144 @@
+import { useEffect, useState } from 'preact/hooks';
+import { ApiFailure, api } from '../api.ts';
+import { Button, Notice } from '../ui.tsx';
+
+// Exchanges, link de invitación (plan del 29/11). Herramienta interna: solo en castellano. Cada
+// pedido con su logo, links, países y si el mail de la cuenta es del dominio del link (E5).
+// Aprobar, pausar, reactivar o marcar el plus pide la passkey y queda en registro_admin. Los números
+// son los totales del embudo por su link (12 semanas), nunca por persona.
+
+type Data = Awaited<ReturnType<typeof api.adminExchanges>>;
+
+const ESTADO: Readonly<Record<string, string>> = { borrador: 'Borrador (no pidió la activación)', pendiente: 'Pendiente de aprobación', activo: 'Activo', pausado: 'Pausado' };
+const NUMEROS: ReadonlyArray<readonly [string, string]> = [
+  ['visita', 'Visitas por su link'],
+  ['regalo_creado', 'Regalos armados'],
+  ['pago_visto', 'Regalos con fondos'],
+  ['clic_comprar', 'Clics a comprar'],
+];
+
+const errorText = (e: unknown): string => {
+  if (!(e instanceof ApiFailure)) return 'No se pudo completar.';
+  if (e.code === 'passkey_requerida') return 'Hace falta entrar con tu passkey (no alcanza el link por mail).';
+  if (e.code === 'mail_de_otro_dominio') return 'El mail de la cuenta no es del dominio del link de compra: tildá la excepción si lo confirmaste por otro lado.';
+  if (e.code === 'slug_invalido') return 'El slug va en minúsculas, números y guiones.';
+  return 'No se pudo completar.';
+};
+
+export function AdminExchangesPanel() {
+  const [data, setData] = useState<Data | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [slugs, setSlugs] = useState<Record<string, string>>({});
+  const [exception, setException] = useState<Record<string, boolean>>({});
+
+  const load = async () => {
+    try {
+      setData(await api.adminExchanges());
+    } catch (e) {
+      setError(errorText(e));
+    }
+  };
+  useEffect(() => {
+    void load();
+  }, []);
+
+  const act = async (id: string, b: Parameters<typeof api.adminExchangeAction>[1]) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await api.adminExchangeAction(id, b);
+      await load();
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (data === null) return error === null ? <p class="texto-suave">Cargando…</p> : <Notice kind="error">{error}</Notice>;
+  return (
+    <section class="admin-seccion">
+      <h2>Exchanges</h2>
+      <p class="texto-suave">
+        Link de invitación (versión gratis). Nada es público hasta que lo aprobás. Antes de activar el primero en producción: el visto bueno del abogado (RG 1172/2026).
+      </p>
+      {error !== null && <Notice kind="error">{error}</Notice>}
+      {data.exchanges.length === 0 && <p>Todavía no hay exchanges.</p>}
+      <ul class="admin-lista">
+        {data.exchanges.map((x) => (
+          <li key={x.id} class="admin-item">
+            <div class="admin-item-cabeza">
+              {x.logo !== null && <img class="exchange-logo" src={x.logo} alt="" />}
+              <strong>{x.nombre}</strong> · {ESTADO[x.estado] ?? x.estado}
+              {x.plus && ' · con plus'}
+            </div>
+            <p>
+              Compra:{' '}
+              <a href={x.linkCompra} target="_blank" rel="noopener noreferrer">
+                {x.linkCompra}
+              </a>
+              <br />
+              Países: {x.paises.join(', ')}
+              <br />
+              {x.mailDelDominio ? 'El mail de la cuenta es del dominio del link.' : <strong>El mail de la cuenta NO es del dominio del link{x.excepcionDominio ? ' (con excepción aprobada).' : '.'}</strong>}
+              {!x.conLogo && (
+                <>
+                  <br />
+                  <strong>Sin logo.</strong>
+                </>
+              )}
+            </p>
+            {x.estado === 'pendiente' && (
+              <div class="admin-acciones">
+                <label class="campo">
+                  <span>Slug (regalalebitcoin.com/de/…)</span>
+                  <input type="text" value={slugs[x.id] ?? x.slug} onInput={(e) => setSlugs((s) => ({ ...s, [x.id]: (e.currentTarget as HTMLInputElement).value }))} />
+                </label>
+                {!x.mailDelDominio && !x.excepcionDominio && (
+                  <label class="casilla">
+                    <input type="checkbox" checked={exception[x.id] === true} onChange={(e) => setException((s) => ({ ...s, [x.id]: (e.currentTarget as HTMLInputElement).checked }))} />
+                    <span>Lo confirmé por otro lado: aprobar con un mail de otro dominio</span>
+                  </label>
+                )}
+                <Button disabled={busy} onClick={() => void act(x.id, { accion: 'aprobar', slug: slugs[x.id] ?? x.slug, excepcionDominio: exception[x.id] === true })}>
+                  Aprobar
+                </Button>
+              </div>
+            )}
+            {x.estado === 'activo' && (
+              <p>
+                Link: <span class="mono">regalalebitcoin.com/de/{x.slug}</span>
+              </p>
+            )}
+            <div class="admin-acciones">
+              {x.estado === 'activo' && (
+                <Button kind="contorno" disabled={busy} onClick={() => void act(x.id, { accion: 'pausar' })}>
+                  Pausar
+                </Button>
+              )}
+              {x.estado === 'pausado' && (
+                <Button kind="contorno" disabled={busy} onClick={() => void act(x.id, { accion: 'reactivar' })}>
+                  Reactivar
+                </Button>
+              )}
+              <Button kind="contorno" disabled={busy} onClick={() => void act(x.id, { accion: 'plus', plus: !x.plus })}>
+                {x.plus ? 'Quitar el plus' : 'Marcar el plus'}
+              </Button>
+            </div>
+            <table class="admin-tabla">
+              <tbody>
+                {NUMEROS.map(([k, label]) => (
+                  <tr key={k}>
+                    <td>{label}</td>
+                    <td>{x.numeros[k] ?? 0}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

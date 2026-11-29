@@ -4013,3 +4013,19 @@ a.chip {
 .equivale { border: 2px dashed var(--borde); border-radius: 14px; padding: 12px 14px; }
 .equivale-foto { display: block; width: 100%; max-width: 360px; margin: 0 auto 10px; border-radius: 10px; }
 .equivale-foto-acciones { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+/* Exchange que invita (plan de exchanges, 29/11): franja arriba y primero en «¿No tenés bitcoin?». */
+.franja-exchange { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0; padding: 8px 16px; background: var(--papel); border-bottom: 1px solid var(--borde); font-size: 14px; text-align: center; }
+.exchange-logo { height: 28px; width: auto; max-width: 120px; object-fit: contain; }
+.exchange-comprar { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.exchange-comprar .exchange-logo { height: 40px; max-width: 180px; }
+.exchange-form { display: flex; flex-direction: column; gap: 14px; }
+.exchange-paises { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 12px; margin: 0; padding: 0; border: 0; }
+.exchange-paises legend { font-weight: 700; margin-bottom: 6px; }
+.exchange-vista { display: flex; flex-direction: column; gap: 12px; padding: 12px; border: 2px dashed var(--borde); border-radius: 14px; }
+.exchange-vidriera ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.exchange-vidriera li { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--borde); }
+.admin-lista { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.admin-item { padding: 14px; border: 2px solid var(--borde); border-radius: 14px; }
+.admin-item-cabeza { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.admin-acciones { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 10px 0; }

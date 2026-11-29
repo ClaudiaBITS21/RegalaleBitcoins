@@ -2,6 +2,7 @@ import { deriveGift, deriveMultisigGift, editKeyHash, encodeGiftFragment, giftEd
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { ApiFailure, api, type Credits } from '../api.ts';
 import { countEvent } from '../eventos.ts';
+import { invitingSlug } from '../exchange.ts';
 import { formatDayTime, formatUsd } from '../format.ts';
 import { ALLOW_MAINNET } from '../config.ts';
 import { FREE_OCCASION_MAX, isOccasion, type OccasionKey } from '../content/occasions.ts';
@@ -117,7 +118,7 @@ async function register(session: Session, draft: Draft, network: Network): Promi
     const testigo = multisig === null ? null : Array.from(multisig.witnessScript, (b) => b.toString(16).padStart(2, '0')).join('');
     // Para quién, de quién y el mensaje viajan cifrados con la semilla del link (08/11/2026): el
     // servidor no los puede leer (docs/derivacion.md, «Tarjeta»).
-    const tarjeta = await sealCard(gift.entropy, gift.address, { para: draft.to, de: draft.from.trim() === '' ? null : draft.from, mensaje: draft.message, equivale: draft.equivale ?? null });
+    const tarjeta = await sealCard(gift.entropy, gift.address, { para: draft.to, de: draft.from.trim() === '' ? null : draft.from, mensaje: draft.message, equivale: draft.equivale ?? null, ex: invitingSlug() });
     try {
       const id = await api.createGift({
         direccion: gift.address,

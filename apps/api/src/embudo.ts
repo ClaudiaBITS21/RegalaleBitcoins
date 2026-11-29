@@ -18,6 +18,7 @@ export const FUNNEL_EVENTS = [
   'pago_visto', // el pago apareció en la red
   'regalo_compartido', // tocó WhatsApp, mail, copiar o bajó la tarjeta
   'compra', // pagó un pack, plan o lista
+  'clic_comprar', // tocó el link de compra de un exchange (link de invitación, 29/11)
   // Quien recibe
   'link_abierto', // abrió el link de un regalo
   'palabras_ok', // puso bien las 4 palabras
