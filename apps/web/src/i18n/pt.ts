@@ -447,7 +447,7 @@ export const pt: Dict = {
   'porque.historia.p3': 'O Regalale Bitcoin tem esse mesmo espírito: um presente simples, com uma mensagem, que dá para guardar por anos.',
   'porque.cta.titulo': 'Vamos presentear?',
   'porque.cta.texto': 'Você escolhe a ocasião e o valor, escreve sua mensagem e o presente chega por WhatsApp, por e-mail ou num cartão.',
-  'porque.contador.monto': "Mais de {monto} de sats",
+  'porque.contador.monto': "Mais de {monto} sats",
   'porque.contador.leyenda': "em presentes dados, medidos em sats",
   'porque.contador.como': "Como calculamos?",
   'porque.contador.intro': "O número que você vê é um total geral. Não guardamos quem deu cada parte nem para quem.",

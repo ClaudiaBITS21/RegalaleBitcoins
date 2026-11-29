@@ -445,7 +445,7 @@ export const es = {
   'porque.historia.p3': 'Ese mismo espíritu tiene Regalale Bitcoin: un regalo simple, con un mensaje, que se puede guardar por años.',
   'porque.cta.titulo': '¿Regalamos?',
   'porque.cta.texto': 'Elegís la ocasión y el monto, escribís tu mensaje y le llega por WhatsApp, por mail o en una tarjeta.',
-  'porque.contador.monto': "Más de {monto} de sats",
+  'porque.contador.monto': "Más de {monto} sats",
   'porque.contador.leyenda': "regalos realizados, medidos en sats",
   'porque.contador.como': "¿Cómo lo calculamos?",
   'porque.contador.intro': "El número que ves es un total general. No guardamos quién regaló cada parte ni a quién.",

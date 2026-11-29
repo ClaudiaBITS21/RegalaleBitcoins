@@ -14,9 +14,9 @@ export function formatUsd(amount: number, lang: UiLang): string {
   return new Intl.NumberFormat(LOCALES[lang], { ...GROUPING, style: 'currency', currency: 'USD', maximumFractionDigits: amount < 10 ? 2 : 0 }).format(amount);
 }
 
-/** Un hito del contador en palabras ("1,05 millones", "2.1 million"), con el separador del idioma. */
+/** Un hito del contador con todas sus cifras ("1.050.000", "1,050,000"), con el separador del idioma. */
 export function formatMilestone(sats: bigint, lang: UiLang): string {
-  return new Intl.NumberFormat(LOCALES[lang], { notation: 'compact', compactDisplay: 'long', maximumFractionDigits: 2 }).format(Number(sats));
+  return new Intl.NumberFormat(LOCALES[lang], GROUPING).format(sats);
 }
 
 /**
