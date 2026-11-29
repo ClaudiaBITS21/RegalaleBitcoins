@@ -1,6 +1,6 @@
 # Handoff 29/11/2026 (FINAL v3): el monto "equivale a…"
 
-Estado: INTEGRADO (commit 1a40775, PR #164; b4f8617, PR #169; y PR «Equivale a…: la foto»).
+Estado: INTEGRADO (commit 1a40775, PR #164; b4f8617, PR #169; y c9f609f, PR #172).
 - Hecho: punto 1, íconos de trazo propios (remera, jean, zapatillas) en los montos sugeridos de 25,
   50 y 100, decorativos y sin texto de equivalencia (`apps/web/src/content/MontoIconos.tsx`). En
   pesos y en sats van en los mismos tres botones (25.000, 50.000, 100.000).
@@ -12,7 +12,7 @@ Estado: INTEGRADO (commit 1a40775, PR #164; b4f8617, PR #169; y PR «Equivale a�
   some) y texto de hasta 40 caracteres en «Otro monto», con el ejemplo y la vista previa; va dentro de
   la tarjeta cifrada (`docs/derivacion.md`, «Tarjeta»); al abrir, el bloque debajo de la tarjeta; se
   conserva al editar el mensaje desde «Mis regalos».
-- Hecho (etapa 2, PR «Equivale a…: la foto»): foto opcional en «Otro monto» (se achica y se le sacan
+- Hecho (etapa 2, commit c9f609f, PR #172): foto opcional en «Otro monto» (se achica y se le sacan
   los metadatos en el navegador, como la imagen propia), guardada aparte (`fotos_equivale`) y servida
   como archivo inerte en `/api/gifts/:id/foto`; con foto, «estas zapatillas…»; con foto y sin
   descripción, «esto».
