@@ -8,7 +8,8 @@ Estado: INTEGRADO EN PARTE (commit 1a40775, PR #164).
   Tabla comparativa: las tres celdas de «Vouchers LN» a parcial y relevamiento de noviembre de 2026.
 - Lugar (decisión de la responsable, 29/11): en «¿Por qué Bitcoin?», antes del «¿Regalamos?» final,
   con «¿Cómo lo calculamos?» desplegable debajo. Aparece solo al cruzar el piso.
-- Pendiente por ABIERTO: la redacción («sats» dos veces) y el paso a «más de 1 bitcoin».
+- Número entero, sin «millones» (decisión de la responsable, 29/11): «Más de 1.050.000 sats».
+- Pendiente por ABIERTO: el paso a «más de 1 bitcoin».
 - Para consultar: las transferencias en monedas sin precio (BRL, COP, EUR, otras) quedan sin contar
   hasta tener fuente de precio; hoy solo hay USD y ARS. Un regalo o aporte se vuelve a mirar en la
   cadena durante 30 días: un pago que llegue después no suma.
