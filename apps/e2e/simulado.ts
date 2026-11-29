@@ -962,6 +962,10 @@ try {
   await giver.goto(`${BASE}/exchange`);
   await giver.getByText('Arriba de todas las páginas:').waitFor({ timeout: 15_000 });
   await shot2(giver, 'x3-cuenta');
+  // Países por región (29/11): Centroamérica suma los siete de una.
+  await giver.getByRole('button', { name: 'Centroamérica' }).click();
+  await giver.locator('.paises-elegidos').getByText('Costa Rica').waitFor();
+  await shot2(giver, 'x4-regiones');
 
   if (problems.length > 0) fail(`problemas en el navegador:\n${problems.join('\n')}`);
   console.log(`OK: reclamo simulado de punta a punta. txid ${tx.txid}, comisión ${fee} sats, ${tx.vsize} vB.`);
