@@ -8,7 +8,7 @@ Estado: INTEGRADO EN PARTE (commit 1a40775, PR #164).
   vista (no plegados) en «Otro monto»; 1c, con foto y sin descripción dice «esto»; 1d, con 25, 50 y
   100 no se ofrece nada (va directo, sin descripción ni foto); 1e, por encima del tope solo se avisa,
   como siempre; 1f, se ve solo al abrir el regalo (ni WhatsApp ni mail).
-- Hecho (etapa 1, PR «Equivale a…: la descripción»): artículo (un · una · unos · unas; en inglés a ·
+- Hecho (etapa 1, commit b4f8617, PR #169): artículo (un · una · unos · unas; en inglés a ·
   some) y texto de hasta 40 caracteres en «Otro monto», con el ejemplo y la vista previa; va dentro de
   la tarjeta cifrada (`docs/derivacion.md`, «Tarjeta»); al abrir, el bloque debajo de la tarjeta; se
   conserva al editar el mensaje desde «Mis regalos».
