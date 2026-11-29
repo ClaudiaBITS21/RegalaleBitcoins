@@ -130,6 +130,8 @@ export const pt: Dict = {
   'ex.cuenta.bajada': "Preencha seus dados e peça a ativação. Quando aprovarmos, você terá seu link de convite: quem entrar por ele vê sua marca e seu link de compra primeiro. Nunca passamos dados das pessoas.",
   'ex.cuenta.nombre': "Nome da exchange",
   'ex.cuenta.link': "Link de compra (https)",
+  'ex.cuenta.legal': "Link para seus termos e condições ou aspectos legais (https)",
+  'ex.cuenta.legalAyuda': "Revisamos antes de aprovar sua exchange. Não aparece no site.",
   'ex.cuenta.paises': "Países onde opera",
   'ex.cuenta.regiones': "Adicionar uma região:",
   'ex.cuenta.paisesMas': "e mais {n}",

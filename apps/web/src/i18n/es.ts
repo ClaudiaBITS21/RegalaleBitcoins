@@ -128,6 +128,8 @@ export const es = {
   'ex.cuenta.bajada': "Cargá tus datos y pedí la activación. Cuando la aprobemos vas a tener tu link para invitar: quien entre por él ve tu marca y tu link de compra primero. Nunca te pasamos datos de las personas.",
   'ex.cuenta.nombre': "Nombre del exchange",
   'ex.cuenta.link': "Link de compra (https)",
+  'ex.cuenta.legal': "Link a tus términos y condiciones o aspectos legales (https)",
+  'ex.cuenta.legalAyuda': "Lo revisamos antes de aprobar tu exchange. No se muestra en la web.",
   'ex.cuenta.paises': "Países donde operás",
   'ex.cuenta.regiones': "Sumar una región:",
   'ex.cuenta.paisesMas': "y {n} más",

@@ -129,6 +129,8 @@ export const en: Dict = {
   'ex.cuenta.bajada': "Fill in your details and request activation. Once we approve it you’ll get your invitation link: whoever comes through it sees your brand and your buy link first. We never share anyone’s data with you.",
   'ex.cuenta.nombre': "Exchange name",
   'ex.cuenta.link': "Buy link (https)",
+  'ex.cuenta.legal': "Link to your terms and conditions or legal information (https)",
+  'ex.cuenta.legalAyuda': "We review it before approving your exchange. It isn’t shown on the site.",
   'ex.cuenta.paises': "Countries where you operate",
   'ex.cuenta.regiones': "Add a region:",
   'ex.cuenta.paisesMas': "and {n} more",
