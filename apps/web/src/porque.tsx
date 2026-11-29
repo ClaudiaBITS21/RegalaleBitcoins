@@ -3,6 +3,7 @@ import { AgeArt, CuentoArt } from './content/PorqueArt.tsx';
 import { ReasonsFan } from './content/ReasonsFan.tsx';
 import { COIN_COLORS, reasonsFor } from './content/razones.ts';
 import type { Key } from './i18n/index.ts';
+import { GiftCounter } from './contador.tsx';
 import { ConMarca, SiteFooter, SiteHeader, useI18n } from './ui.tsx';
 
 // Página "¿Por qué Bitcoin?" (docs/contenido.md §2): las 21 razones en abanico → según quién
@@ -171,6 +172,8 @@ export function WhyPage({ testnet }: { testnet: boolean }) {
             </div>
           </div>
         </section>
+
+        <GiftCounter />
 
         <section class="porque-cta">
           <h2>{t('porque.cta.titulo')}</h2>

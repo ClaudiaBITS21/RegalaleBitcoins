@@ -332,6 +332,8 @@ const post = <T>(path: string, body: unknown) => call<T>(path, { method: 'POST',
 
 export const api = {
   products: () => call<Products>('/api/productos'),
+  /** Contador de regalos realizados: solo el hito, o null mientras no cruce el piso. */
+  counter: () => call<{ hito: string | null }>('/api/contador'),
   credits: () => call<Credits>('/api/cuenta/creditos'),
   purchases: () =>
     call<{
