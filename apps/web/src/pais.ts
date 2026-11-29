@@ -1,3 +1,5 @@
+import { ZONA_PAIS } from './content/zonas.ts';
+
 // En qué país está la persona, para mandarla a la versión de CriptoYa de su país en «¿No tenés
 // bitcoin?». Igual que el vos o tú (i18n/trato.ts): por lo que dice el dispositivo, sin llamar a
 // ningún servicio. Solo los países donde CriptoYa tiene versión; el resto, null.
@@ -34,7 +36,7 @@ const TZ_PAIS: readonly (readonly [RegExp, string])[] = [
  * nada (UTC, Etc/…), la región del idioma (es-MX, pt-BR…).
  */
 export function detectCountry(languages: readonly string[], timeZone: string | undefined): string | null {
-  if (timeZone !== undefined && timeZone.includes('/') && !timeZone.startsWith('Etc/')) return TZ_PAIS.find(([re]) => re.test(timeZone))?.[1] ?? null;
+  if (timeZone !== undefined && timeZone.includes('/') && !timeZone.startsWith('Etc/')) return TZ_PAIS.find(([re]) => re.test(timeZone))?.[1] ?? ZONA_PAIS[timeZone] ?? null;
   for (const tag of languages) {
     const region = tag.split('-').slice(1).find((p) => /^[A-Za-z]{2}$/.test(p));
     if (region !== undefined) return region.toUpperCase();

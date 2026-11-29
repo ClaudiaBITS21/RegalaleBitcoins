@@ -7,6 +7,7 @@ import type { Sql } from './db.ts';
 import { ApiError } from './errors.ts';
 import type { Mailer } from './mail.ts';
 import { open } from './secreto.ts';
+import { PAISES } from './paises.ts';
 
 // Exchanges, link de invitación (versión gratis). Handoff 2026-11-29 y plan
 // docs/analisis/2026-11-29-plan-exchanges.md, con E1 a E7 aprobados el 29/11.
@@ -18,8 +19,8 @@ import { open } from './secreto.ts';
 // - E6: si cambia algo público (nombre, link o logo) de un exchange activo, vuelve a pendiente.
 // - Nunca hay datos de personas: lo que pasa con su link se cuenta en el embudo (origen ex:<slug>).
 
-/** Países que se pueden elegir (los que la web sabe reconocer por la zona horaria, apps/web/src/pais.ts). */
-export const EXCHANGE_COUNTRIES = ['AR', 'BO', 'BR', 'CL', 'CO', 'CR', 'DO', 'EC', 'ES', 'GT', 'HN', 'MX', 'NI', 'PA', 'PE', 'PY', 'SV', 'US', 'UY', 'VE'] as const;
+/** Países que se pueden elegir: todos los de ISO 3166 (la web reconoce todas las zonas horarias de IANA). */
+export const EXCHANGE_COUNTRIES = PAISES;
 /** Funciones de la vidriera «lo que viene» (sin precios ni fechas). */
 export const SHOWCASE = ['vender', 'numeros', 'masivos', 'creditos', 'pagina', 'tarjetas'] as const;
 
@@ -91,7 +92,7 @@ const parseName = (v: unknown): string => {
 
 const parseCountries = (v: unknown): string[] => {
   const list = Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string'))] : [];
-  if (list.length === 0 || list.some((c) => !(EXCHANGE_COUNTRIES as readonly string[]).includes(c))) throw new ApiError(400, 'paises_invalidos');
+  if (list.length === 0 || list.length > 250 || list.some((c) => !EXCHANGE_COUNTRIES.includes(c))) throw new ApiError(400, 'paises_invalidos');
   return list.sort();
 };
 

@@ -11,7 +11,8 @@ describe('CriptoYa del país de quien paga', () => {
     // Para mostrar un exchange solo donde opera (29/11): Centroamérica.
     assert.equal(detectCountry(['es'], 'America/Guatemala'), 'GT');
     assert.equal(detectCountry(['es'], 'America/Costa_Rica'), 'CR');
-    assert.equal(detectCountry(['es-AR'], 'Asia/Tokyo'), null);
+    assert.equal(detectCountry(['es-AR'], 'Asia/Tokyo'), 'JP');
+    assert.equal(detectCountry(['es'], 'America/Port_of_Spain'), 'TT');
   });
 
   it('sin zona útil, la región del idioma', () => {

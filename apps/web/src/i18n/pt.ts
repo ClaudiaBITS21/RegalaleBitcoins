@@ -131,6 +131,8 @@ export const pt: Dict = {
   'ex.cuenta.nombre': "Nome da exchange",
   'ex.cuenta.link': "Link de compra (https)",
   'ex.cuenta.paises': "Países onde opera",
+  'ex.cuenta.paisesBuscar': "Digite um país…",
+  'ex.cuenta.paisQuitar': "Tirar {pais}",
   'ex.cuenta.logo': "Logo",
   'ex.cuenta.logoSubir': "Enviar logo",
   'ex.cuenta.logoCambiar': "Trocar logo",

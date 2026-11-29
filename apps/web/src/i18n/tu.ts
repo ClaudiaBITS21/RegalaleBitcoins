@@ -54,6 +54,7 @@ export const tu: Partial<Record<Key, string>> = {
   'ex.cuenta.linkVencido': "Ese link ya no sirve. Pide uno nuevo con tu mail.",
   'ex.cuenta.vistaComprar': "Cuando paga un regalo y toca «¿No tienes bitcoin?», primero apareces tú:",
   'ex.cuenta.paises': "Países donde operas",
+  'ex.cuenta.paisesBuscar': "Escribe un país…",
   'ex.cuenta.estado.pausado': "Pausado: tu link y tu marca no se muestran por ahora. Escríbenos a hola@regalalebitcoin.com.",
   'ex.cuenta.cambio': "Si cambias el nombre, el link de compra o el logo, vuelve a revisión y deja de verse hasta que lo aprobemos.",
   'ex.cuenta.error': "No pudimos guardar. Revisa los datos.",

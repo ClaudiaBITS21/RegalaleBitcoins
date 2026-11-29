@@ -129,6 +129,8 @@ export const es = {
   'ex.cuenta.nombre': "Nombre del exchange",
   'ex.cuenta.link': "Link de compra (https)",
   'ex.cuenta.paises': "Países donde operás",
+  'ex.cuenta.paisesBuscar': "Escribí un país…",
+  'ex.cuenta.paisQuitar': "Quitar {pais}",
   'ex.cuenta.logo': "Logo",
   'ex.cuenta.logoSubir': "Subir logo",
   'ex.cuenta.logoCambiar': "Cambiar logo",

@@ -4,6 +4,7 @@ import { accountApi, type OwnExchange } from './account.ts';
 import { prepareLogo } from './cuponLogo.ts';
 import type { Key } from './i18n/index.ts';
 import { useSignedIn } from './sesion.ts';
+import { PaisesPicker } from './PaisesPicker.tsx';
 import { Button, Layout, Notice, StepTitle, useI18n } from './ui.tsx';
 
 // La cuenta de un exchange (plan de exchanges, 29/11; handoff «link de invitación, versión
@@ -95,14 +96,6 @@ export function ExchangeAccountPage({ testnet }: { testnet: boolean }) {
   }
   if (!loaded) return <Layout testnet={testnet}>{t('reclamo.cargando')}</Layout>;
 
-  const regionName = (() => {
-    try {
-      const names = new Intl.DisplayNames([lang], { type: 'region' });
-      return (c: string) => names.of(c) ?? c;
-    } catch {
-      return (c: string) => c;
-    }
-  })();
   const logoUrl = logo?.url ?? (ex?.conLogo === true ? `/api/cuenta/exchange/logo.png?v=${encodeURIComponent(ex.linkCompra)}` : null);
   const previewName = name.trim() === '' ? t('ex.cuenta.ejemploNombre') : name.trim();
 
@@ -181,22 +174,7 @@ export function ExchangeAccountPage({ testnet }: { testnet: boolean }) {
             <span>{t('ex.cuenta.link')}</span>
             <input type="url" inputMode="url" maxLength={300} placeholder="https://" value={link} onInput={(e) => setLink((e.currentTarget as HTMLInputElement).value)} />
           </label>
-          <fieldset class="exchange-paises">
-            <legend>{t('ex.cuenta.paises')}</legend>
-            {countries.map((c) => (
-              <label class="casilla" key={c}>
-                <input
-                  type="checkbox"
-                  checked={picked.includes(c)}
-                  onChange={(e) => {
-                    const on = (e.currentTarget as HTMLInputElement).checked;
-                    setPicked((p) => (on ? [...p, c] : p.filter((x) => x !== c)));
-                  }}
-                />
-                <span>{regionName(c)}</span>
-              </label>
-            ))}
-          </fieldset>
+          <PaisesPicker all={countries} value={picked} onChange={setPicked} label={t('ex.cuenta.paises')} />
           <div class="campo">
             <span>{t('ex.cuenta.logo')}</span>
             <label class="boton boton-contorno">
