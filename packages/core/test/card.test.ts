@@ -65,4 +65,13 @@ describe('Tarjeta cifrada con el link', () => {
     await assert.rejects(sealCard(SEED, ADDRESS, { ...CARD, equivale: { articulo: 'ms', texto: '  ' } }));
     await assert.rejects(sealCard(SEED, ADDRESS, { ...CARD, equivale: { articulo: 'ms', texto: 'x'.repeat(41) } }));
   });
+
+  it('exchange por cuyo link llegó quien regala (29/11/2026): cifrado, opcional y con slug válido', async () => {
+    const card = { ...CARD, ex: 'coincaex' };
+    const sealed = await sealCard(SEED, ADDRESS, card, IV);
+    assert.ok(!sealed.includes('coincaex'));
+    assert.deepEqual(await openCard(SEED, ADDRESS, sealed), card);
+    assert.equal(await sealCard(SEED, ADDRESS, { ...CARD, ex: null }, IV), VECTOR);
+    await assert.rejects(sealCard(SEED, ADDRESS, { ...CARD, ex: 'Coin Caex' }));
+  });
 });

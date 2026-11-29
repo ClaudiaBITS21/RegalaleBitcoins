@@ -95,6 +95,9 @@ export function BusinessPage({ testnet }: { testnet: boolean }) {
           <a class="boton boton-primario boton-grande" href={mail}>
             {t('empresas.cta.boton')}
           </a>
+          <p>
+            <a href="/exchange">{t('empresas.exchange')}</a>
+          </p>
         </section>
       </main>
       <SiteFooter />

@@ -53,6 +53,8 @@ export interface AccountGift {
   /** El mensaje de la tarjeta y si quien recibe ve cuánto vale (se pueden editar mientras no se abra). */
   /** A qué equivale el monto, si la tarjeta cifrada lo trae (se conserva al editar el mensaje). */
   readonly equivale?: Equivale | null;
+  /** El exchange por cuyo link llegó quien regaló (va cifrado en la tarjeta; se conserva al editar). */
+  readonly ex?: string | null;
   readonly mensaje?: string;
   readonly mostrarValor?: boolean;
   /** Cuándo se subió la imagen para compartir el link (null si no tiene). */
@@ -76,7 +78,23 @@ export interface AccountView {
 
 const withKey = (llave: string | undefined) => (llave === undefined ? {} : { llave });
 
+export interface OwnExchange {
+  readonly nombre: string;
+  readonly slug: string | null;
+  readonly linkCompra: string;
+  readonly paises: readonly string[];
+  readonly estado: 'borrador' | 'pendiente' | 'activo' | 'pausado';
+  readonly conLogo: boolean;
+  readonly link: string | null;
+  readonly mailDelDominio: boolean;
+}
+
 export const accountApi = {
+  /** La cuenta como exchange (plan de exchanges, 29/11). */
+  exchange: () => call<{ exchange: OwnExchange | null; paises: readonly string[] }>('/api/cuenta/exchange'),
+  saveExchange: (b: { nombre: string; linkCompra: string; paises: readonly string[]; logo?: string | null }) => call<{ exchange: OwnExchange }>('/api/cuenta/exchange', b),
+  requestExchange: () => call<{ estado: string }>('/api/cuenta/exchange/activacion', {}),
+  exchangeInterest: (funcion: string) => call<{ ok: boolean }>('/api/cuenta/exchange/interes', { funcion }),
   me: () => call<AccountView>('/api/cuenta'),
   /** Descarta un regalo que nunca se pagó (409 regalo_con_fondos si ya recibió algo). */
   // Con `llave` (regalo ya desvinculado) se piden sin cookies: el servidor no sabe de qué cuenta son.

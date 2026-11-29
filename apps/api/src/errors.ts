@@ -2,6 +2,15 @@
 
 export type ErrorCode =
   | 'regalo_no_encontrado'
+  | 'nombre_invalido'
+  | 'paises_invalidos'
+  | 'slug_ocupado'
+  | 'slug_invalido'
+  | 'ya_pedida'
+  | 'falta_logo'
+  | 'no_pendiente'
+  | 'mail_de_otro_dominio'
+  | 'estado_invalido'
   | 'regalo_no_disponible'
   | 'pedido_invalido'
   | 'cupon_invalido'

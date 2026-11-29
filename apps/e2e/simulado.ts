@@ -928,6 +928,34 @@ try {
   await giver.goto(`${BASE}/invitacion/NOEXISTE`);
   await giver.getByText('Esta invitación ya no está vigente.').waitFor({ timeout: 15_000 });
 
+  // Exchange que invita (plan del 29/11): aprobado, solo en sus países, franja y primero en comprar.
+  const lupeId = (await sql<{ id: string }[]>`select id from usuarios where email_huella = ${mailHash('lupe.e2e@example.com')}`)[0]!.id;
+  const [exRow] = await sql<{ id: string }[]>`
+    insert into exchanges (usuario_id, nombre, slug, link_compra, paises, estado, aprobado) values (${lupeId}, 'Exchange E2E', 'exchange-e2e', 'https://exchange.example/comprar', ${['GT']}, 'activo', now())
+    on conflict (usuario_id) do update set estado = 'activo' returning id`;
+  await sql`insert into exchanges_logos (exchange_id, datos) values (${exRow!.id}, ${testPng(200, 80)}) on conflict do nothing`;
+  const guate = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: 'es-GT', timezoneId: 'America/Guatemala' });
+  guate.on('pageerror', (e) => problems.push(`error de página (exchange): ${e.message}`));
+  await guate.goto(`${BASE}/de/exchange-e2e`);
+  await guate.getByText('Te invita Exchange E2E, una plataforma para comprar y vender bitcoin.').waitFor({ timeout: 15_000 });
+  if (new URL(guate.url()).pathname !== '/') fail('el link del exchange no deja la home de siempre');
+  await shot2(guate, 'x1-franja');
+  // La semana siguiente (otra pestaña, otra página) sigue la invitación.
+  await guate.goto(`${BASE}/por-que`);
+  await guate.locator('.franja-exchange').waitFor({ timeout: 15_000 });
+  // En un país donde no opera, nada.
+  const argentina = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: 'es-AR', timezoneId: 'America/Argentina/Buenos_Aires' });
+  await argentina.goto(`${BASE}/de/exchange-e2e`);
+  await argentina.getByRole('heading').first().waitFor();
+  await argentina.waitForTimeout(1500);
+  if ((await argentina.locator('.franja-exchange').count()) > 0) fail('el exchange se muestra en un país donde no opera');
+  // Un slug que no existe (en otra visita): la web de siempre.
+  const otraVisita = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: 'es-GT', timezoneId: 'America/Guatemala' });
+  await otraVisita.goto(`${BASE}/de/no-existe`);
+  await otraVisita.getByRole('heading').first().waitFor();
+  await otraVisita.waitForTimeout(1500);
+  if ((await otraVisita.locator('.franja-exchange').count()) > 0) fail('un exchange no aprobado se muestra');
+
   if (problems.length > 0) fail(`problemas en el navegador:\n${problems.join('\n')}`);
   console.log(`OK: reclamo simulado de punta a punta. txid ${tx.txid}, comisión ${fee} sats, ${tx.vsize} vB.`);
   console.log(`OK: regalar en 5 pasos, pago en dos partes, «equivale a…» cifrado en la tarjeta, link y palabras en portugués, reclamo y agradecimiento. txid ${tx2.txid}.`);
@@ -940,6 +968,7 @@ try {
   console.log('OK: compra de un pack desde precios con cupón del 20 %: dirección de la llave de cobro, pago confirmado, créditos en «Mi plan».');
   console.log('OK: botón de arrepentimiento: valida la dirección y da el código de trámite.');
   console.log('OK: invitación con cupón para un mail: muestra qué da y se suma a la cuenta.');
+  console.log('OK: exchange que invita: franja solo en sus países y con su link aprobado; un slug desconocido no muestra nada.');
   console.log(`Capturas en ${SHOTS}`);
 } finally {
   await browser.close();
@@ -954,6 +983,7 @@ try {
   await sql`delete from pagos where usuario_id in (select id from usuarios where email_huella = ${mailHash('lupe.e2e@example.com')})`;
   await sql`delete from cupones where codigo in ('E2EVEINTE', 'E2EINVITA')`;
   await sql`delete from ajustes where clave in ('llave_cobro', 'llave_cobro_nueva')`;
+  await sql`delete from exchanges where slug = 'exchange-e2e'`;
   await sql`delete from usuarios where email_huella = ${mailHash('lupe.e2e@example.com')}`;
   await sql.end();
 }

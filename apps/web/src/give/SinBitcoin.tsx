@@ -2,10 +2,12 @@ import type { NetworkName } from '@regalale/core';
 import { useState } from 'preact/hooks';
 import { formatBtc } from '../format.ts';
 import { browserCriptoyaUrl } from '../pais.ts';
+import { countEvent } from '../eventos.ts';
+import { useInvitingExchange } from '../exchange.ts';
 import { Button, Notice, useI18n } from '../ui.tsx';
 
 // «¿No tenés bitcoin?»: para quien llega a pagar sin saber cómo. Dos caminos, sin nombrar
-// exchanges (docs/contenido.md): con stablecoins, convertir en su plataforma y mandar; con plata
+// exchanges (docs/contenido.md), salvo el que invitó a la visita, que va primero (excepción E1): con stablecoins, convertir en su plataforma y mandar; con plata
 // en el banco, comprar en una plataforma de su país (o por P2P) y retirar a la dirección del
 // regalo. Para elegir dónde, el comparador CriptoYa de su país, si tiene versión (excepción
 // aprobada el 22/10/2026). La web nunca recibe ni convierte dinero (docs/operacion.md, regla 5).
@@ -17,6 +19,7 @@ export function SinBitcoin({ address, sats, network }: { address: string; sats: 
   const [via, setVia] = useState<Via | null>(null);
   const [copied, setCopied] = useState(false);
   const [criptoya] = useState(browserCriptoyaUrl);
+  const ex = useInvitingExchange();
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(address);
@@ -34,6 +37,17 @@ export function SinBitcoin({ address, sats, network }: { address: string; sats: 
   return (
     <details class="desplegable sin-bitcoin">
       <summary>{t('regalar.sinBtc.titulo')}</summary>
+      {/* El exchange que invitó a esta visita va primero (plan de exchanges, E1); lo de siempre, abajo y completo. */}
+      {ex !== null && (
+        <div class="caja exchange-comprar">
+          <img class="exchange-logo" src={ex.logo} alt="" />
+          <p>{t('exchange.franja', { exchange: ex.nombre })}</p>
+          <a class="boton boton-primario" href={ex.linkCompra} target="_blank" rel="noopener noreferrer" onClick={() => countEvent('clic_comprar')}>
+            {t('exchange.comprar', { exchange: ex.nombre })}
+          </a>
+        </div>
+      )}
+      {ex !== null && <p class="texto-suave">{t('exchange.otras')}</p>}
       <p>{t('regalar.sinBtc.pregunta')}</p>
       <div class="sin-bitcoin-opciones" role="group" aria-label={t('regalar.sinBtc.pregunta')}>
         {option('stable', 'regalar.sinBtc.stable')}

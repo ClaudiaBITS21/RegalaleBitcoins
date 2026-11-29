@@ -1,6 +1,13 @@
 # Handoff 29/11/2026: exchanges — link de invitación (versión gratis) — v2
 
-Estado: DISEÑO — plan en `docs/analisis/2026-11-29-plan-exchanges.md`. No se implementó nada; se espera el OK de Rodolfo y lo ABIERTO.
+Estado: INTEGRADO EN PARTE (PR «Exchanges: link de invitación, versión gratis»). Plan en
+`docs/analisis/2026-11-29-plan-exchanges.md`; E1 a E7 aprobados por la responsable el 29/11.
+- Hecho: etapas 3.1 a 3.6 del plan (cuenta del exchange en /exchange, aprobación desde el admin,
+  link /de/<slug>, franja «Te invita…», primero en «¿No tenés bitcoin?», solo en sus países, el
+  código cifrado en la tarjeta, `clic_comprar` en el embudo y los números en el admin, vidriera con
+  «Me interesa»).
+- Antes de aprobar el primer exchange en producción: el abogado (RG 1172/2026) y los términos.
+- Sin construir, como pide el handoff: la parte visible del plus («Quiero vender»).
 
 Reemplaza a la versión anterior del mismo día. **Cambio:** aparecer primero en "Quiero vender" deja de ser gratis y pasa al plus pago. Lo gratis es link, franja y "quiero comprar".
 

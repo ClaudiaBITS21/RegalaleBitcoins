@@ -18,6 +18,7 @@ import { checkAmount, clientIp, text } from './validate.ts';
 import { checkDailyLimit, giftUsd, purgeDailyLimits, recordAccountGift } from './topes.ts';
 import { consoleMailer } from './mail.ts';
 import { registerAdminCobroRoutes } from './adminCobro.ts';
+import { registerExchangeRoutes } from './exchanges.ts';
 import { isAdmin, registerAdminUserRoutes } from './admins.ts';
 import { normalizeCode, registerCouponRoutes } from './coupons.ts';
 import { registerRefundRoutes } from './refunds.ts';
@@ -195,6 +196,7 @@ export function createApp(deps: AppDeps): Hono {
   registerRefundRoutes(app, { sql, network, adminEmails: deps.adminEmails ?? [], mailer: accounts.mailer });
   registerAdminUserRoutes(app, { sql, fixed: deps.adminEmails ?? [], mailer: accounts.mailer });
   registerCouponRoutes(app, { sql, adminEmails: deps.adminEmails ?? [], publicUrl: accounts.publicUrl });
+  registerExchangeRoutes(app, { sql, adminEmails: deps.adminEmails ?? [], mailer: accounts.mailer, publicUrl: accounts.publicUrl });
   registerFunnelRoutes(app, { sql, ...(deps.funnelPerHour === undefined ? {} : { perHour: deps.funnelPerHour }) });
   if (deps.indexHtml !== undefined) registerShareRoutes(app, { sql, publicUrl: accounts.publicUrl, indexHtml: deps.indexHtml });
 

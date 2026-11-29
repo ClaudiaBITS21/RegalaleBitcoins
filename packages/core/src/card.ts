@@ -9,7 +9,8 @@ import { CoreError } from './errors.ts';
 //   clave     = HKDF-SHA256(semilla del regalo [16 bytes], salt vacío, info "regalalebitcoins/tarjeta/v1/aes-gcm")
 //   cifrado   = AES-256-GCM, IV de 12 bytes al azar, AAD = "regalalebitcoins/tarjeta/v1" || dirección del regalo (ASCII)
 //   contenido = JSON UTF-8 {"para":…, "de":…, "mensaje":…} y, si quien regala dijo a qué equivale el
-//               monto, "equivale":{"articulo":"ms"|"fs"|"mp"|"fp","texto":…} (desde el 29/11/2026)
+//               monto, "equivale":{"articulo":"ms"|"fs"|"mp"|"fp","texto":…} (desde el 29/11/2026);
+//               si quien regala llegó por el link de un exchange, "ex":"<slug>" (29/11/2026)
 //   formato   = "t1." + base64url(iv) + "." + base64url(cifrado+tag)
 
 const enc = new TextEncoder();
@@ -37,7 +38,14 @@ export interface CardText {
   readonly mensaje: string;
   /** Opcional: si no está, el JSON es el mismo de siempre (y el vector no cambia). */
   readonly equivale?: Equivale | null;
+  /**
+   * El exchange por cuyo link llegó quien regala (plan de exchanges, E2/E7): va cifrado, así el
+   * servidor no sabe qué regalos vinieron de qué exchange; lo lee quien recibe al abrir.
+   */
+  readonly ex?: string | null;
 }
+
+const EX_SLUG = /^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$/;
 
 const isEquivale = (v: unknown): v is Equivale => {
   if (typeof v !== 'object' || v === null) return false;
@@ -75,7 +83,14 @@ async function cardKey(seed: Uint8Array): Promise<CryptoKey> {
 export async function sealCard(seed: Uint8Array, address: string, card: CardText, iv: Uint8Array = globalThis.crypto.getRandomValues(new Uint8Array(12))): Promise<string> {
   if (iv.length !== 12) throw new CoreError('INVALID_CARD', 'IV inválido.');
   if (card.equivale != null && !isEquivale(card.equivale)) throw new CoreError('INVALID_CARD', 'Equivalencia inválida.');
-  const body = card.equivale == null ? { para: card.para, de: card.de, mensaje: card.mensaje } : { para: card.para, de: card.de, mensaje: card.mensaje, equivale: { articulo: card.equivale.articulo, texto: card.equivale.texto } };
+  if (card.ex != null && !EX_SLUG.test(card.ex)) throw new CoreError('INVALID_CARD', 'Exchange inválido.');
+  const body = {
+    para: card.para,
+    de: card.de,
+    mensaje: card.mensaje,
+    ...(card.equivale == null ? {} : { equivale: { articulo: card.equivale.articulo, texto: card.equivale.texto } }),
+    ...(card.ex == null ? {} : { ex: card.ex }),
+  };
   const plain = enc.encode(JSON.stringify(body));
   const ct = new Uint8Array(await subtle().encrypt({ name: 'AES-GCM', iv: iv as BufferSource, additionalData: aad(address) as BufferSource }, await cardKey(seed), plain as BufferSource));
   return `${CARD_VERSION}.${base64urlnopad.encode(iv)}.${base64urlnopad.encode(ct)}`;
@@ -100,10 +115,17 @@ export async function openCard(seed: Uint8Array, address: string, sealed: string
   } catch {
     throw new CoreError('INVALID_CARD', 'La tarjeta no se puede abrir con este link.');
   }
-  const o = JSON.parse(dec.decode(plain)) as { para?: unknown; de?: unknown; mensaje?: unknown; equivale?: unknown };
+  const o = JSON.parse(dec.decode(plain)) as { para?: unknown; de?: unknown; mensaje?: unknown; equivale?: unknown; ex?: unknown };
   if (typeof o.para !== 'string' || typeof o.mensaje !== 'string' || (o.de !== null && typeof o.de !== 'string')) throw new CoreError('INVALID_CARD', 'Tarjeta dañada.');
   if (o.equivale !== undefined && o.equivale !== null && !isEquivale(o.equivale)) throw new CoreError('INVALID_CARD', 'Tarjeta dañada.');
-  return { para: o.para, de: o.de, mensaje: o.mensaje, ...(o.equivale == null ? {} : { equivale: { articulo: o.equivale.articulo, texto: o.equivale.texto } }) };
+  if (o.ex !== undefined && o.ex !== null && (typeof o.ex !== 'string' || !EX_SLUG.test(o.ex))) throw new CoreError('INVALID_CARD', 'Tarjeta dañada.');
+  return {
+    para: o.para,
+    de: o.de,
+    mensaje: o.mensaje,
+    ...(o.equivale == null ? {} : { equivale: { articulo: o.equivale.articulo, texto: o.equivale.texto } }),
+    ...(typeof o.ex === 'string' ? { ex: o.ex } : {}),
+  };
 }
 
 /** Si un texto tiene la forma de una tarjeta cifrada. */

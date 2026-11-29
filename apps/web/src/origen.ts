@@ -19,6 +19,9 @@ function detect(): string {
   const utm = clean(url.searchParams.get('utm_source') ?? '');
   if (utm !== '') return `utm:${utm}`;
   if (/^\/(c|invitacion)\//.test(url.pathname)) return 'cupon';
+  // Link de invitación de un exchange (plan de exchanges, 29/11): /de/<slug>.
+  const ex = /^\/de\/([a-z0-9-]{1,32})\/?$/.exec(url.pathname);
+  if (ex?.[1] !== undefined) return `ex:${ex[1]}`;
   if (/^\/r\//.test(url.pathname)) return 'regalo';
   try {
     const ref = document.referrer === '' ? null : new URL(document.referrer);
@@ -52,7 +55,7 @@ export function resolveOrigin(detected: string, remembered: RememberedOrigin | n
   const hoy = Math.floor(now / DAY_MS);
   const vigente = remembered !== null && remembered.vence > hoy && remembered.vence <= hoy + REMEMBER_DAYS ? remembered : null;
   const nuevo = { origen: detected, vence: hoy + REMEMBER_DAYS };
-  if (detected.startsWith('utm:') || detected === 'cupon') return { origen: detected, recordar: nuevo };
+  if (detected.startsWith('utm:') || detected.startsWith('ex:') || detected === 'cupon') return { origen: detected, recordar: nuevo };
   if (vigente !== null) return { origen: vigente.origen, recordar: vigente };
   return { origen: detected, recordar: detected === 'directo' ? null : nuevo };
 }

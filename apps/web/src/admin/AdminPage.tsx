@@ -10,6 +10,7 @@ import { AdminCuentasPanel } from './AdminCuentas.tsx';
 import { AdminCuponesPanel } from './AdminCupones.tsx';
 import { AdminDenunciasPanel } from './AdminDenuncias.tsx';
 import { AdminEntregasPanel } from './AdminEntregas.tsx';
+import { AdminExchangesPanel } from './AdminExchanges.tsx';
 
 // Panel interno de administración (/admin). Solo para los admins. Textos solo en castellano: es
 // una herramienta interna, no parte del sitio público. Desde el 23/10 (Claudia) va en secciones
@@ -24,6 +25,7 @@ const SECCIONES = [
   ['cupones', 'Cupones'],
   ['cobro', 'Cobro y precios'],
   ['denuncias', 'Denuncias'],
+  ['exchanges', 'Exchanges'],
   ['admins', 'Admins'],
 ] as const;
 type Seccion = (typeof SECCIONES)[number][0];
@@ -346,6 +348,7 @@ export function AdminPage() {
         {seccion === 'cupones' && <AdminCuponesPanel />}
         {seccion === 'cobro' && <AdminCobroPanel />}
         {seccion === 'denuncias' && <AdminDenunciasPanel />}
+        {seccion === 'exchanges' && <AdminExchangesPanel />}
         {seccion === 'admins' && <AdminAdminsPanel />}
       </div>
     );

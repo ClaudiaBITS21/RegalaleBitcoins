@@ -3,6 +3,7 @@ import { useContext, useEffect, useRef, useState } from 'preact/hooks';
 import { type Key, LANG_NAMES, translate, type Trato, UI_LANGS, type UiLang } from './i18n/index.ts';
 import { useIsAdmin, useSignedIn } from './sesion.ts';
 import { installState, installWay, isStandalone, onInstallChange, promptInstall } from './pwa.ts';
+import { useInvitingExchange } from './exchange.ts';
 
 export interface I18n {
   readonly lang: UiLang;
@@ -314,6 +315,23 @@ function AccountIcon() {
   );
 }
 
+/**
+ * Franja de invitación (plan de exchanges, 29/11): para quien entró por el link de un exchange
+ * aprobado y en un país donde opera. Logo, nombre y la leyenda; la web es la de siempre. No va en la
+ * página de un regalo ni en el admin.
+ */
+function InviteStrip() {
+  const { t } = useI18n();
+  const ex = useInvitingExchange();
+  if (ex === null || /^\/(r|admin|cupones)\//.test(`${window.location.pathname}/`)) return null;
+  return (
+    <p class="franja-exchange" role="note">
+      <img class="exchange-logo" src={ex.logo} alt="" />
+      <span>{t('exchange.franja', { exchange: ex.nombre })}</span>
+    </p>
+  );
+}
+
 export function SiteHeader({ onOrange = false, appBack = true }: { onOrange?: boolean; appBack?: boolean }) {
   const { t } = useI18n();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -324,6 +342,7 @@ export function SiteHeader({ onOrange = false, appBack = true }: { onOrange?: bo
   const signedIn = useSignedIn();
   return (
     <>
+      <InviteStrip />
       <header class={`cabecera${onOrange ? ' cabecera-naranja' : ''}`}>
         <a class="marca" href="/">
           <Wordmark onOrange={onOrange} />

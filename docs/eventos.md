@@ -16,12 +16,13 @@ El navegador avisa a `POST /api/eventos` con dos datos: `{ evento, origen }`. El
 | `pago_visto` | El servidor informa que el pago apareció en la red (sin esperar confirmación) | Regala |
 | `regalo_compartido` | Toca WhatsApp, mail o copiar para el link, o baja la tarjeta | Regala |
 | `compra` | Un pago de pack, plan o lista quedó confirmado | Regala |
+| `clic_comprar` | Toca el link de compra del exchange que lo invitó (desde el 29/11/2026) | Regala |
 | `link_abierto` | Se cargó un regalo desde su link | Recibe |
 | `palabras_ok` | Las 4 palabras abrieron el regalo | Recibe |
 | `regalo_abierto` | El barrido salió (o quedó programado) | Recibe |
 
 `origen` es el de la visita (`apps/web/src/origen.ts`): `utm:<utm_source>`, el dominio del sitio
-de donde vino, `cupon`, `regalo` (entró por el link de un regalo) o `directo`; se recuerda 7 días (ver abajo). Las filas con origen
+de donde vino, `cupon`, `ex:<slug>` (entró por el link de un exchange, 29/11/2026), `regalo` (entró por el link de un regalo) o `directo`; se recuerda 7 días (ver abajo). Las filas con origen
 `regalo` y eventos de quien regala muestran cuántos de los que recibieron un regalo después hicieron
 uno, en la misma visita.
 
