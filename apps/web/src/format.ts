@@ -14,6 +14,11 @@ export function formatUsd(amount: number, lang: UiLang): string {
   return new Intl.NumberFormat(LOCALES[lang], { ...GROUPING, style: 'currency', currency: 'USD', maximumFractionDigits: amount < 10 ? 2 : 0 }).format(amount);
 }
 
+/** Un hito del contador en palabras ("1,05 millones", "2.1 million"), con el separador del idioma. */
+export function formatMilestone(sats: bigint, lang: UiLang): string {
+  return new Intl.NumberFormat(LOCALES[lang], { notation: 'compact', compactDisplay: 'long', maximumFractionDigits: 2 }).format(Number(sats));
+}
+
 /**
  * Sats en corto, para los precios ("10,5K sats", "210K sats"): con el separador decimal del idioma.
  * La K es la misma en todos los idiomas, a propósito: los precios se leen igual en cualquier lado.
