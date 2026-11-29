@@ -1,6 +1,6 @@
 # Handoff 29/11/2026: botón "Copiar mensaje de agradecimiento"
 
-Estado: INTEGRADO (commit 1a40775, PR #164, y PR «Equivale a…: la descripción»).
+Estado: INTEGRADO (commit 1a40775, PR #164, y commit b4f8617, PR #169).
 - Hecho: en la pantalla de regalo abierto, el mensaje para el caso sin descripción («¡Mil gracias,
   {De}, por tu regalo en bitcoin! Lo voy a guardar.», sin nombre si no lo hay), editable y con botón
   «Copiar mensaje». Se arma y se copia en el navegador. Sin mención a la web. es (vos y tú), pt, en, it.
