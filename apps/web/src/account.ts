@@ -1,4 +1,4 @@
-import { CoreError, deriveGift, generateMasterMnemonic, isValidMasterMnemonic, masterRootFromMnemonic, type Network, normalizeMnemonic, openGiftList, openVault, sealVault } from '@regalale/core';
+import { CoreError, deriveGift, generateMasterMnemonic, isValidMasterMnemonic, masterRootFromMnemonic, type Equivale, type Network, normalizeMnemonic, openGiftList, openVault, sealVault } from '@regalale/core';
 import { signupStats } from './origen.ts';
 import { ApiFailure, readJson } from './api.ts';
 import type { Key } from './i18n/index.ts';
@@ -51,6 +51,8 @@ export interface AccountGift {
   /** Recupero avanzado: huella y ruta de la clave de la billetera con que se armó. */
   readonly rutaRecupero?: string | null;
   /** El mensaje de la tarjeta y si quien recibe ve cuánto vale (se pueden editar mientras no se abra). */
+  /** A qué equivale el monto, si la tarjeta cifrada lo trae (se conserva al editar el mensaje). */
+  readonly equivale?: Equivale | null;
   readonly mensaje?: string;
   readonly mostrarValor?: boolean;
   /** Cuándo se subió la imagen para compartir el link (null si no tiene). */

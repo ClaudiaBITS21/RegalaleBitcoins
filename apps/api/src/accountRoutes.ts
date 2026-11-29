@@ -492,7 +492,7 @@ export function registerAccountRoutes(
 
   app.post('/api/cuenta/regalos/:id/tarjeta', async (c) => {
     const b = ((await c.req.json().catch(() => null)) ?? {}) as Record<string, unknown>;
-    if (typeof b.tarjeta !== 'string' || !isSealedCard(b.tarjeta) || b.tarjeta.length > 2000) throw new ApiError(400, 'pedido_invalido');
+    if (typeof b.tarjeta !== 'string' || !isSealedCard(b.tarjeta) || b.tarjeta.length > 3000) throw new ApiError(400, 'pedido_invalido');
     const id = c.req.param('id');
     await requireOwner(c, id, b);
     const [g] = await sql<{ reclamo_txid: string | null; tarjeta: string | null }[]>`

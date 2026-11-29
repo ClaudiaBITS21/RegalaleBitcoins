@@ -165,6 +165,10 @@ su clave maestra. No cambia nada de la derivación de las claves ni de la direcc
 - **Cifrado:** AES-256-GCM, IV de 12 bytes al azar, AAD = `"regalalebitcoins/tarjeta/v1"` ‖ dirección
   del regalo (ASCII). Con otra semilla u otra dirección no abre.
 - **Contenido:** JSON UTF-8 `{"para": …, "de": … o null, "mensaje": …}`.
+  Desde el 29/11/2026, si quien regala dijo a qué equivale el monto, además
+  `"equivale": {"articulo": "ms"|"fs"|"mp"|"fp", "texto": …}` (género y número del artículo, texto de
+  hasta 40 caracteres). Sin equivalencia el JSON es el de siempre: las tarjetas anteriores y el
+  vector no cambian.
 - **Formato:** `t1.<iv base64url>.<cifrado base64url>`.
 - La ocasión, el idioma, el estilo y el monto siguen en claro: los usa el servidor (avisos, estado,
   estadísticas) y no dicen quién es quién.

@@ -1,4 +1,4 @@
-import type { FundingUtxo, Lang, NetworkName } from '@regalale/core';
+import type { Equivale, FundingUtxo, Lang, NetworkName } from '@regalale/core';
 
 // Cliente de la API propia (mismo origen). Nunca se manda la semilla ni las palabras:
 // solo el id público del regalo y, al final, la transacción ya firmada.
@@ -16,6 +16,8 @@ export interface GiftView {
   readonly de: string | null;
   readonly mensaje: string;
   readonly tarjeta?: string | null;
+  /** A qué equivale el monto (va dentro de la tarjeta cifrada; solo en el navegador, al abrirla). */
+  readonly equivale?: Equivale | null;
   readonly imagen: number;
   /** Estilo de la tarjeta (ilustracion, mano, elegante, propia). Falta en regalos viejos. */
   readonly estilo?: string;

@@ -1,4 +1,4 @@
-import { decodeGiftFragment, type Destination, getNetwork, type GiftWallet, isCoreError, multisigGiftWallet, type Network, openGiftWallet } from '@regalale/core';
+import { decodeGiftFragment, type Destination, type Equivale, getNetwork, type GiftWallet, isCoreError, multisigGiftWallet, type Network, openGiftWallet } from '@regalale/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { ApiFailure, api, type GiftView } from '../api.ts';
 import { countEvent } from '../eventos.ts';
@@ -25,6 +25,8 @@ import { AddressStep } from './AddressStep.tsx';
 import { ConfirmStep } from './ConfirmStep.tsx';
 import { WordsStep } from './WordsStep.tsx';
 import { openGiftCard } from '../tarjeta.ts';
+import { ofTheObject } from '../equivale.ts';
+import { EquivaleBlock } from '../give/EquivaleBlock.tsx';
 
 type Step = 'regalo' | 'palabras' | 'billetera' | 'guia' | 'direccion' | 'confirmar' | 'listo';
 type LoadError = 'link' | 'no_existe' | 'sin_red' | 'mainnet';
@@ -284,7 +286,7 @@ export function ClaimPage({ id }: { id: string }) {
           <p>{t('listo.texto1')}</p>
           <p>{t('listo.texto2')}</p>
         </div>
-        <ThanksMessage de={gift.de} />
+        <ThanksMessage de={gift.de} equivale={gift.equivale ?? null} />
         <a class="boton boton-acento" href="/">
           {t('listo.cta')}
         </a>
@@ -330,6 +332,7 @@ function GiftCard({ gift, onReceive, onReload }: { gift: GiftView; onReceive: ()
           {before !== null && <p class="tarjeta-valor">{t('reclamo.valor', { valor: before })}</p>}
         </div>
       </article>
+      {gift.equivale != null && <EquivaleBlock equivale={gift.equivale} de={gift.de} />}
       {/* Sin sats ni cuentas (Claudia, 25/10): lo que le llegó es lo que le llegó. En plata, solo si quien regala quiso. */}
       {valueLine !== null && (
         <div class="caja monto">
@@ -376,13 +379,18 @@ function todayText(gift: GiftView, sats: bigint, before: string | null, lang: Ui
 /**
  * Mensaje de agradecimiento para copiar (handoff 2026-11-29, «botón copiar mensaje de
  * agradecimiento»). Se arma y se copia en el navegador: el servidor no lo recibe ni sabe a quién
- * se manda. Queda editable para que la persona lo cambie antes de copiarlo. Por ahora solo el
- * caso sin descripción («equivale a…» todavía no existe).
+ * se manda. Queda editable para que la persona lo cambie antes de copiarlo. El
+ * caso con descripción usa la redacción B de la responsable (29/11).
  */
-function ThanksMessage({ de }: { readonly de: string | null }) {
-  const { t } = useI18n();
+function ThanksMessage({ de, equivale }: { readonly de: string | null; readonly equivale: Equivale | null }) {
+  const { t, lang } = useI18n();
   const name = de?.trim() ?? '';
-  const [text, setText] = useState(name === '' ? t('listo.gracias.mensaje') : t('listo.gracias.mensajeDe', { de: name }));
+  const initial = (): string => {
+    if (equivale === null) return name === '' ? t('listo.gracias.mensaje') : t('listo.gracias.mensajeDe', { de: name });
+    const objeto = ofTheObject(lang, equivale);
+    return name === '' ? t('listo.gracias.equivaleSinNombre', { objeto }) : t('listo.gracias.equivale', { de: name, objeto });
+  };
+  const [text, setText] = useState(initial);
   const [copied, setCopied] = useState(false);
   return (
     <div class="caja agradecer">

@@ -1,11 +1,14 @@
 # Handoff 29/11/2026: botón "Copiar mensaje de agradecimiento"
 
-Estado: INTEGRADO EN PARTE (commit 1a40775, PR #164).
+Estado: INTEGRADO (commit 1a40775, PR #164, y PR «Equivale a…: la descripción»).
 - Hecho: en la pantalla de regalo abierto, el mensaje para el caso sin descripción («¡Mil gracias,
   {De}, por tu regalo en bitcoin! Lo voy a guardar.», sin nombre si no lo hay), editable y con botón
   «Copiar mensaje». Se arma y se copia en el navegador. Sin mención a la web. es (vos y tú), pt, en, it.
-- Pendiente por ABIERTO: la redacción con descripción (A, B o C, cuando exista «equivale a…») y el
-  botón «Mandar por WhatsApp».
+- Decisiones de la responsable (29/11): con descripción, redacción B en sus palabras («¡Gracias,
+  {De}! Me encantó la idea de las zapatillas Adidas, y que fuera en bitcoin, ¡más! 🤣»; sin nombre,
+  «¡Gracias por el regalo! Me encantó la idea…»); solo «Copiar», sin botón de WhatsApp; sin mención
+  a la web; se queda «Lo voy a guardar». Con descripción ya está hecho (PR «Equivale a…: la
+  descripción»).
 
 Idea de Rodolfo, chat del 29/11/2026. Se apoya en el handoff `2026-11-29 - monto "equivalente a" (FINAL v3).md`. Lo marcado **ABIERTO** se consulta con él antes de implementar.
 

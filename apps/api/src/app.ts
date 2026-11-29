@@ -493,7 +493,7 @@ function badRequest(): never {
 
 /** Tarjeta cifrada en el navegador (packages/core/src/card.ts): solo se controla la forma y el largo. */
 function parseCard(v: unknown): string {
-  if (typeof v !== 'string' || !isSealedCard(v) || v.length > 2000) throw new ApiError(400, 'pedido_invalido');
+  if (typeof v !== 'string' || !isSealedCard(v) || v.length > 3000) throw new ApiError(400, 'pedido_invalido');
   return v;
 }
 

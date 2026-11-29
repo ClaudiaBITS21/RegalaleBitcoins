@@ -1,4 +1,4 @@
-import { deriveGift, deriveMultisigGift, editKeyHash, encodeGiftFragment, giftEditKey, sealCard, generateMasterMnemonic, getNetwork, type Lang, masterRootFromMnemonic, type Network, type RecoveryKey } from '@regalale/core';
+import { deriveGift, deriveMultisigGift, editKeyHash, encodeGiftFragment, giftEditKey, sealCard, generateMasterMnemonic, getNetwork, type Equivale, type Lang, masterRootFromMnemonic, type Network, type RecoveryKey } from '@regalale/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { ApiFailure, api, type Credits } from '../api.ts';
 import { countEvent } from '../eventos.ts';
@@ -61,6 +61,8 @@ export interface Draft {
   sats: bigint;
   /** Si quien recibe ve cuánto vale en plata (Claudia, 25/10). Apagado de entrada. */
   showValue: boolean;
+  /** A qué equivale el monto (handoff 2026-11-29): va dentro de la tarjeta cifrada. */
+  equivale?: Equivale | null;
 }
 
 /** Un regalo ya registrado y esperando (o con) su pago. */
@@ -113,7 +115,7 @@ async function register(session: Session, draft: Draft, network: Network): Promi
     const testigo = multisig === null ? null : Array.from(multisig.witnessScript, (b) => b.toString(16).padStart(2, '0')).join('');
     // Para quién, de quién y el mensaje viajan cifrados con la semilla del link (08/11/2026): el
     // servidor no los puede leer (docs/derivacion.md, «Tarjeta»).
-    const tarjeta = await sealCard(gift.entropy, gift.address, { para: draft.to, de: draft.from.trim() === '' ? null : draft.from, mensaje: draft.message });
+    const tarjeta = await sealCard(gift.entropy, gift.address, { para: draft.to, de: draft.from.trim() === '' ? null : draft.from, mensaje: draft.message, equivale: draft.equivale ?? null });
     try {
       const id = await api.createGift({
         direccion: gift.address,
@@ -373,7 +375,7 @@ export function GivePage() {
 
   const another = () => {
     setGift(null);
-    setDraft((d) => ({ ...d, occasion: '', occasionFree: '', to: '', message: '', example: null, undo: null, style: 'ilustracion', ownImage: null, amount: 0, sats: 0n, showValue: false }));
+    setDraft((d) => ({ ...d, occasion: '', occasionFree: '', to: '', message: '', example: null, undo: null, style: 'ilustracion', ownImage: null, amount: 0, sats: 0n, showValue: false, equivale: null }));
     restart('ocasion');
   };
 
@@ -415,6 +417,7 @@ export function GivePage() {
         ceilingUsd={ceilingUsd}
         {...(dailyUsd === null ? {} : { ceilingNote: t('regalar.cuanto.topes', { maximo: formatUsd(ceilingUsd, lang), diario: formatUsd(dailyUsd, lang) }) })}
         showValueOption
+        equivaleOption
         onNext={(a) => {
           const next = { ...draft, ...a };
           setDraft(next);

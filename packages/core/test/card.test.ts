@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createCipheriv, hkdfSync } from 'node:crypto';
+import { createCipheriv, createDecipheriv, hkdfSync } from 'node:crypto';
 import { describe, it } from 'node:test';
 import { base64urlnopad } from '@scure/base';
 import { isSealedCard, openCard, sealCard } from '../src/index.ts';
@@ -41,5 +41,28 @@ describe('Tarjeta cifrada con el link', () => {
     assert.ok(a !== b && isSealedCard(a) && !a.includes(para));
     assert.deepEqual(await openCard(SEED, ADDRESS, a), { para, de: null, mensaje: '' });
     assert.equal(isSealedCard('Ana'), false);
+  });
+
+  it('«equivale a…» (29/11/2026): va dentro de lo cifrado; sin ella, el contenido es el de siempre', async () => {
+    const card = { ...CARD, equivale: { articulo: 'fp', texto: 'zapatillas Adidas' } } as const;
+    const sealed = await sealCard(SEED, ADDRESS, card, IV);
+    assert.notEqual(sealed, VECTOR);
+    assert.ok(!sealed.includes('Adidas'));
+    assert.deepEqual(await openCard(SEED, ADDRESS, sealed), card);
+    // Con equivale null, lo mismo que una tarjeta sin equivale (el vector de antes).
+    assert.equal(await sealCard(SEED, ADDRESS, { ...CARD, equivale: null }, IV), VECTOR);
+    // El contenido lleva el artículo como género y número, y el texto tal cual.
+    const key = Buffer.from(hkdfSync('sha256', SEED, new Uint8Array(0), 'regalalebitcoins/tarjeta/v1/aes-gcm', 32));
+    const parts = sealed.split('.');
+    const body = base64urlnopad.decode(parts[2] as string);
+    const d = createDecipheriv('aes-256-gcm', key, base64urlnopad.decode(parts[1] as string));
+    d.setAAD(Buffer.from(`regalalebitcoins/tarjeta/v1${ADDRESS}`));
+    d.setAuthTag(body.slice(-16));
+    const plain = Buffer.concat([d.update(body.slice(0, -16)), d.final()]).toString('utf8');
+    assert.equal(plain, JSON.stringify({ para: CARD.para, de: CARD.de, mensaje: CARD.mensaje, equivale: { articulo: 'fp', texto: 'zapatillas Adidas' } }));
+    // Artículo desconocido, texto vacío o de más de 40 caracteres: no se sella.
+    await assert.rejects(sealCard(SEED, ADDRESS, { ...CARD, equivale: { articulo: 'xx' as 'ms', texto: 'algo' } }));
+    await assert.rejects(sealCard(SEED, ADDRESS, { ...CARD, equivale: { articulo: 'ms', texto: '  ' } }));
+    await assert.rejects(sealCard(SEED, ADDRESS, { ...CARD, equivale: { articulo: 'ms', texto: 'x'.repeat(41) } }));
   });
 });
