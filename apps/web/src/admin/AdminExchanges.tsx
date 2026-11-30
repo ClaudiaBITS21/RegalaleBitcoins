@@ -10,6 +10,8 @@ import { Button, Notice } from '../ui.tsx';
 type Data = Awaited<ReturnType<typeof api.adminExchanges>>;
 
 const ESTADO: Readonly<Record<string, string>> = { borrador: 'Borrador (no pidió la activación)', pendiente: 'Pendiente de aprobación', activo: 'Activo', pausado: 'Pausado' };
+const ANALISIS: Readonly<Record<string, string>> = { sin_analizar: 'Sin analizar', ok: 'OK', atencion: 'Atención', alerta: 'Alerta' };
+
 const NUMEROS: ReadonlyArray<readonly [string, string]> = [
   ['visita', 'Visitas por su link'],
   ['regalo_creado', 'Regalos armados'],
@@ -31,6 +33,8 @@ export function AdminExchangesPanel() {
   const [error, setError] = useState<string | null>(null);
   const [slugs, setSlugs] = useState<Record<string, string>>({});
   const [exception, setException] = useState<Record<string, boolean>>({});
+  const [notes, setNotes] = useState<Record<string, { nivel: string; nota: string }>>({});
+  const [copied, setCopied] = useState(false);
 
   const load = async () => {
     try {
@@ -65,13 +69,36 @@ export function AdminExchangesPanel() {
       </p>
       {error !== null && <Notice kind="error">{error}</Notice>}
       {data.exchanges.length === 0 && <p>Todavía no hay exchanges.</p>}
+      {/* Para pedirle a Claude el análisis: nombre, web y países de los que faltan (nada de cuentas ni mails). */}
+      {data.exchanges.some((x) => x.analisis === 'sin_analizar') && (
+        <p>
+          <Button
+            kind="contorno"
+            onClick={async () => {
+              const text = data.exchanges
+                .filter((x) => x.analisis === 'sin_analizar')
+                .map((x) => `- ${x.nombre} · ${x.linkCompra} · países: ${x.paises.join(', ')}`)
+                .join('\n');
+              try {
+                await navigator.clipboard.writeText(`Analizá estos exchanges:\n${text}`);
+                setCopied(true);
+              } catch {
+                // Sin portapapeles.
+              }
+            }}
+          >
+            {copied ? 'Copiado: pegáselo a Claude' : `Copiar los sin analizar (${data.exchanges.filter((x) => x.analisis === 'sin_analizar').length})`}
+          </Button>
+        </p>
+      )}
       <ul class="admin-lista">
         {data.exchanges.map((x) => (
           <li key={x.id} class="admin-item">
             <div class="admin-item-cabeza">
               {x.logo !== null && <img class="exchange-logo" src={x.logo} alt="" />}
               <strong>{x.nombre}</strong> · {ESTADO[x.estado] ?? x.estado}
-              {x.plus && ' · con plus'}
+              {x.plus && ' · con plus'} · Análisis: <strong>{ANALISIS[x.analisis] ?? x.analisis}</strong>
+              {x.analisisFecha !== null && ` (${new Date(x.analisisFecha).toLocaleDateString('es-AR')})`}
             </div>
             <p>
               Web:{' '}
@@ -124,6 +151,37 @@ export function AdminExchangesPanel() {
               )}
               <Button kind="contorno" disabled={busy} onClick={() => void act(x.id, { accion: 'plus', plus: !x.plus })}>
                 {x.plus ? 'Quitar el plus' : 'Marcar el plus'}
+              </Button>
+            </div>
+            <div class="admin-acciones">
+              <label class="campo">
+                <span>Análisis interno</span>
+                <select
+                  value={notes[x.id]?.nivel ?? x.analisis}
+                  onChange={(e) => setNotes((n) => ({ ...n, [x.id]: { nivel: (e.currentTarget as HTMLSelectElement).value, nota: n[x.id]?.nota ?? x.analisisNota ?? '' } }))}
+                >
+                  {Object.entries(ANALISIS).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label class="campo">
+                <span>Nota</span>
+                <textarea
+                  rows={2}
+                  maxLength={1000}
+                  value={notes[x.id]?.nota ?? x.analisisNota ?? ''}
+                  onInput={(e) => setNotes((n) => ({ ...n, [x.id]: { nivel: n[x.id]?.nivel ?? x.analisis, nota: (e.currentTarget as HTMLTextAreaElement).value } }))}
+                />
+              </label>
+              <Button
+                kind="contorno"
+                disabled={busy || notes[x.id] === undefined}
+                onClick={() => void act(x.id, { accion: 'analisis', nivel: notes[x.id]?.nivel ?? x.analisis, nota: notes[x.id]?.nota ?? '' })}
+              >
+                Guardar análisis
               </Button>
             </div>
             <table class="admin-tabla">

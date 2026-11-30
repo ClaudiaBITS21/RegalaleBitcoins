@@ -36,6 +36,9 @@ interface Row {
   estado: ExchangeState;
   plus: boolean;
   excepcion_dominio: boolean;
+  analisis: 'sin_analizar' | 'ok' | 'atencion' | 'alerta';
+  analisis_nota: string | null;
+  analisis_fecha: Date | null;
   creado: Date;
   actualizado: Date;
   aprobado: Date | null;
@@ -271,6 +274,9 @@ export function registerExchangeRoutes(app: Hono, deps: ExchangeDeps): void {
           logo: r.con_logo ? `/api/admin/exchanges/${r.id}/logo.png` : null,
           mailDelDominio: sameDomain(email, r.link_compra),
           excepcionDominio: r.excepcion_dominio,
+          analisis: r.analisis,
+          analisisNota: r.analisis_nota,
+          analisisFecha: r.analisis_fecha?.toISOString() ?? null,
           numeros: counts,
         };
       }),
@@ -291,10 +297,11 @@ export function registerExchangeRoutes(app: Hono, deps: ExchangeDeps): void {
    * passkey y queda en registro_admin. Aprobar con un mail de otro dominio exige la excepción (E5).
    */
   app.post('/api/admin/exchanges/:id', async (c) => {
-    const account = await admin(c, true);
+    const b = await body(c);
+    // Lo que cambia la web (aprobar, pausar, el plus) pide passkey; anotar el análisis interno, no.
+    const account = await admin(c, b.accion !== 'analisis');
     const id = c.req.param('id');
     if (!/^\d{1,18}$/.test(id)) throw new ApiError(404, 'no_encontrado');
-    const b = await body(c);
     const [r] = await sql<(Row & { email: string })[]>`select e.*, u.email from exchanges e join usuarios u on u.id = e.usuario_id where e.id = ${id}`;
     if (r === undefined) throw new ApiError(404, 'no_encontrado');
     const accion = b.accion;
@@ -317,6 +324,15 @@ export function registerExchangeRoutes(app: Hono, deps: ExchangeDeps): void {
       await sql`update exchanges set estado = ${to}, actualizado = now() where id = ${r.id}`;
       await sql`insert into registro_admin (email, accion, detalle) values (${account.email}, ${`exchange_${to}`}, ${r.nombre})`;
       return c.json({ estado: to });
+    }
+    if (accion === 'analisis') {
+      // Resultado del análisis interno (nivel y nota): no cambia nada público ni pide passkey.
+      const nivel = b.nivel;
+      if (nivel !== 'sin_analizar' && nivel !== 'ok' && nivel !== 'atencion' && nivel !== 'alerta') throw new ApiError(400, 'pedido_invalido');
+      const nota = typeof b.nota === 'string' && b.nota.trim() !== '' ? b.nota.trim().slice(0, 1000) : null;
+      await sql`update exchanges set analisis = ${nivel}, analisis_nota = ${nota}, analisis_fecha = ${nivel === 'sin_analizar' ? null : sql`now()`} where id = ${r.id}`;
+      await sql`insert into registro_admin (email, accion, detalle) values (${account.email}, 'exchange_analisis', ${`${r.nombre}: ${nivel}`})`;
+      return c.json({ analisis: nivel });
     }
     if (accion === 'plus') {
       if (typeof b.plus !== 'boolean') throw new ApiError(400, 'pedido_invalido');

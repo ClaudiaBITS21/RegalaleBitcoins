@@ -410,10 +410,13 @@ export const api = {
         logo: string | null;
         mailDelDominio: boolean;
         excepcionDominio: boolean;
+        analisis: 'sin_analizar' | 'ok' | 'atencion' | 'alerta';
+        analisisNota: string | null;
+        analisisFecha: string | null;
         numeros: Record<string, number>;
       }>;
     }>('/api/admin/exchanges'),
-  adminExchangeAction: (id: string, b: { accion: 'aprobar' | 'pausar' | 'reactivar' | 'plus'; slug?: string; excepcionDominio?: boolean; plus?: boolean }) =>
+  adminExchangeAction: (id: string, b: { accion: 'aprobar' | 'pausar' | 'reactivar' | 'plus' | 'analisis'; slug?: string; excepcionDominio?: boolean; plus?: boolean; nivel?: string; nota?: string }) =>
     post<{ estado?: string; link?: string }>(`/api/admin/exchanges/${encodeURIComponent(id)}`, b),
   adminAdmins: () => call<{ fijos: string[]; agregados: Array<{ email: string; agregadoPor: string; creado: string }> }>('/api/admin/admins'),
   adminAddAdmin: (email: string) => post<{ email: string }>('/api/admin/admins', { email }),

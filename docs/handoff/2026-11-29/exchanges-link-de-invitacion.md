@@ -9,8 +9,10 @@ Estado: INTEGRADO EN PARTE (commit 88c5797, PR #173). Plan en
 - Antes de aprobar el primer exchange en producción: el abogado (RG 1172/2026) y los términos.
 - Sin construir, como pide el handoff: la parte visible del plus («Quiero vender»).
 - Decisión de la responsable (30/11): no se piden datos legales; alcanza con la web del exchange y
-  lo que hay que mirar para ver qué tan formal es lo revisamos nosotros. Más adelante, quizá un
-  nivel de alerta interna en el admin.
+  lo que hay que mirar para ver qué tan formal es lo revisamos nosotros. La responsable pide cada
+  tanto «analizar todos» (los que quedan sin analizar) o uno en particular: en el admin, «Copiar los
+  sin analizar» arma el pedido y cada exchange guarda su análisis interno (sin analizar, ok,
+  atención o alerta, con nota y fecha). Nunca es público.
 
 Reemplaza a la versión anterior del mismo día. **Cambio:** aparecer primero en "Quiero vender" deja de ser gratis y pasa al plus pago. Lo gratis es link, franja y "quiero comprar".
 
