@@ -17,6 +17,10 @@ Prototipos: `docs/prototipos/` (cargan Google Fonts; la web usa tipografías pro
   **Segunda excepción (responsable, 29/11/2026, E1 del plan de exchanges):** un exchange aprobado
   por la responsable se nombra en la franja de invitación y primero en «¿No tenés bitcoin?», solo
   para quien entró por su link y en los países donde opera. Lo de siempre queda debajo, completo.
+  **Tercera excepción (responsable, 30/11/2026, «¿Qué hago con mis bitcoin?»):** en esa sección,
+  para quien ya abrió su regalo, se enlazan BTC Map (comercios que aceptan bitcoin) y Bitrefill
+  (tarjetas de regalo y recargas), solo como texto, sin logos y aclarando que no cobramos nada por
+  nombrarlos. Van debajo de «Atesoralos», que es lo que recomendamos.
 - Lo marcado **ABIERTO** se confirma con Rodolfo antes de implementarlo.
 
 ## Especificación de componentes

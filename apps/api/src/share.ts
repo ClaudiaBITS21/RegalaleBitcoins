@@ -117,6 +117,19 @@ export function registerShareRoutes(app: Hono, deps: { sql: Sql; publicUrl: stri
     );
   });
 
+  // «¿Qué hago con mis bitcoin?» del regalo (handoff 2026-11-30): la web de siempre, sin vista previa propia.
+  app.get('/r/:id/que-hago', async (c) => {
+    let html: string;
+    try {
+      html = await indexHtml();
+    } catch (e) {
+      console.error(`Sin la web: ${(e as Error).message}`);
+      throw new ApiError(502, 'cadena_no_disponible', 'Sin la web.');
+    }
+    c.header('cache-control', 'no-cache');
+    return c.html(html);
+  });
+
   // El link corto de un cupón (/c/K7M2P): la web, con la imagen del cupón y lo que da.
   app.use('/c/*', securityHeaders());
   app.get('/c/:corto', async (c) => {

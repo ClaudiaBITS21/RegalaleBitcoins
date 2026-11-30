@@ -194,7 +194,18 @@ try {
   const state = (await (await fetch(`${BASE}/api/gifts/${gift.id}`)).json()) as { estado: string; reclamo: { txid: string } };
   if (state.estado !== 'reclamado' || state.reclamo.txid !== tx.txid) fail(`estado del regalo: ${state.estado}`);
 
-  await page.reload();
+  // «¿Qué hago con mis bitcoin?» (30/11/2026): desde «¡Listo!», atesorar primero y tres caminos abajo.
+  await page.getByRole('link', { name: /Ver qué más podés hacer/ }).click();
+  await page.waitForURL(`**/r/${gift.id}/que-hago`);
+  await page.getByRole('heading', { name: '¿Qué hago con mis bitcoin?' }).waitFor();
+  await page.getByRole('heading', { name: 'Atesoralos' }).waitFor();
+  await page.getByRole('link', { name: 'Ver el mapa' }).waitFor();
+  await page.getByRole('link', { name: 'Ir a Bitrefill' }).waitFor();
+  await shot('9-que-hago');
+  await page.getByRole('button', { name: /Pasalos a tu propia billetera/ }).click();
+  await page.getByText('Listo: copiá esa dirección y, desde tu exchange, mandá tus bitcoin ahí.').waitFor();
+
+  await page.goto(`${BASE}/r/${gift.id}`);
   await page.getByText('Este link no está completo').waitFor();
 
   // ── Regalar: los 5 pasos, el código de recuperación, el pago y el reclamo del regalo nuevo ──

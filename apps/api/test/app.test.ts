@@ -428,6 +428,10 @@ describe('API para regalar', () => {
     assert.ok((await (await share.request(`/r/${sin.id}`)).text()).includes('content="https://ejemplo.test/og.jpg"'));
     assert.equal((await share.request(`/api/gifts/${sin.id}/vista.jpg`)).headers.get('location'), 'https://ejemplo.test/og.jpg');
     assert.equal(await (await share.request('/r/AAAAAAAAAAAAAAAAAAAAAA')).text(), INDEX);
+    // «¿Qué hago con mis bitcoin?» (30/11/2026): la web tal cual, con las mismas cabeceras.
+    const que = await share.request(`/r/${sin.id}/que-hago`);
+    assert.equal(await que.text(), INDEX);
+    assert.ok(que.headers.get('content-security-policy')?.includes("default-src 'self'"));
   });
 
   it('estilos: dibujo por defecto, elegido, o imagen propia validada y servida como archivo inerte', async () => {

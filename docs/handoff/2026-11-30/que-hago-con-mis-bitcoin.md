@@ -4,6 +4,16 @@ Estado: PENDIENTE. Decisión de la responsable del 30/11 sobre «Canjealos» (Bi
 «Por tarjetas de regalo y recargas. Una opción es Bitrefill.» y aclaración «No cobramos nada por
 nombrarla. La compra es entre vos y Bitrefill.»; se anota la excepción en `docs/contenido.md`; antes
 de publicar se revisa qué ofrece Bitrefill desde AR, UY, GT y MX; la comisión de la red no se menciona.
+Respuestas de la responsable (30/11) a lo ABIERTO: dirección `/r/<id>/que-hago`; textos propuestos de
+«¡Listo!» («Ver qué más podés hacer» y «Guardá este link…»), sí; línea para pasar de un exchange a la
+billetera propia con la guía suelta, sí; aclaración de CriptoYa, sí; la pregunta a quien regala va sola,
+justo antes de pagar, con su texto: «Como llegaste por {Exchange}, tenés la oportunidad de
+recomendarlo para cuando quieran vender. ¿Querés hacerlo?» (Sí / No); se pregunta aunque el exchange no
+tenga el plus (sirve de estadística); no hay regalos anteriores con exchange; la línea de «dónde» del
+panel, la propuesta; la vista previa de «Vendelos» la ven todos los exchanges, aclarando que necesita el
+plus; no hace falta un link aparte para vender; la vidriera dice «Primero en “Vendelos”, donde quien
+recibe un regalo armado desde tu link ve cómo vender sus bitcoin.»; franja «Este regalo lo
+recuperaste.», sí; Bitrefill, solo texto.
 
 Decidido por Rodolfo en el chat del 29 y 30/11/2026. **Reemplaza** a las versiones anteriores del mismo día (marcadas REEMPLAZADO). Lo marcado **ABIERTO** o **propuesta** se consulta con él antes de implementar. Maqueta de la sección (privada de Rodolfo): https://claude.ai/artifact/KK4HdppKbwQxpqVtvxS3p3
 
