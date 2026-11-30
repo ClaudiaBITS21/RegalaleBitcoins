@@ -20,6 +20,7 @@ import { InvitationPage } from './invitacion.tsx';
 import { LinkPage } from './vincular.tsx';
 import { RefundPage } from './arrepentimiento.tsx';
 import { ClaimPage } from './claim/ClaimPage.tsx';
+import { QueHagoPage } from './claim/QueHago.tsx';
 import { GivePage } from './give/GivePage.tsx';
 import { ALLOW_MAINNET } from './config.ts';
 import { Home } from './home.tsx';
@@ -84,11 +85,14 @@ function App() {
   );
   const path = window.location.pathname;
   const claim = /^\/r\/([A-Za-z0-9_-]{22})\/?$/.exec(path);
+  const queHago = /^\/r\/([A-Za-z0-9_-]{22})\/que-hago\/?$/.exec(path);
   const list = /^\/l\/([A-Za-z0-9_-]{22})\/?$/.exec(path);
   return (
     <I18nContext.Provider value={i18n}>
       {claim?.[1] !== undefined ? (
         <ClaimPage id={claim[1]} />
+      ) : queHago?.[1] !== undefined ? (
+        <QueHagoPage id={queHago[1]} />
       ) : list?.[1] !== undefined ? (
         <ListPage id={list[1]} />
       ) : /^\/listas\/nueva\/?$/.test(path) ? (

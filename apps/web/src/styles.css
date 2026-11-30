@@ -4046,3 +4046,18 @@ a.chip {
 .exchange-alta .exchange-cuenta { max-width: 640px; display: flex; flex-direction: column; gap: 16px; }
 .exchange-vidriera { margin-top: 24px; }
 .exchange-vidriera li:last-child { border-bottom: 0; }
+
+/* «¿Qué hago con mis bitcoin?» (handoff 30/11/2026) */
+.que-hago h2 { margin: 0.2em 0 0.4em; }
+.que-atesorar ul { padding-left: 1.2em; margin: 0.6em 0; }
+.que-atesorar li { margin-bottom: 0.4em; }
+.que-gastar { margin-top: 1.6em; font-size: 1.15rem; }
+.que-caminos { display: grid; gap: 12px; }
+@media (min-width: 720px) { .que-caminos { grid-template-columns: repeat(3, 1fr); } }
+.que-camino { display: flex; flex-direction: column; gap: 6px; }
+.que-camino h3 { margin: 0; font-size: 1.05rem; }
+.que-camino p { margin: 0; }
+.que-camino .boton { margin-top: auto; }
+.que-icono { opacity: 0.85; }
+.que-nota { font-size: 0.85rem; }
+.que-corto a { display: inline-block; margin-top: 4px; }
