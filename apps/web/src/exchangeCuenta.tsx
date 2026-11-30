@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { ApiFailure } from './api.ts';
 import { accountApi, type OwnExchange } from './account.ts';
@@ -5,7 +6,7 @@ import { prepareLogo } from './cuponLogo.ts';
 import type { Key } from './i18n/index.ts';
 import { useSignedIn } from './sesion.ts';
 import { PaisesPicker } from './PaisesPicker.tsx';
-import { Button, Layout, Notice, StepTitle, useI18n } from './ui.tsx';
+import { Button, Notice, SiteFooter, SiteHeader, useI18n } from './ui.tsx';
 
 // La cuenta de un exchange (plan de exchanges, 29/11; handoff «link de invitación, versión
 // gratis»). Crea su usuario como cualquiera, carga nombre, logo, link de compra y países, ve cómo
@@ -13,6 +14,83 @@ import { Button, Layout, Notice, StepTitle, useI18n } from './ui.tsx';
 // Debajo, la vidriera de la versión paga: sin precios ni fechas, con «Me interesa».
 
 const SHOWCASE = ['vender', 'numeros', 'masivos', 'creditos', 'pagina', 'tarjetas'] as const;
+
+const GANA = [1, 2, 3, 4] as const;
+const PASOS = [1, 2, 3, 4] as const;
+
+function Check() {
+  return (
+    <svg class="custodia-marca" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M5 12.5l4.5 4.5L19 7" />
+    </svg>
+  );
+}
+
+/** La página con el formato de las landings (como /empresas): naranja arriba, secciones y, al final, el alta. */
+function ExchangeShell({ testnet, children }: { testnet: boolean; children: ComponentChildren }) {
+  const { t, lang } = useI18n();
+  useEffect(() => {
+    document.title = `${t('ex.landing.kicker')} · Regalale Bitcoin`;
+  }, [lang]);
+  return (
+    <div class="pagina pagina-home pagina-porque pagina-custodia">
+      {testnet && (
+        <p class="aviso-red" role="note">
+          {t('red.prueba')}
+        </p>
+      )}
+      <section class="porque-hero">
+        <div class="hero-contenido">
+          <SiteHeader onOrange />
+          <div class="porque-hero-texto">
+            <p class="kicker kicker-tinta">{t('ex.landing.kicker')}</p>
+            <h1>{t('ex.landing.titulo')}</h1>
+            <p class="bajada">{t('ex.landing.bajada')}</p>
+            <a class="boton boton-primario boton-grande" href="#alta">
+              {t('ex.landing.cta')}
+            </a>
+          </div>
+        </div>
+      </section>
+      <main class="home-secciones">
+        <section class="seccion" aria-labelledby="ex-gana">
+          <h2 id="ex-gana">{t('ex.gana.titulo')}</h2>
+          <div class="custodia-listas">
+            <article class="custodia-lista custodia-lista-si">
+              <ul>
+                {GANA.map((n) => (
+                  <li key={n}>
+                    <Check />
+                    <span>{t(`ex.gana.${n}` as Key)}</span>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          </div>
+        </section>
+        <section class="seccion" aria-labelledby="ex-como">
+          <h2 id="ex-como">{t('ex.como.titulo')}</h2>
+          <ol class="custodia-pasos">
+            {PASOS.map((n) => (
+              <li class={`custodia-paso custodia-paso-${n}`} key={n}>
+                <span class="custodia-paso-numero" aria-hidden="true">
+                  {n}
+                </span>
+                <h3>{t(`ex.paso${n}.t` as Key)}</h3>
+                <p>{t(`ex.paso${n}.d` as Key)}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+        <section class="seccion exchange-alta" id="alta" aria-labelledby="ex-alta">
+          <h2 id="ex-alta">{t('ex.cuenta.titulo')}</h2>
+          {children}
+        </section>
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}
 
 export function ExchangeAccountPage({ testnet }: { testnet: boolean }) {
   const { t, lang } = useI18n();
@@ -22,7 +100,6 @@ export function ExchangeAccountPage({ testnet }: { testnet: boolean }) {
   const [loaded, setLoaded] = useState(false);
   const [name, setName] = useState('');
   const [link, setLink] = useState('');
-  const [legal, setLegal] = useState('');
   const [picked, setPicked] = useState<readonly string[]>([]);
   const [logo, setLogo] = useState<{ png: string; url: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -48,7 +125,6 @@ export function ExchangeAccountPage({ testnet }: { testnet: boolean }) {
       if (r.exchange !== null) {
         setName(r.exchange.nombre);
         setLink(r.exchange.linkCompra);
-        setLegal(r.exchange.linkLegal ?? '');
         setPicked(r.exchange.paises);
       }
       setLoaded(true);
@@ -57,10 +133,8 @@ export function ExchangeAccountPage({ testnet }: { testnet: boolean }) {
 
   if (!signedIn) {
     return (
-      <Layout testnet={testnet}>
-        <div class="paso exchange-cuenta">
-          <StepTitle>{t('ex.cuenta.titulo')}</StepTitle>
-          <p class="texto-suave">{t('ex.cuenta.bajada')}</p>
+      <ExchangeShell testnet={testnet}>
+        <div class="exchange-cuenta">
           {/* Sin passkey ni 12 palabras: un exchange no guarda fondos acá. Entra y vuelve con un link al mail. */}
           {sentTo === null ? (
             <form
@@ -93,10 +167,10 @@ export function ExchangeAccountPage({ testnet }: { testnet: boolean }) {
             <Notice kind="ok">{t('ex.cuenta.mailEnviado', { mail: sentTo })}</Notice>
           )}
         </div>
-      </Layout>
+      </ExchangeShell>
     );
   }
-  if (!loaded) return <Layout testnet={testnet}>{t('reclamo.cargando')}</Layout>;
+  if (!loaded) return <ExchangeShell testnet={testnet}><p class="texto-suave">{t('reclamo.cargando')}</p></ExchangeShell>;
 
   const logoUrl = logo?.url ?? (ex?.conLogo === true ? `/api/cuenta/exchange/logo.png?v=${encodeURIComponent(ex.linkCompra)}` : null);
   const previewName = name.trim() === '' ? t('ex.cuenta.ejemploNombre') : name.trim();
@@ -105,7 +179,7 @@ export function ExchangeAccountPage({ testnet }: { testnet: boolean }) {
     setBusy(true);
     setNotice(null);
     try {
-      const r = await accountApi.saveExchange({ nombre: name, linkCompra: link, linkLegal: legal, paises: picked, ...(logo === null ? {} : { logo: logo.png }) });
+      const r = await accountApi.saveExchange({ nombre: name, linkCompra: link, paises: picked, ...(logo === null ? {} : { logo: logo.png }) });
       setEx(r.exchange);
       setLogo(null);
       setNotice({ kind: 'ok', key: 'ex.cuenta.guardado' });
@@ -129,10 +203,8 @@ export function ExchangeAccountPage({ testnet }: { testnet: boolean }) {
   };
 
   return (
-    <Layout testnet={testnet}>
-      <div class="paso exchange-cuenta">
-        <StepTitle>{t('ex.cuenta.titulo')}</StepTitle>
-        <p class="texto-suave">{t('ex.cuenta.bajada')}</p>
+    <ExchangeShell testnet={testnet}>
+      <div class="exchange-cuenta">
 
         {ex !== null && (
           <Notice kind={ex.estado === 'activo' ? 'ok' : 'info'}>
@@ -175,11 +247,6 @@ export function ExchangeAccountPage({ testnet }: { testnet: boolean }) {
           <label class="campo">
             <span>{t('ex.cuenta.link')}</span>
             <input type="url" inputMode="url" maxLength={300} placeholder="https://" value={link} onInput={(e) => setLink((e.currentTarget as HTMLInputElement).value)} />
-          </label>
-          <label class="campo">
-            <span>{t('ex.cuenta.legal')}</span>
-            <input type="url" inputMode="url" maxLength={300} placeholder="https://" value={legal} onInput={(e) => setLegal((e.currentTarget as HTMLInputElement).value)} />
-            <small class="texto-suave">{t('ex.cuenta.legalAyuda')}</small>
           </label>
           <PaisesPicker all={countries} value={picked} onChange={setPicked} label={t('ex.cuenta.paises')} />
           <div class="campo">
@@ -238,30 +305,32 @@ export function ExchangeAccountPage({ testnet }: { testnet: boolean }) {
           <section class="exchange-vidriera" aria-labelledby="ex-vidriera">
             <h2 id="ex-vidriera">{t('ex.vidriera.titulo')}</h2>
             <p class="texto-suave">{t('ex.vidriera.bajada')}</p>
-            <ul>
-              {SHOWCASE.map((f) => (
-                <li key={f}>
-                  <span>{t(`ex.vidriera.${f}` as Key)}</span>
-                  {interest.includes(f) ? (
-                    <small class="texto-suave">{t('ex.vidriera.avisado')}</small>
-                  ) : (
-                    <button
-                      type="button"
-                      class="boton-texto"
-                      onClick={() => {
-                        setInterest((i) => [...i, f]);
-                        void accountApi.exchangeInterest(f).catch(() => undefined);
-                      }}
-                    >
-                      {t('ex.vidriera.interes')}
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
+            <article class="custodia-lista">
+              <ul>
+                {SHOWCASE.map((f) => (
+                  <li key={f}>
+                    <span>{t(`ex.vidriera.${f}` as Key)}</span>
+                    {interest.includes(f) ? (
+                      <small class="texto-suave">{t('ex.vidriera.avisado')}</small>
+                    ) : (
+                      <button
+                        type="button"
+                        class="boton-texto"
+                        onClick={() => {
+                          setInterest((i) => [...i, f]);
+                          void accountApi.exchangeInterest(f).catch(() => undefined);
+                        }}
+                      >
+                        {t('ex.vidriera.interes')}
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </article>
           </section>
         )}
       </div>
-    </Layout>
+    </ExchangeShell>
   );
 }

@@ -32,11 +32,13 @@ interface Row {
   nombre: string;
   slug: string | null;
   link_compra: string;
-  link_legal: string | null;
   paises: string[];
   estado: ExchangeState;
   plus: boolean;
   excepcion_dominio: boolean;
+  analisis: 'sin_analizar' | 'ok' | 'atencion' | 'alerta';
+  analisis_nota: string | null;
+  analisis_fecha: Date | null;
   creado: Date;
   actualizado: Date;
   aprobado: Date | null;
@@ -141,7 +143,6 @@ export function registerExchangeRoutes(app: Hono, deps: ExchangeDeps): void {
     nombre: r.nombre,
     slug: r.slug,
     linkCompra: r.link_compra,
-    linkLegal: r.link_legal,
     paises: r.paises,
     estado: r.estado,
     conLogo: await hasLogo(sql, r.id),
@@ -173,8 +174,6 @@ export function registerExchangeRoutes(app: Hono, deps: ExchangeDeps): void {
     const b = await body(c);
     const name = parseName(b.nombre);
     const link = parseBuyLink(b.linkCompra);
-    // Términos o aspectos legales del exchange: para revisarlos antes de aprobar (no es público).
-    const legal = parseBuyLink(b.linkLegal);
     const countries = parseCountries(b.paises);
     const logo = b.logo === undefined ? undefined : b.logo === null ? null : parseLogo(b.logo);
     const before = await own(sql, account.id);
@@ -183,10 +182,10 @@ export function registerExchangeRoutes(app: Hono, deps: ExchangeDeps): void {
     const row = await sql.begin(async (tx) => {
       const [r] = before === null
         ? await tx<Row[]>`
-            insert into exchanges (usuario_id, nombre, link_compra, link_legal, paises) values (${account.id}, ${name}, ${link}, ${legal}, ${countries})
+            insert into exchanges (usuario_id, nombre, link_compra, paises) values (${account.id}, ${name}, ${link}, ${countries})
             returning *`
         : await tx<Row[]>`
-            update exchanges set nombre = ${name}, link_compra = ${link}, link_legal = ${legal}, paises = ${countries}, estado = ${state}, actualizado = now()
+            update exchanges set nombre = ${name}, link_compra = ${link}, paises = ${countries}, estado = ${state}, actualizado = now()
             where id = ${before.id} returning *`;
       const id = (r as Row).id;
       if (logo === null) await tx`delete from exchanges_logos where exchange_id = ${id}`;
@@ -215,7 +214,7 @@ export function registerExchangeRoutes(app: Hono, deps: ExchangeDeps): void {
     if (r.estado !== 'borrador') throw new ApiError(409, 'ya_pedida');
     if (!(await hasLogo(sql, r.id))) throw new ApiError(409, 'falta_logo');
     await sql`update exchanges set estado = 'pendiente', actualizado = now() where id = ${r.id}`;
-    await notify(`Pedido de activación de exchange: ${r.nombre}`, `«${r.nombre}» pidió la activación (link de compra: ${r.link_compra}; aspectos legales: ${r.link_legal ?? 'sin cargar'}; países: ${r.paises.join(', ')}). ${sameDomain(account.email, r.link_compra) ? 'El mail de la cuenta es de su dominio.' : 'Ojo: el mail de la cuenta NO es del dominio del link de compra.'} Revisalo en el admin: ${publicUrl}/admin`);
+    await notify(`Pedido de activación de exchange: ${r.nombre}`, `«${r.nombre}» pidió la activación (web: ${r.link_compra}; países: ${r.paises.join(', ')}). ${sameDomain(account.email, r.link_compra) ? 'El mail de la cuenta es de su dominio.' : 'Ojo: el mail de la cuenta NO es del dominio del link de compra.'} Revisalo en el admin: ${publicUrl}/admin`);
     return c.json({ estado: 'pendiente' });
   });
 
@@ -268,7 +267,6 @@ export function registerExchangeRoutes(app: Hono, deps: ExchangeDeps): void {
           nombre: r.nombre,
           slug: r.slug ?? slugify(r.nombre),
           linkCompra: r.link_compra,
-          linkLegal: r.link_legal,
           paises: r.paises,
           estado: r.estado,
           plus: r.plus,
@@ -276,6 +274,9 @@ export function registerExchangeRoutes(app: Hono, deps: ExchangeDeps): void {
           logo: r.con_logo ? `/api/admin/exchanges/${r.id}/logo.png` : null,
           mailDelDominio: sameDomain(email, r.link_compra),
           excepcionDominio: r.excepcion_dominio,
+          analisis: r.analisis,
+          analisisNota: r.analisis_nota,
+          analisisFecha: r.analisis_fecha?.toISOString() ?? null,
           numeros: counts,
         };
       }),
@@ -296,10 +297,11 @@ export function registerExchangeRoutes(app: Hono, deps: ExchangeDeps): void {
    * passkey y queda en registro_admin. Aprobar con un mail de otro dominio exige la excepción (E5).
    */
   app.post('/api/admin/exchanges/:id', async (c) => {
-    const account = await admin(c, true);
+    const b = await body(c);
+    // Lo que cambia la web (aprobar, pausar, el plus) pide passkey; anotar el análisis interno, no.
+    const account = await admin(c, b.accion !== 'analisis');
     const id = c.req.param('id');
     if (!/^\d{1,18}$/.test(id)) throw new ApiError(404, 'no_encontrado');
-    const b = await body(c);
     const [r] = await sql<(Row & { email: string })[]>`select e.*, u.email from exchanges e join usuarios u on u.id = e.usuario_id where e.id = ${id}`;
     if (r === undefined) throw new ApiError(404, 'no_encontrado');
     const accion = b.accion;
@@ -322,6 +324,15 @@ export function registerExchangeRoutes(app: Hono, deps: ExchangeDeps): void {
       await sql`update exchanges set estado = ${to}, actualizado = now() where id = ${r.id}`;
       await sql`insert into registro_admin (email, accion, detalle) values (${account.email}, ${`exchange_${to}`}, ${r.nombre})`;
       return c.json({ estado: to });
+    }
+    if (accion === 'analisis') {
+      // Resultado del análisis interno (nivel y nota): no cambia nada público ni pide passkey.
+      const nivel = b.nivel;
+      if (nivel !== 'sin_analizar' && nivel !== 'ok' && nivel !== 'atencion' && nivel !== 'alerta') throw new ApiError(400, 'pedido_invalido');
+      const nota = typeof b.nota === 'string' && b.nota.trim() !== '' ? b.nota.trim().slice(0, 1000) : null;
+      await sql`update exchanges set analisis = ${nivel}, analisis_nota = ${nota}, analisis_fecha = ${nivel === 'sin_analizar' ? null : sql`now()`} where id = ${r.id}`;
+      await sql`insert into registro_admin (email, accion, detalle) values (${account.email}, 'exchange_analisis', ${`${r.nombre}: ${nivel}`})`;
+      return c.json({ analisis: nivel });
     }
     if (accion === 'plus') {
       if (typeof b.plus !== 'boolean') throw new ApiError(400, 'pedido_invalido');

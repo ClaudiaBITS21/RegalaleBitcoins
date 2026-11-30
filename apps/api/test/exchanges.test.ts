@@ -68,9 +68,8 @@ describe('Exchanges: link de invitación (versión gratis)', () => {
   it('nada es público hasta que lo aprueba un admin; cambiar el link lo vuelve a pendiente (E6)', async () => {
     const exId = await accountId(`ops-${Date.now()}@coincaex.com`);
     const ex = await cookie(exId);
-    const datos = { nombre: 'Coincaex', linkCompra: 'https://coincaex.com/comprar', linkLegal: 'https://coincaex.com/terminos', paises: ['GT', 'HN', 'SV', 'CR'], logo: PNG.toString('base64') };
+    const datos = { nombre: 'Coincaex', linkCompra: 'https://coincaex.com/comprar', paises: ['GT', 'HN', 'SV', 'CR'], logo: PNG.toString('base64') };
     assert.equal((await req('/api/cuenta/exchange', { ...datos, paises: ['XX'] }, ex)).status, 400);
-    assert.equal((await req('/api/cuenta/exchange', { ...datos, linkLegal: undefined }, ex)).status, 400);
     const creado = (await (await req('/api/cuenta/exchange', datos, ex)).json()) as { exchange: { estado: string; link: string | null; mailDelDominio: boolean } };
     assert.equal(creado.exchange.estado, 'borrador');
     assert.equal(creado.exchange.link, null);
@@ -109,6 +108,15 @@ describe('Exchanges: link de invitación (versión gratis)', () => {
     await req(`/api/admin/exchanges/${id}`, { accion: 'aprobar' }, adminPk);
     assert.equal(((await (await req('/api/cuenta/exchange', { ...datos, logo: undefined, linkCompra: 'https://coincaex.com/otro', paises: ['GT'] }, ex2)).json()) as { exchange: { estado: string } }).exchange.estado, 'activo');
 
+    // Análisis interno: nivel y nota, solo en el admin (con el link del mail alcanza).
+    assert.equal((await req(`/api/admin/exchanges/${id}`, { accion: 'analisis', nivel: 'raro' }, adminLink)).status, 400);
+    assert.equal((await req(`/api/admin/exchanges/${id}`, { accion: 'analisis', nivel: 'atencion', nota: 'Sin registro visible en su web' }, adminLink)).status, 200);
+    const analizado = ((await (await req('/api/admin/exchanges', undefined, adminLink)).json()) as { exchanges: Array<{ analisis: string; analisisNota: string; analisisFecha: string | null }> }).exchanges[0];
+    assert.equal(analizado?.analisis, 'atencion');
+    assert.equal(analizado?.analisisNota, 'Sin registro visible en su web');
+    assert.ok(analizado?.analisisFecha !== null);
+    assert.ok(!JSON.stringify(await (await req('/api/exchanges/coincaex')).json()).includes('analisis'));
+
     // Pausar lo saca del aire.
     assert.equal(((await (await req(`/api/admin/exchanges/${id}`, { accion: 'pausar' }, adminPk)).json()) as { estado: string }).estado, 'pausado');
     assert.equal((await req('/api/exchanges/coincaex')).status, 404);
@@ -116,7 +124,7 @@ describe('Exchanges: link de invitación (versión gratis)', () => {
 
   it('E5: con un mail de otro dominio, el admin solo lo aprueba con la excepción', async () => {
     const ex = await cookie(await accountId(`ops-${Date.now()}@gmail.com`));
-    await req('/api/cuenta/exchange', { nombre: 'Otro Exchange', linkCompra: 'https://otro.exchange/', linkLegal: 'https://otro.exchange/legal', paises: ['MX'], logo: PNG.toString('base64') }, ex);
+    await req('/api/cuenta/exchange', { nombre: 'Otro Exchange', linkCompra: 'https://otro.exchange/', paises: ['MX'], logo: PNG.toString('base64') }, ex);
     await req('/api/cuenta/exchange/activacion', {}, ex);
     assert.match(mails.at(-1)?.text ?? '', /NO es del dominio/);
     const admin = await cookie(adminId);
@@ -130,7 +138,7 @@ describe('Exchanges: link de invitación (versión gratis)', () => {
 
   it('«Me interesa»: un aviso por función y por día', async () => {
     const ex = await cookie(await accountId(`ops2-${Date.now()}@coincaex.com`));
-    await req('/api/cuenta/exchange', { nombre: 'Coincaex', linkCompra: 'https://coincaex.com/', linkLegal: 'https://coincaex.com/legal', paises: ['GT'] }, ex);
+    await req('/api/cuenta/exchange', { nombre: 'Coincaex', linkCompra: 'https://coincaex.com/', paises: ['GT'] }, ex);
     assert.equal((await req('/api/cuenta/exchange/interes', { funcion: 'cualquiera' }, ex)).status, 400);
     await req('/api/cuenta/exchange/interes', { funcion: 'vender' }, ex);
     await req('/api/cuenta/exchange/interes', { funcion: 'vender' }, ex);
