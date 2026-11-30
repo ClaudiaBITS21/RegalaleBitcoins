@@ -74,19 +74,10 @@ export function AdminExchangesPanel() {
               {x.plus && ' · con plus'}
             </div>
             <p>
-              Compra:{' '}
+              Web:{' '}
               <a href={x.linkCompra} target="_blank" rel="noopener noreferrer">
                 {x.linkCompra}
               </a>
-              <br />
-              Aspectos legales:{' '}
-              {x.linkLegal === null ? (
-                <strong>sin cargar</strong>
-              ) : (
-                <a href={x.linkLegal} target="_blank" rel="noopener noreferrer">
-                  {x.linkLegal}
-                </a>
-              )}
               <br />
               Países: {x.paises.join(', ')}
               <br />

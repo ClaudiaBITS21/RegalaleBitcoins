@@ -32,7 +32,6 @@ interface Row {
   nombre: string;
   slug: string | null;
   link_compra: string;
-  link_legal: string | null;
   paises: string[];
   estado: ExchangeState;
   plus: boolean;
@@ -141,7 +140,6 @@ export function registerExchangeRoutes(app: Hono, deps: ExchangeDeps): void {
     nombre: r.nombre,
     slug: r.slug,
     linkCompra: r.link_compra,
-    linkLegal: r.link_legal,
     paises: r.paises,
     estado: r.estado,
     conLogo: await hasLogo(sql, r.id),
@@ -173,8 +171,6 @@ export function registerExchangeRoutes(app: Hono, deps: ExchangeDeps): void {
     const b = await body(c);
     const name = parseName(b.nombre);
     const link = parseBuyLink(b.linkCompra);
-    // Términos o aspectos legales del exchange: para revisarlos antes de aprobar (no es público).
-    const legal = parseBuyLink(b.linkLegal);
     const countries = parseCountries(b.paises);
     const logo = b.logo === undefined ? undefined : b.logo === null ? null : parseLogo(b.logo);
     const before = await own(sql, account.id);
@@ -183,10 +179,10 @@ export function registerExchangeRoutes(app: Hono, deps: ExchangeDeps): void {
     const row = await sql.begin(async (tx) => {
       const [r] = before === null
         ? await tx<Row[]>`
-            insert into exchanges (usuario_id, nombre, link_compra, link_legal, paises) values (${account.id}, ${name}, ${link}, ${legal}, ${countries})
+            insert into exchanges (usuario_id, nombre, link_compra, paises) values (${account.id}, ${name}, ${link}, ${countries})
             returning *`
         : await tx<Row[]>`
-            update exchanges set nombre = ${name}, link_compra = ${link}, link_legal = ${legal}, paises = ${countries}, estado = ${state}, actualizado = now()
+            update exchanges set nombre = ${name}, link_compra = ${link}, paises = ${countries}, estado = ${state}, actualizado = now()
             where id = ${before.id} returning *`;
       const id = (r as Row).id;
       if (logo === null) await tx`delete from exchanges_logos where exchange_id = ${id}`;
@@ -215,7 +211,7 @@ export function registerExchangeRoutes(app: Hono, deps: ExchangeDeps): void {
     if (r.estado !== 'borrador') throw new ApiError(409, 'ya_pedida');
     if (!(await hasLogo(sql, r.id))) throw new ApiError(409, 'falta_logo');
     await sql`update exchanges set estado = 'pendiente', actualizado = now() where id = ${r.id}`;
-    await notify(`Pedido de activación de exchange: ${r.nombre}`, `«${r.nombre}» pidió la activación (link de compra: ${r.link_compra}; aspectos legales: ${r.link_legal ?? 'sin cargar'}; países: ${r.paises.join(', ')}). ${sameDomain(account.email, r.link_compra) ? 'El mail de la cuenta es de su dominio.' : 'Ojo: el mail de la cuenta NO es del dominio del link de compra.'} Revisalo en el admin: ${publicUrl}/admin`);
+    await notify(`Pedido de activación de exchange: ${r.nombre}`, `«${r.nombre}» pidió la activación (web: ${r.link_compra}; países: ${r.paises.join(', ')}). ${sameDomain(account.email, r.link_compra) ? 'El mail de la cuenta es de su dominio.' : 'Ojo: el mail de la cuenta NO es del dominio del link de compra.'} Revisalo en el admin: ${publicUrl}/admin`);
     return c.json({ estado: 'pendiente' });
   });
 
@@ -268,7 +264,6 @@ export function registerExchangeRoutes(app: Hono, deps: ExchangeDeps): void {
           nombre: r.nombre,
           slug: r.slug ?? slugify(r.nombre),
           linkCompra: r.link_compra,
-          linkLegal: r.link_legal,
           paises: r.paises,
           estado: r.estado,
           plus: r.plus,

@@ -22,7 +22,6 @@ export function ExchangeAccountPage({ testnet }: { testnet: boolean }) {
   const [loaded, setLoaded] = useState(false);
   const [name, setName] = useState('');
   const [link, setLink] = useState('');
-  const [legal, setLegal] = useState('');
   const [picked, setPicked] = useState<readonly string[]>([]);
   const [logo, setLogo] = useState<{ png: string; url: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -48,7 +47,6 @@ export function ExchangeAccountPage({ testnet }: { testnet: boolean }) {
       if (r.exchange !== null) {
         setName(r.exchange.nombre);
         setLink(r.exchange.linkCompra);
-        setLegal(r.exchange.linkLegal ?? '');
         setPicked(r.exchange.paises);
       }
       setLoaded(true);
@@ -105,7 +103,7 @@ export function ExchangeAccountPage({ testnet }: { testnet: boolean }) {
     setBusy(true);
     setNotice(null);
     try {
-      const r = await accountApi.saveExchange({ nombre: name, linkCompra: link, linkLegal: legal, paises: picked, ...(logo === null ? {} : { logo: logo.png }) });
+      const r = await accountApi.saveExchange({ nombre: name, linkCompra: link, paises: picked, ...(logo === null ? {} : { logo: logo.png }) });
       setEx(r.exchange);
       setLogo(null);
       setNotice({ kind: 'ok', key: 'ex.cuenta.guardado' });
@@ -175,11 +173,6 @@ export function ExchangeAccountPage({ testnet }: { testnet: boolean }) {
           <label class="campo">
             <span>{t('ex.cuenta.link')}</span>
             <input type="url" inputMode="url" maxLength={300} placeholder="https://" value={link} onInput={(e) => setLink((e.currentTarget as HTMLInputElement).value)} />
-          </label>
-          <label class="campo">
-            <span>{t('ex.cuenta.legal')}</span>
-            <input type="url" inputMode="url" maxLength={300} placeholder="https://" value={legal} onInput={(e) => setLegal((e.currentTarget as HTMLInputElement).value)} />
-            <small class="texto-suave">{t('ex.cuenta.legalAyuda')}</small>
           </label>
           <PaisesPicker all={countries} value={picked} onChange={setPicked} label={t('ex.cuenta.paises')} />
           <div class="campo">
