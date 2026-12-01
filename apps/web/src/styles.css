@@ -4061,3 +4061,8 @@ a.chip {
 .que-icono { opacity: 0.85; }
 .que-nota { font-size: 0.85rem; }
 .que-corto a { display: inline-block; margin-top: 4px; }
+
+/* Franja para quien regaló, en el link del regalo (handoff 1/12/2026) */
+.franja-regalador { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.franja-regalador-botones { display: flex; flex-wrap: wrap; gap: 8px; }
+.franja-regalador-botones > * { flex: 1 1 auto; }
