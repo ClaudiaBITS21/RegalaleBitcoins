@@ -93,8 +93,9 @@ describe('Exchanges: link de invitación (versión gratis)', () => {
     const ok = (await (await req(`/api/admin/exchanges/${id}`, { accion: 'aprobar' }, adminPk)).json()) as { estado: string; link: string };
     assert.equal(ok.estado, 'activo');
     assert.equal(ok.link, 'https://regalale.test/de/coincaex');
-    const pub = (await (await req('/api/exchanges/coincaex')).json()) as { nombre: string; linkCompra: string; paises: string[]; logo: string };
+    const pub = (await (await req('/api/exchanges/coincaex')).json()) as { nombre: string; linkCompra: string; paises: string[]; logo: string; plus: boolean };
     assert.deepEqual(pub.paises, ['CR', 'GT', 'HN', 'SV']);
+    assert.equal(pub.plus, false);
     assert.equal(pub.linkCompra, 'https://coincaex.com/comprar');
     assert.equal((await req(pub.logo)).headers.get('content-type'), 'image/png');
 
@@ -116,6 +117,10 @@ describe('Exchanges: link de invitación (versión gratis)', () => {
     assert.equal(analizado?.analisisNota, 'Sin registro visible en su web');
     assert.ok(analizado?.analisisFecha !== null);
     assert.ok(!JSON.stringify(await (await req('/api/exchanges/coincaex')).json()).includes('analisis'));
+
+    // El plus se ve en el endpoint público: con él aparece en «Vendelos» (1/12/2026).
+    assert.equal((await req(`/api/admin/exchanges/${id}`, { accion: 'plus', plus: true }, adminPk)).status, 200);
+    assert.equal(((await (await req('/api/exchanges/coincaex')).json()) as { plus: boolean }).plus, true);
 
     // Pausar lo saca del aire.
     assert.equal(((await (await req(`/api/admin/exchanges/${id}`, { accion: 'pausar' }, adminPk)).json()) as { estado: string }).estado, 'pausado');

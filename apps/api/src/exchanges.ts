@@ -148,6 +148,7 @@ export function registerExchangeRoutes(app: Hono, deps: ExchangeDeps): void {
     conLogo: await hasLogo(sql, r.id),
     link: r.estado === 'activo' && r.slug !== null ? `${publicUrl}/de/${r.slug}` : null,
     mailDelDominio: sameDomain(email, r.link_compra) || r.excepcion_dominio,
+    plus: r.plus,
   });
   const logoResponse = (c: Context, data: Buffer) =>
     c.body(new Uint8Array(data) as Uint8Array<ArrayBuffer>, 200, {
@@ -236,7 +237,8 @@ export function registerExchangeRoutes(app: Hono, deps: ExchangeDeps): void {
     const [r] = await sql<Row[]>`select * from exchanges where slug = ${c.req.param('slug')} and estado = 'activo'`;
     if (r === undefined || !(await hasLogo(sql, r.id))) throw new ApiError(404, 'no_encontrado');
     c.header('cache-control', 'public, max-age=300');
-    return c.json({ nombre: r.nombre, slug: r.slug, linkCompra: r.link_compra, paises: r.paises, logo: `/api/exchanges/${r.slug}/logo.png?v=${r.actualizado.getTime()}` });
+    // `plus`: si aparece en «Vendelos» para quien recibe un regalo armado por su link (1/12/2026).
+    return c.json({ nombre: r.nombre, slug: r.slug, linkCompra: r.link_compra, paises: r.paises, plus: r.plus, logo: `/api/exchanges/${r.slug}/logo.png?v=${r.actualizado.getTime()}` });
   });
 
   app.get('/api/exchanges/:slug/logo.png', async (c) => {

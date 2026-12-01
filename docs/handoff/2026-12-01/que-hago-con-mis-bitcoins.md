@@ -1,6 +1,6 @@
 # Handoff 1/12/2026 (PARA INTEGRAR): sección "¿Qué hago con mis bitcoins?" y el link del regalo después de abrirlo
 
-Estado: EN CURSO. Etapa 1 integrada (1d7dcfe) y etapa 2, la franja para quien regaló, en este PR. Falta la etapa 3. bitcoin.org: sin publicar (punto 8: no tiene secciones para España, Italia ni EE.UU., revisado el 1/12).
+Estado: INTEGRADO (etapas 1 y 2 en 1d7dcfe y 9e74a85; etapa 3 en el PR de la pregunta, el bloque de «Vendelos» y la vista previa del panel). bitcoin.org: sin publicar (punto 8: no tiene secciones para España, Italia ni EE.UU., revisado el 1/12).
 
 Respuestas de la responsable a los ABIERTOS del punto 11 (1/12/2026):
 - Dirección de la página: `/r/<id>/que-hago`, como está publicada.

@@ -23,7 +23,9 @@ import {
   getNetwork,
   inspectTransaction,
   masterRootFromMnemonic,
+  openCard,
   openGiftWallet,
+  sealCard,
   sealVault,
 } from '@regalale/core';
 import { chromium } from 'playwright-core';
@@ -1003,6 +1005,81 @@ try {
   await giver.locator('.paises-elegidos').getByText('Costa Rica').waitFor();
   await shot2(giver, 'x4-regiones');
 
+  // «Vendelos» (1/12/2026): la tercera vista previa, con el componente real y las dos variantes.
+  await giver.reload();
+  await giver.getByText('Cuando quien recibe un regalo armado por tu link mira qué hacer con sus bitcoins:').waitFor({ timeout: 15_000 });
+  await giver.getByText('Necesitás el plus para aparecer acá.').waitFor();
+  await giver.getByText('Ana te recomienda Exchange E2E,').waitFor();
+  await giver.getByText('Este regalo se armó desde un link de Exchange E2E,').waitFor();
+  await giver.locator('.exchange-vista').last().screenshot({ path: join(SHOTS, 'x5-vista-vender.png') });
+  await sql`update exchanges set plus = true where id = ${exRow!.id}`;
+
+  // Pregunta a quien regala desde el link del exchange: antes de pagar, obligatoria, sin opción
+  // elegida; la respuesta viaja cifrada en la tarjeta junto al exchange.
+  // Una visita nueva por el link del exchange (el origen se anota al empezar cada visita).
+  await giver.evaluate(() => sessionStorage.clear());
+  await giver.goto(`${BASE}/de/exchange-e2e`);
+  await giver.goto(`${BASE}/regalar?ocasion=cumple`);
+  await giver.getByRole('heading', { name: '¿Para quién es?' }).waitFor();
+  await giver.getByLabel('Su nombre').fill('Juli');
+  await giver.getByRole('button', { name: 'Seguir' }).click();
+  await giver.getByRole('button', { name: 'En dólares' }).click();
+  await giver.getByRole('button', { name: 'US$ 25' }).click();
+  await giver.getByRole('button', { name: 'Seguir' }).click();
+  await giver.getByRole('button', { name: 'Seguir con mi cara o huella' }).click();
+  await giver.getByText('¿Querés recomendarle Exchange E2E a quien recibe?').waitFor({ timeout: 20_000 }).catch(async (e) => { await shot2(giver, 'x-error-pregunta'); throw e; });
+  if (!(await giver.getByRole('button', { name: 'Seguir' }).isDisabled())) fail('la pregunta del exchange deja seguir sin elegir');
+  if ((await giver.getByRole('radio', { checked: true }).count()) > 0) fail('la pregunta del exchange trae una opción elegida');
+  await giver.getByRole('radio', { name: /vos recomendás Exchange E2E/ }).check();
+  await shot2(giver, 'x6-pregunta');
+  await giver.getByRole('button', { name: 'Seguir' }).click();
+  await giver.getByRole('heading', { name: /^Pagá / }).waitFor({ timeout: 20_000 });
+  const juliAddress = (await giver.locator('.direccion-completa').innerText()).replace(/\s/g, '');
+  const juli = (await sql<{ indice: number; tarjeta: string }[]>`select indice, tarjeta from regalos where direccion = ${juliAddress}`)[0]!;
+  const juliCard = await openCard(deriveGiftSecrets(masterRootFromMnemonic(lupeWords12), juli.indice, 'es').entropy, juliAddress, juli.tarjeta);
+  if (juliCard.ex !== 'exchange-e2e' || juliCard.recomienda !== true) fail(`la tarjeta no lleva el exchange y la respuesta: ${JSON.stringify(juliCard)}`);
+
+  // Quien recibe, en un país donde opera y con el plus: el bloque según lo que eligió quien regaló.
+  const exRoot = masterRootFromMnemonic(generateMasterMnemonic());
+  const opened = async (i: number, card: { de: string | null; ex?: string; recomienda?: boolean }) => {
+    const s = deriveGiftSecrets(exRoot, i, 'es');
+    const address = openGiftWallet(s.entropy, s.passphraseWords, 'es', signet).address;
+    const tarjeta = await sealCard(s.entropy, address, { para: 'Juli', mensaje: 'Feliz cumple', ...card });
+    const g = await insertGift(sql, { network: 'signet', address, lang: 'es', occasion: 'cumple', to: null, card: tarjeta });
+    await sql`update regalos set reclamo_txid = ${Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('hex')}, reclamo_tipo = 'reclamo', reclamado = now() where id = ${g.id}`;
+    return `${BASE}/r/${g.id}/que-hago#${encodeGiftFragment(s.entropy)}`;
+  };
+  const recibe = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: 'es-GT', timezoneId: 'America/Guatemala' });
+  recibe.on('pageerror', (e) => problems.push(`error de página (vendelos): ${e.message}`));
+  await recibe.goto(await opened(0, { de: 'Rodo', ex: 'exchange-e2e', recomienda: true }));
+  await recibe.getByText('Rodo te recomienda Exchange E2E,').waitFor({ timeout: 15_000 });
+  await recibe.getByText('La recomendación es real y de Rodo.').waitFor();
+  if ((await recibe.getByRole('link', { name: 'Ir a Exchange E2E' }).getAttribute('href')) !== 'https://exchange.example/comprar') fail('el botón del exchange no lleva a su link');
+  await shot2(recibe, 'x7-vendelos-si');
+  await recibe.goto(await opened(1, { de: null, ex: 'exchange-e2e', recomienda: true }));
+  await recibe.getByText('Quien te regaló te recomienda Exchange E2E,').waitFor({ timeout: 15_000 });
+  await recibe.goto(await opened(2, { de: 'Rodo', ex: 'exchange-e2e', recomienda: false }));
+  await recibe.getByText('Este regalo se armó desde un link de Exchange E2E,').waitFor({ timeout: 15_000 });
+  if ((await recibe.getByText('La recomendación es real').count()) > 0) fail('con «No» no va la aclaración');
+  // Sin respuesta, nada; desde un país donde no opera, nada.
+  await recibe.goto(await opened(3, { de: 'Rodo', ex: 'exchange-e2e' }));
+  await recibe.getByRole('heading', { name: /^V[eé]ndelos$/ }).waitFor({ timeout: 15_000 });
+  await recibe.waitForTimeout(1000);
+  if ((await recibe.locator('.exchange-vender').count()) > 0) fail('sin respuesta de quien regaló no va el bloque del exchange');
+  await argentina.goto(await opened(4, { de: 'Rodo', ex: 'exchange-e2e', recomienda: true }));
+  await argentina.getByRole('heading', { name: /^V[eé]ndelos$/ }).waitFor({ timeout: 15_000 });
+  await argentina.waitForTimeout(1000);
+  if ((await argentina.locator('.exchange-vender').count()) > 0) fail('el exchange aparece en «Vendelos» en un país donde no opera');
+  // Regalo sin exchange para quien entró por el link del exchange: «Te invita…».
+  // (Otra visita: la de antes guardó en caché el exchange sin el plus.)
+  const invitada = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: 'es-GT', timezoneId: 'America/Guatemala' });
+  await invitada.goto(`${BASE}/de/exchange-e2e`);
+  await invitada.locator('.franja-exchange').waitFor({ timeout: 15_000 });
+  await invitada.goto(await opened(5, { de: 'Rodo' }));
+  await invitada.locator('.exchange-vender').getByText('Te invita Exchange E2E, una plataforma para comprar y vender bitcoin.').waitFor({ timeout: 15_000 });
+  // Sin el plus, «Vendelos» queda sin el bloque.
+  await sql`update exchanges set plus = false where id = ${exRow!.id}`;
+
   if (problems.length > 0) fail(`problemas en el navegador:\n${problems.join('\n')}`);
   console.log(`OK: reclamo simulado de punta a punta. txid ${tx.txid}, comisión ${fee} sats, ${tx.vsize} vB.`);
   console.log(`OK: regalar en 5 pasos, pago en dos partes, «equivale a…» cifrado en la tarjeta, link y palabras en portugués, reclamo y agradecimiento. txid ${tx2.txid}.`);
@@ -1016,6 +1093,7 @@ try {
   console.log('OK: botón de arrepentimiento: valida la dirección y da el código de trámite.');
   console.log('OK: invitación con cupón para un mail: muestra qué da y se suma a la cuenta.');
   console.log('OK: exchange que invita: franja solo en sus países y con su link aprobado; un slug desconocido no muestra nada.');
+  console.log('OK: «Vendelos»: pregunta obligatoria antes de pagar, respuesta cifrada en la tarjeta, bloque Sí/No/«Te invita» solo con plus y en sus países; vista previa en el panel.');
   console.log(`Capturas en ${SHOTS}`);
 } finally {
   await browser.close();

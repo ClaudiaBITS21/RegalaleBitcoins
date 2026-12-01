@@ -1,4 +1,4 @@
-import { decodeGiftFragment, type Destination, type Equivale, getNetwork, type GiftWallet, isCoreError, multisigGiftWallet, type Network, openGiftWallet } from '@regalale/core';
+import { decodeGiftFragment, encodeGiftFragment, type Destination, type Equivale, getNetwork, type GiftWallet, isCoreError, multisigGiftWallet, type Network, openGiftWallet } from '@regalale/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { ApiFailure, api, type GiftView } from '../api.ts';
 import { countEvent } from '../eventos.ts';
@@ -143,7 +143,7 @@ export function ClaimPage({ id }: { id: string }) {
     body = (
       <>
         {own !== null && <FranjaRegalador own={own} gift={gift} network={network} onResend={setResending} />}
-        <GiftCard gift={gift} giver={own !== null} onReceive={() => go('palabras')} onReload={() => void load()} />
+        <GiftCard gift={gift} giver={own !== null} frag={entropy === null ? null : encodeGiftFragment(entropy)} onReceive={() => go('palabras')} onReload={() => void load()} />
       </>
     );
   } else if (step === 'palabras') {
@@ -222,7 +222,7 @@ export function ClaimPage({ id }: { id: string }) {
             {t('listo.tx')}
           </a>
         )}
-        <AtesorarCorto id={gift.id} guardar />
+        <AtesorarCorto id={gift.id} frag={entropy === null ? null : encodeGiftFragment(entropy)} guardar />
         <ThanksMessage de={gift.de} equivale={gift.equivale ?? null} />
         <a class="boton boton-acento" href="/">
           {t('listo.cta')}
@@ -240,7 +240,7 @@ export function ClaimPage({ id }: { id: string }) {
   );
 }
 
-function GiftCard({ gift, giver, onReceive, onReload }: { gift: GiftView; giver: boolean; onReceive: () => void; onReload: () => void }) {
+function GiftCard({ gift, giver, frag, onReceive, onReload }: { gift: GiftView; giver: boolean; frag: string | null; onReceive: () => void; onReload: () => void }) {
   const { t, lang } = useI18n();
   const sats = BigInt(gift.sats.confirmados) + BigInt(gift.sats.sinConfirmar);
   // Cuánto vale en plata, solo si quien regala eligió mostrarlo (25/10); si no, solo los sats.
@@ -282,7 +282,7 @@ function GiftCard({ gift, giver, onReceive, onReload }: { gift: GiftView; giver:
           {t('listo.tx')}
         </a>
       )}
-      {openedByRecipient(gift) && !giver && <AtesorarCorto id={gift.id} />}
+      {openedByRecipient(gift) && !giver && <AtesorarCorto id={gift.id} frag={frag} />}
       {gift.estado === 'activo' && <Button onClick={onReceive}>{t('reclamo.cta')}</Button>}
       {(gift.estado === 'esperando' || gift.estado === 'en_la_red' || gift.estado === 'reclamo_programado') && (
         <Button kind="contorno" onClick={onReload}>

@@ -1,8 +1,12 @@
-import { getNetwork } from '@regalale/core';
+import { decodeGiftFragment, getNetwork } from '@regalale/core';
+import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { api, type GiftView } from '../api.ts';
 import { ALLOW_MAINNET } from '../config.ts';
-import { browserCriptoyaUrl } from '../pais.ts';
+import { browserCountryCode, browserCriptoyaUrl } from '../pais.ts';
+import { sellBlock, useActiveExchange, useInvitingExchange } from '../exchange.ts';
+import { VenderExchange } from '../exchangeVender.tsx';
+import { openGiftCard } from '../tarjeta.ts';
 import { Layout, StepTitle, useI18n } from '../ui.tsx';
 import { openedByRecipient } from './abierto.ts';
 import { GuiaPasos } from './GuiaPasos.tsx';
@@ -28,14 +32,29 @@ const PIN = 'M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z M12 12.5a2.5 2.5
 const TARJETA = 'M3 7h18v11H3z M3 11h18 M12 7v11 M12 7c-1.5-3-5-3-5-1s3 1 5 1c2 0 5 1 5-1s-3.5-2-5 1';
 const FLECHAS = 'M4 8h14l-3-3 M20 16H6l3 3';
 
+/**
+ * La semilla del regalo, si llegó en el fragmento (#…): abre la tarjeta para saber de quién es y si
+ * trae un exchange. Se saca de la barra de direcciones, como en el reclamo.
+ */
+function readSeedOnce(): Uint8Array | null {
+  const hash = window.location.hash;
+  if (hash.length <= 1) return null;
+  history.replaceState(null, '', window.location.pathname + window.location.search);
+  try {
+    return decodeGiftFragment(hash);
+  } catch {
+    return null;
+  }
+}
+
 /** El bloque corto de «Atesoralos» y el enlace a la página entera, para «¡Listo!» y el regalo abierto. */
-export function AtesorarCorto({ id, guardar = false }: { readonly id: string; readonly guardar?: boolean }) {
+export function AtesorarCorto({ id, frag, guardar = false }: { readonly id: string; readonly frag: string | null; readonly guardar?: boolean }) {
   const { t } = useI18n();
   return (
     <div class="caja que-corto">
       <strong>{t('que.atesorar.titulo')}</strong>
       <p>{t('que.atesorar.corto')}</p>
-      <a href={`/r/${id}/que-hago`}>{t('que.verMas')} →</a>
+      <a href={`/r/${id}/que-hago${frag === null ? '' : `#${frag}`}`}>{t('que.verMas')} →</a>
       {guardar && <p class="texto-suave">{t('que.guardar')}</p>}
     </div>
   );
@@ -47,12 +66,23 @@ export function QueHagoPage({ id }: { readonly id: string }) {
   const [failed, setFailed] = useState(false);
   const [guia, setGuia] = useState(false);
   const [criptoya] = useState(browserCriptoyaUrl);
+  const [seed] = useState(readSeedOnce);
+  const [country] = useState(browserCountryCode);
+  const visitEx = useInvitingExchange();
   // La sección es de quien recibe: quien regaló vuelve al regalo, donde está su franja (1/12/2026).
   const own = useOwnGift(id);
 
   useEffect(() => {
-    api.gift(id).then(setGift, () => setFailed(true));
+    api.gift(id).then(
+      // Con la semilla, la tarjeta abierta (de quién es y el exchange); si no abre, la vista sin ella.
+      (g) => (seed === null ? Promise.resolve(g) : openGiftCard(g, seed).catch(() => g)).then(setGift),
+      () => setFailed(true),
+    );
   }, [id]);
+
+  const giftEx = useActiveExchange(gift?.ex ?? null);
+  const variante = gift === null ? null : sellBlock(gift, giftEx, visitEx, country);
+  const shown = variante === null ? null : variante === 'invita' ? visitEx : giftEx;
 
   let testnet = !ALLOW_MAINNET;
   if (gift !== null) {
@@ -85,11 +115,12 @@ export function QueHagoPage({ id }: { readonly id: string }) {
       </div>
     );
   } else {
-    const camino = (icono: string, titulo: string, texto: string, href: string | null, boton: string, nota: string) => (
+    const camino = (icono: string, titulo: string, texto: string, href: string | null, boton: string, nota: string, antes: ComponentChildren = null) => (
       <article class="caja que-camino">
         <Icono d={icono} />
         <h3>{titulo}</h3>
         <p>{texto}</p>
+        {antes}
         {href !== null && (
           <a class="boton boton-contorno" href={href} target="_blank" rel="noopener noreferrer">
             {boton}
@@ -123,7 +154,16 @@ export function QueHagoPage({ id }: { readonly id: string }) {
           {camino(TARJETA, t('que.canje.titulo'), t('que.canje.texto'), BITREFILL, t('que.canje.boton'), t('que.canje.nota'))}
           {/* Fuera de los países de CriptoYa, solo el texto: el directorio de bitcoin.org no tiene
               secciones para España, Italia ni EE.UU. (revisado el 1/12/2026; punto 8 del handoff). */}
-          {camino(FLECHAS, t('que.vender.titulo'), t('que.vender.texto'), criptoya, t('regalar.sinBtc.compararLink'), t('que.vender.nota'))}
+          {camino(
+            FLECHAS,
+            t('que.vender.titulo'),
+            t('que.vender.texto'),
+            criptoya,
+            t('regalar.sinBtc.compararLink'),
+            t('que.vender.nota'),
+            // Con el plus, el exchange del regalo (o el que invitó a esta visita) va antes del botón.
+            variante !== null && shown !== null ? <VenderExchange variante={variante} nombre={shown.nombre} logo={shown.logo} link={shown.linkCompra} de={gift.de} /> : null,
+          )}
         </div>
         <a href={`/r/${id}`}>{t('que.volver')}</a>
       </div>
