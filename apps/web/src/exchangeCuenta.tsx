@@ -6,6 +6,7 @@ import { prepareLogo } from './cuponLogo.ts';
 import type { Key } from './i18n/index.ts';
 import { useSignedIn } from './sesion.ts';
 import { PaisesPicker } from './PaisesPicker.tsx';
+import { PreguntaRecomendar, VenderExchange } from './exchangeVender.tsx';
 import { Button, Notice, SiteFooter, SiteHeader, useI18n } from './ui.tsx';
 
 // La cuenta de un exchange (plan de exchanges, 29/11; handoff «link de invitación, versión
@@ -287,6 +288,18 @@ export function ExchangeAccountPage({ testnet }: { testnet: boolean }) {
               <p>{t('exchange.franja', { exchange: previewName })}</p>
               <span class="boton boton-primario">{t('exchange.comprar', { exchange: previewName })}</span>
             </div>
+          </div>
+          {/* «Vendelos» (1/12/2026): lo ve quien recibe, así que tiene su propia línea de dónde. La
+              pregunta a quien regala y las dos variantes, con el mismo componente de la sección. */}
+          <div class="exchange-vista">
+            <p class="exchange-vista-donde">{t('ex.cuenta.vistaVender')}</p>
+            {ex?.plus !== true && <small class="texto-suave">{t('ex.cuenta.vistaPlus')}</small>}
+            <p class="exchange-vista-donde">{t('ex.cuenta.vistaPregunta')}</p>
+            <PreguntaRecomendar nombre={previewName} value={null} />
+            <p class="exchange-vista-donde">{t('ex.cuenta.vistaSi')}</p>
+            <VenderExchange variante="si" nombre={previewName} logo={logoUrl} link={null} de={t('ex.cuenta.vistaEjemplo')} />
+            <p class="exchange-vista-donde">{t('ex.cuenta.vistaNo')}</p>
+            <VenderExchange variante="no" nombre={previewName} logo={logoUrl} link={null} de={t('ex.cuenta.vistaEjemplo')} />
           </div>
 
           {ex !== null && (ex.estado === 'activo' || ex.estado === 'pausado') && <small class="texto-suave">{t('ex.cuenta.cambio')}</small>}

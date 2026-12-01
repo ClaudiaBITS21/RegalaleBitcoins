@@ -4066,3 +4066,11 @@ a.chip {
 .franja-regalador { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
 .franja-regalador-botones { display: flex; flex-wrap: wrap; gap: 8px; }
 .franja-regalador-botones > * { flex: 1 1 auto; }
+
+/* El exchange en «Vendelos» y la pregunta a quien regala (handoff 1/12/2026) */
+.exchange-vender { margin: 4px 0 8px; }
+.exchange-vender p { margin: 0; }
+.pregunta-recomendar { border: 0; padding: 0; margin: 0 0 12px; display: flex; flex-direction: column; gap: 10px; }
+.pregunta-recomendar legend { margin-bottom: 8px; font-size: 1.1rem; }
+.pregunta-recomendar .casilla span { font-weight: 400; }
+.pregunta-recomendar .casilla strong { font-weight: 700; }

@@ -18,6 +18,9 @@ export interface GiftView {
   readonly tarjeta?: string | null;
   /** A qué equivale el monto (va dentro de la tarjeta cifrada; solo en el navegador, al abrirla). */
   readonly equivale?: Equivale | null;
+  /** El exchange por cuyo link llegó quien regaló y si se lo recomienda (tarjeta cifrada; 1/12/2026). */
+  readonly ex?: string | null;
+  readonly recomienda?: boolean | null;
   /** Si el regalo trae foto del «equivale a…» (en /api/gifts/:id/foto). */
   readonly foto?: boolean;
   readonly imagen: number;

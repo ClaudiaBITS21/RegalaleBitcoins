@@ -55,6 +55,8 @@ export interface AccountGift {
   readonly equivale?: Equivale | null;
   /** El exchange por cuyo link llegó quien regaló (va cifrado en la tarjeta; se conserva al editar). */
   readonly ex?: string | null;
+  /** Si quien regaló le recomienda ese exchange a quien recibe (va cifrado; se conserva al editar). */
+  readonly recomienda?: boolean | null;
   readonly mensaje?: string;
   readonly mostrarValor?: boolean;
   /** Cuándo se subió la imagen para compartir el link (null si no tiene). */
@@ -87,6 +89,8 @@ export interface OwnExchange {
   readonly conLogo: boolean;
   readonly link: string | null;
   readonly mailDelDominio: boolean;
+  /** Con el plus aparece en «Vendelos» (lo marca la responsable desde el admin). */
+  readonly plus?: boolean;
 }
 
 export const accountApi = {

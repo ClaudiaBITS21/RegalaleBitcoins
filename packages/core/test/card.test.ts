@@ -74,4 +74,14 @@ describe('Tarjeta cifrada con el link', () => {
     assert.equal(await sealCard(SEED, ADDRESS, { ...CARD, ex: null }, IV), VECTOR);
     await assert.rejects(sealCard(SEED, ADDRESS, { ...CARD, ex: 'Coin Caex' }));
   });
+
+  it('si quien regala recomienda el exchange (1/12/2026): solo junto a ex, y el vector no cambia', async () => {
+    for (const recomienda of [true, false]) {
+      const card = { ...CARD, ex: 'coincaex', recomienda };
+      assert.deepEqual(await openCard(SEED, ADDRESS, await sealCard(SEED, ADDRESS, card, IV)), card);
+    }
+    assert.deepEqual(await openCard(SEED, ADDRESS, await sealCard(SEED, ADDRESS, { ...CARD, ex: 'coincaex', recomienda: null }, IV)), { ...CARD, ex: 'coincaex' });
+    assert.equal(await sealCard(SEED, ADDRESS, { ...CARD, recomienda: null }, IV), VECTOR);
+    await assert.rejects(sealCard(SEED, ADDRESS, { ...CARD, recomienda: true }));
+  });
 });

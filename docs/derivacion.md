@@ -169,6 +169,9 @@ su clave maestra. No cambia nada de la derivación de las claves ni de la direcc
   `"equivale": {"articulo": "ms"|"fs"|"mp"|"fp", "texto": …}` (género y número del artículo, texto de
   hasta 40 caracteres). Sin equivalencia el JSON es el de siempre: las tarjetas anteriores y el
   vector no cambian.
+  Desde el 29/11/2026, si quien regala llegó por el link de un exchange, `"ex": "<slug>"`; y desde el
+  1/12/2026, junto a `ex`, si eligió recomendárselo a quien recibe, `"rec": true|false` (nunca sin
+  `ex`). Sin esos campos el JSON es el de siempre y el vector no cambia.
 - **Formato:** `t1.<iv base64url>.<cifrado base64url>`.
 - La ocasión, el idioma, el estilo y el monto siguen en claro: los usa el servidor (avisos, estado,
   estadísticas) y no dicen quién es quién.

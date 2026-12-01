@@ -10,7 +10,8 @@ import { CoreError } from './errors.ts';
 //   cifrado   = AES-256-GCM, IV de 12 bytes al azar, AAD = "regalalebitcoins/tarjeta/v1" || dirección del regalo (ASCII)
 //   contenido = JSON UTF-8 {"para":…, "de":…, "mensaje":…} y, si quien regala dijo a qué equivale el
 //               monto, "equivale":{"articulo":"ms"|"fs"|"mp"|"fp","texto":…} (desde el 29/11/2026);
-//               si quien regala llegó por el link de un exchange, "ex":"<slug>" (29/11/2026)
+//               si quien regala llegó por el link de un exchange, "ex":"<slug>" (29/11/2026) y, junto
+//               a él, si eligió recomendarlo a quien recibe, "rec":true|false (1/12/2026)
 //   formato   = "t1." + base64url(iv) + "." + base64url(cifrado+tag)
 
 const enc = new TextEncoder();
@@ -43,6 +44,11 @@ export interface CardText {
    * servidor no sabe qué regalos vinieron de qué exchange; lo lee quien recibe al abrir.
    */
   readonly ex?: string | null;
+  /**
+   * Si quien regala le recomienda ese exchange a quien recibe (handoff 1/12/2026, punto 5). Solo
+   * con `ex`; sin respuesta, no va.
+   */
+  readonly recomienda?: boolean | null;
 }
 
 const EX_SLUG = /^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$/;
@@ -84,12 +90,14 @@ export async function sealCard(seed: Uint8Array, address: string, card: CardText
   if (iv.length !== 12) throw new CoreError('INVALID_CARD', 'IV inválido.');
   if (card.equivale != null && !isEquivale(card.equivale)) throw new CoreError('INVALID_CARD', 'Equivalencia inválida.');
   if (card.ex != null && !EX_SLUG.test(card.ex)) throw new CoreError('INVALID_CARD', 'Exchange inválido.');
+  if (card.recomienda != null && card.ex == null) throw new CoreError('INVALID_CARD', 'Recomendación sin exchange.');
   const body = {
     para: card.para,
     de: card.de,
     mensaje: card.mensaje,
     ...(card.equivale == null ? {} : { equivale: { articulo: card.equivale.articulo, texto: card.equivale.texto } }),
     ...(card.ex == null ? {} : { ex: card.ex }),
+    ...(card.ex == null || card.recomienda == null ? {} : { rec: card.recomienda }),
   };
   const plain = enc.encode(JSON.stringify(body));
   const ct = new Uint8Array(await subtle().encrypt({ name: 'AES-GCM', iv: iv as BufferSource, additionalData: aad(address) as BufferSource }, await cardKey(seed), plain as BufferSource));
@@ -115,16 +123,18 @@ export async function openCard(seed: Uint8Array, address: string, sealed: string
   } catch {
     throw new CoreError('INVALID_CARD', 'La tarjeta no se puede abrir con este link.');
   }
-  const o = JSON.parse(dec.decode(plain)) as { para?: unknown; de?: unknown; mensaje?: unknown; equivale?: unknown; ex?: unknown };
+  const o = JSON.parse(dec.decode(plain)) as { para?: unknown; de?: unknown; mensaje?: unknown; equivale?: unknown; ex?: unknown; rec?: unknown };
   if (typeof o.para !== 'string' || typeof o.mensaje !== 'string' || (o.de !== null && typeof o.de !== 'string')) throw new CoreError('INVALID_CARD', 'Tarjeta dañada.');
   if (o.equivale !== undefined && o.equivale !== null && !isEquivale(o.equivale)) throw new CoreError('INVALID_CARD', 'Tarjeta dañada.');
   if (o.ex !== undefined && o.ex !== null && (typeof o.ex !== 'string' || !EX_SLUG.test(o.ex))) throw new CoreError('INVALID_CARD', 'Tarjeta dañada.');
+  if (o.rec !== undefined && (typeof o.rec !== 'boolean' || typeof o.ex !== 'string')) throw new CoreError('INVALID_CARD', 'Tarjeta dañada.');
   return {
     para: o.para,
     de: o.de,
     mensaje: o.mensaje,
     ...(o.equivale == null ? {} : { equivale: { articulo: o.equivale.articulo, texto: o.equivale.texto } }),
     ...(typeof o.ex === 'string' ? { ex: o.ex } : {}),
+    ...(typeof o.rec === 'boolean' ? { recomienda: o.rec } : {}),
   };
 }
 

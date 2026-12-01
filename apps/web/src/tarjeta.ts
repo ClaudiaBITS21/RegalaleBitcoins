@@ -10,7 +10,7 @@ import type { GiftView } from './api.ts';
 export async function openGiftCard(view: GiftView, seed: Uint8Array): Promise<GiftView> {
   if (view.tarjeta == null) return view;
   const card = await openCard(seed, view.direccion, view.tarjeta);
-  return { ...view, para: card.para, de: card.de, mensaje: card.mensaje, equivale: card.equivale ?? null };
+  return { ...view, para: card.para, de: card.de, mensaje: card.mensaje, equivale: card.equivale ?? null, ex: card.ex ?? null, recomienda: card.recomienda ?? null };
 }
 
 /** La semilla del regalo desde su link completo (lo que va después del #). */

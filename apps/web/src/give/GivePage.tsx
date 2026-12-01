@@ -2,7 +2,8 @@ import { deriveGift, deriveMultisigGift, editKeyHash, encodeGiftFragment, giftEd
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { ApiFailure, api, type Credits } from '../api.ts';
 import { countEvent } from '../eventos.ts';
-import { invitingSlug } from '../exchange.ts';
+import { invitingSlug, useActiveExchange } from '../exchange.ts';
+import { PreguntaRecomendar } from '../exchangeVender.tsx';
 import { formatDayTime, formatUsd } from '../format.ts';
 import { ALLOW_MAINNET } from '../config.ts';
 import { FREE_OCCASION_MAX, isOccasion, type OccasionKey } from '../content/occasions.ts';
@@ -25,7 +26,7 @@ import { rememberMine } from '../misRegalos.ts';
 // Regalar en 5 pasos: ocasión, para quién, cuánto, pagá y mandalo. Todo lo secreto
 // (clave maestra, semilla del regalo, palabras) vive solo en la memoria de esta página.
 
-type Step = 'ocasion' | 'para' | 'cuanto' | 'guardar' | 'avanzado' | 'conectar' | 'codigo' | 'verificar' | 'tengoCodigo' | 'sinCreditos' | 'pagar' | 'mandar';
+type Step = 'ocasion' | 'para' | 'cuanto' | 'guardar' | 'avanzado' | 'conectar' | 'codigo' | 'verificar' | 'tengoCodigo' | 'sinCreditos' | 'recomendar' | 'pagar' | 'mandar';
 
 const PROGRESS: Readonly<Record<Step, number>> = {
   ocasion: 1,
@@ -38,6 +39,7 @@ const PROGRESS: Readonly<Record<Step, number>> = {
   verificar: 4,
   tengoCodigo: 4,
   sinCreditos: 4,
+  recomendar: 4,
   pagar: 4,
   mandar: 5,
 };
@@ -67,6 +69,8 @@ export interface Draft {
   equivale?: Equivale | null;
   /** Foto opcional del «equivale a…», ya procesada en el navegador. */
   equivalePhoto?: ProcessedImage | null;
+  /** Si le recomienda a quien recibe el exchange por cuyo link llegó (1/12/2026); null sin responder. */
+  recomienda?: boolean | null;
 }
 
 /** Un regalo ya registrado y esperando (o con) su pago. */
@@ -119,7 +123,7 @@ async function register(session: Session, draft: Draft, network: Network): Promi
     const testigo = multisig === null ? null : Array.from(multisig.witnessScript, (b) => b.toString(16).padStart(2, '0')).join('');
     // Para quién, de quién y el mensaje viajan cifrados con la semilla del link (08/11/2026): el
     // servidor no los puede leer (docs/derivacion.md, «Tarjeta»).
-    const tarjeta = await sealCard(gift.entropy, gift.address, { para: draft.to, de: draft.from.trim() === '' ? null : draft.from, mensaje: draft.message, equivale: draft.equivale ?? null, ex: invitingSlug() });
+    const tarjeta = await sealCard(gift.entropy, gift.address, { para: draft.to, de: draft.from.trim() === '' ? null : draft.from, mensaje: draft.message, equivale: draft.equivale ?? null, ex: invitingSlug(), recomienda: invitingSlug() === null ? null : (draft.recomienda ?? null) });
     try {
       const id = await api.createGift({
         direccion: gift.address,
@@ -225,6 +229,11 @@ export function GivePage() {
     showValue: false,
   }));
   const [session, setSession] = useState<Session | null>(null);
+  // Quien llegó por el link de un exchange activo (en cualquier país): antes de pagar se le
+  // pregunta si se lo recomienda a quien recibe (handoff 1/12/2026, punto 5). Tenga o no el plus.
+  const [slug] = useState(() => invitingSlug());
+  const askEx = useActiveExchange(slug);
+  const [recomienda, setRecomienda] = useState<boolean | null>(null);
   const [newMnemonic, setNewMnemonic] = useState<string | null>(null);
   const [gift, setGift] = useState<MadeGift | null>(null);
   // Créditos de la cuenta al crear el regalo (para «Te quedan…»); null sin sesión o si falla.
@@ -331,6 +340,13 @@ export function GivePage() {
 
   const create = async (s: Session, d: Draft) => {
     if (network === null) return;
+    // Obligatoria y sin opción elegida de entrada: no se arma el regalo sin respuesta.
+    if (askEx !== null && d.recomienda == null) {
+      setSession(s);
+      setDraft(d);
+      go('recomendar');
+      return;
+    }
     setBusy(true);
     setError(null);
     setDailyStop(null);
@@ -382,7 +398,8 @@ export function GivePage() {
 
   const another = () => {
     setGift(null);
-    setDraft((d) => ({ ...d, occasion: '', occasionFree: '', to: '', message: '', example: null, undo: null, style: 'ilustracion', ownImage: null, amount: 0, sats: 0n, showValue: false, equivale: null, equivalePhoto: null }));
+    setDraft((d) => ({ ...d, occasion: '', occasionFree: '', to: '', message: '', example: null, undo: null, style: 'ilustracion', ownImage: null, amount: 0, sats: 0n, showValue: false, equivale: null, equivalePhoto: null, recomienda: null }));
+    setRecomienda(null);
     restart('ocasion');
   };
 
@@ -435,6 +452,23 @@ export function GivePage() {
           }
         }}
       />
+    );
+  } else if (step === 'recomendar' && askEx !== null && session !== null) {
+    body = (
+      <div class="paso">
+        <PreguntaRecomendar nombre={askEx.nombre} value={recomienda} onChange={setRecomienda} />
+        <Button
+          disabled={recomienda === null}
+          onClick={() => {
+            if (recomienda === null) return;
+            const next = { ...draft, recomienda };
+            setDraft(next);
+            void create(session, next);
+          }}
+        >
+          {t('seguir')}
+        </Button>
+      </div>
     );
   } else if (step === 'guardar') {
     body = (
