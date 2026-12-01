@@ -15,6 +15,8 @@ import { WordsStep } from './WordsStep.tsx';
 import { GuiaPasos } from './GuiaPasos.tsx';
 import { openedByRecipient } from './abierto.ts';
 import { AtesorarCorto } from './QueHago.tsx';
+import { FranjaRegalador, ResendStep, useOwnGift } from './FranjaRegalador.tsx';
+import type { MadeGift } from '../give/GivePage.tsx';
 import { openGiftCard } from '../tarjeta.ts';
 import { ofTheObject } from '../equivale.ts';
 import { EquivaleBlock } from '../give/EquivaleBlock.tsx';
@@ -49,6 +51,9 @@ export function ClaimPage({ id }: { id: string }) {
   const [wrote, setWrote] = useState(false);
   const wallet = useRef<GiftWallet | null>(null);
   const step = steps[steps.length - 1] ?? 'regalo';
+  // Quien regaló, con su sesión abierta: ve su franja y no lo que es de quien recibe (1/12/2026).
+  const own = useOwnGift(id);
+  const [resending, setResending] = useState<MadeGift | null>(null);
 
   const load = async () => {
     setError(null);
@@ -132,8 +137,15 @@ export function ClaimPage({ id }: { id: string }) {
     );
   } else if (gift === null || network === null) {
     body = <p class="texto-suave cargando">{t('reclamo.cargando')}</p>;
+  } else if (step === 'regalo' && resending !== null) {
+    body = <ResendStep gift={resending} />;
   } else if (step === 'regalo') {
-    body = <GiftCard gift={gift} onReceive={() => go('palabras')} onReload={() => void load()} />;
+    body = (
+      <>
+        {own !== null && <FranjaRegalador own={own} gift={gift} network={network} onResend={setResending} />}
+        <GiftCard gift={gift} giver={own !== null} onReceive={() => go('palabras')} onReload={() => void load()} />
+      </>
+    );
   } else if (step === 'palabras') {
     body = <WordsStep lang={gift.idioma} onSubmit={checkWords} />;
   } else if (step === 'billetera') {
@@ -228,7 +240,7 @@ export function ClaimPage({ id }: { id: string }) {
   );
 }
 
-function GiftCard({ gift, onReceive, onReload }: { gift: GiftView; onReceive: () => void; onReload: () => void }) {
+function GiftCard({ gift, giver, onReceive, onReload }: { gift: GiftView; giver: boolean; onReceive: () => void; onReload: () => void }) {
   const { t, lang } = useI18n();
   const sats = BigInt(gift.sats.confirmados) + BigInt(gift.sats.sinConfirmar);
   // Cuánto vale en plata, solo si quien regala eligió mostrarlo (25/10); si no, solo los sats.
@@ -270,7 +282,7 @@ function GiftCard({ gift, onReceive, onReload }: { gift: GiftView; onReceive: ()
           {t('listo.tx')}
         </a>
       )}
-      {openedByRecipient(gift) && <AtesorarCorto id={gift.id} />}
+      {openedByRecipient(gift) && !giver && <AtesorarCorto id={gift.id} />}
       {gift.estado === 'activo' && <Button onClick={onReceive}>{t('reclamo.cta')}</Button>}
       {(gift.estado === 'esperando' || gift.estado === 'en_la_red' || gift.estado === 'reclamo_programado') && (
         <Button kind="contorno" onClick={onReload}>

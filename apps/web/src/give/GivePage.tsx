@@ -20,6 +20,7 @@ import { SendStep } from './SendStep.tsx';
 import { sharePreview } from './vistaCompartir.ts';
 import { AdvancedIntro, AdvancedLink, ConnectWallet } from '../recupero/Avanzado.tsx';
 import { loadRecoveryKey, recoveryFileText, recoveryPathText, saveRecoveryKey } from '../recupero/recupero.ts';
+import { rememberMine } from '../misRegalos.ts';
 
 // Regalar en 5 pasos: ocasión, para quién, cuánto, pagá y mandalo. Todo lo secreto
 // (clave maestra, semilla del regalo, palabras) vive solo en la memoria de esta página.
@@ -337,7 +338,9 @@ export function GivePage() {
     await new Promise((r) => setTimeout(r, 30));
     try {
       setCredits(await api.creditsIfSignedIn().catch(() => null));
-      setGift(await register(s, d, network));
+      const made = await register(s, d, network);
+      rememberMine([made.id]);
+      setGift(made);
       setNewMnemonic(null);
       borrarBorrador();
       restart('pagar');

@@ -1,6 +1,17 @@
 # Handoff 1/12/2026 (PARA INTEGRAR): sección "¿Qué hago con mis bitcoins?" y el link del regalo después de abrirlo
 
-Estado: EN CURSO. Etapa 1 integrada (textos de esta versión, sobre la página publicada en 42b2172). Etapas 2 y 3 pendientes; los ABIERTOS del punto 11, a consultar con la responsable. bitcoin.org: sin publicar (punto 8: no tiene secciones para España, Italia ni EE.UU., revisado el 1/12).
+Estado: EN CURSO. Etapa 1 integrada (1d7dcfe) y etapa 2, la franja para quien regaló, en este PR. Falta la etapa 3. bitcoin.org: sin publicar (punto 8: no tiene secciones para España, Italia ni EE.UU., revisado el 1/12).
+
+Respuestas de la responsable a los ABIERTOS del punto 11 (1/12/2026):
+- Dirección de la página: `/r/<id>/que-hago`, como está publicada.
+- La pregunta del punto 5 va al momento de pagar (antes de pagar).
+- Se pregunta a todos, tenga o no el plus el exchange.
+- Regalos ya armados con `ex` y sin respuesta: no se tratan como «No» (no hay regalos previos con `ex`).
+- Panel del exchange: las redacciones propuestas en el punto 6 (línea de «dónde» y renglón de la vidriera).
+- No hace falta un link aparte para vender.
+- Bitrefill: solo texto, sin logo.
+- «Panel de quien recibe» (punto 3): no existe; no se enlaza.
+- Revisión del catálogo de Bitrefill por país: no hace falta.
 
 Versión única. Decidido por Rodolfo en los chats del 29/11, 30/11 y 1/12/2026. **Reemplaza** a todas las versiones y complementos anteriores de esta sección (marcados REEMPLAZADO). Lo que no dice ABIERTO está decidido. Los ABIERTOS están juntos en el punto 11 y ninguno frena el punto 1 del orden.
 

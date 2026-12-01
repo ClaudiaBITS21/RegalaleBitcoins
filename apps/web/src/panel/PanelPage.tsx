@@ -21,6 +21,7 @@ import { Button, Layout, Notice, StepTitle, useI18n } from '../ui.tsx';
 import { RecoverWithWallet, RecoverySettings } from '../recupero/Recuperar.tsx';
 import { EditarRegalo } from './EditarRegalo.tsx';
 import { syncGiftList } from './desvincular.ts';
+import { rememberMine } from '../misRegalos.ts';
 import { refreshPreviews } from './rehacerVistas.ts';
 import { type OpenedCards, openCards, sealOldCards, withCard } from './tarjetas.ts';
 
@@ -127,6 +128,7 @@ export function PanelPage() {
     try {
       const me = await accountApi.me();
       setView(me);
+      rememberMine(me.regalos.map((g) => g.id));
       setState('adentro');
       void refreshPreviews(me.regalos);
     } catch (e) {
@@ -145,6 +147,7 @@ export function PanelPage() {
     void syncGiftList(view, master)
       .then(async (all) => {
         setSynced(all);
+        rememberMine(all.map((g) => g.id));
         setCards(await openCards(all, master));
         void refreshPreviews(all.filter((g) => g.llave !== undefined));
       })

@@ -54,6 +54,8 @@ export const tu: Partial<Record<Key, string>> = {
   'que.vender.nota': 'CriptoYa compara precios entre plataformas. Vendes en la que elijas.',
   'que.verMas': 'Ver qué más puedes hacer',
   'que.guardar': 'Guarda este link: es la tarjeta de tu regalo, y aquí vas a encontrar qué hacer con tus bitcoins.',
+  'franja.regalador.sinAbrir': 'Este regalo lo hiciste tú. Todavía no lo abrieron.',
+  'franja.regalador.abierto': 'Este regalo lo hiciste tú. Ya lo abrieron.',
   'listo.gracias.titulo': "¿Le quieres agradecer?",
   'listo.gracias.texto': "Copia este mensaje, cámbialo si quieres y mándaselo por donde quieras.",
   'ex.cuenta.bajada': "Carga tus datos y pide la activación. Cuando la aprobemos vas a tener tu link para invitar: quien entre por él ve tu marca y tu link de compra primero. Nunca te pasamos datos de las personas.",

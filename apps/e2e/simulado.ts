@@ -540,6 +540,19 @@ try {
   if ((await giver.evaluate(() => navigator.clipboard.readText())) !== lupeWords.map((w, i) => `${i + 1}. ${w}`).join('   ')) fail('«Copiar las 4 palabras» no copió las palabras numeradas');
   await giver.getByRole('button', { name: 'Copiar el link' }).click();
   if ((await giver.evaluate(() => navigator.clipboard.readText())) !== lupeLink) fail('«Copiar el link» no copió el link');
+  // Franja para quien regaló (1/12/2026): con la sesión abierta, su propio link lo reconoce; «Volver
+  // a mandarlo» pide la passkey y abre el paso de compartir con el mismo link y las mismas palabras.
+  await giver.goto(lupeLink);
+  await giver.getByText('Este regalo lo hiciste vos. Todavía no lo abrieron.').waitFor({ timeout: 15_000 });
+  await shot2(giver, 'f1-franja-regalador');
+  await giver.getByRole('button', { name: 'Volver a mandarlo' }).click();
+  await giver.getByRole('heading', { name: '¡Pago recibido! Mandá el regalo' }).waitFor({ timeout: 15_000 });
+  if ((await giver.locator('.enlace-regalo').innerText()) !== lupeLink) fail('«Volver a mandarlo» no armó el mismo link');
+  if ((await giver.locator('.palabras-regalo li strong').allInnerTexts()).join(' ') !== lupeWords.join(' ')) fail('«Volver a mandarlo» no armó las mismas palabras');
+  await giver.goto(`${BASE}/panel`);
+  await giver.getByRole('heading', { name: 'Regalos que hiciste' }).waitFor();
+  if ((await giver.getByText('Para Lupe').count()) === 0) await giver.getByRole('button', { name: 'Ver para quién es cada regalo' }).click();
+  await giver.getByText('Para Lupe').waitFor({ timeout: 15_000 });
   await giver.getByRole('button', { name: 'Recordatorio para mandar' }).click();
   const reminder = await giver.locator('.recordatorio-texto').innerText();
   await giver.getByText('Envío original: link por WhatsApp + palabras en persona').waitFor();
@@ -576,6 +589,12 @@ try {
   await giver.getByRole('button', { name: 'Ver todos tus regalos' }).click();
   await giver.getByText('Para Lupe').waitFor({ timeout: 15_000 });
   await giver.getByText('Listo para abrir').waitFor();
+  // Ya desvinculado, el servidor no sabe de quién es: la franja sale de la lista que el panel anotó en este navegador.
+  await giver.goto(lupeLink);
+  await giver.getByText('Este regalo lo hiciste vos. Todavía no lo abrieron.').waitFor({ timeout: 15_000 });
+  await giver.goto(`${BASE}/panel`);
+  await giver.getByRole('button', { name: 'Ver todos tus regalos' }).click();
+  await giver.getByText('Para Lupe').waitFor({ timeout: 15_000 });
   await giver.getByRole('button', { name: 'Ver mi código' }).click();
   await giver.locator('.codigo li').first().waitFor();
   const lupeWords12 = (await giver.locator('.codigo li').allInnerTexts()).map((x) => x.replace(/^\d+\s*/, '').trim()).join(' ');
@@ -592,6 +611,12 @@ try {
   await giver.getByRole('button', { name: 'Salir' }).click();
   await giver.getByRole('heading', { name: 'Tus regalos' }).waitFor();
   if ((await giver.locator('.icono-cuenta').count()) > 0) fail('el ícono de la cuenta sigue después de salir');
+  // Sin sesión, su link se ve como lo ve cualquiera.
+  await giver.goto(lupeLink);
+  await giver.getByRole('button', { name: 'Recibir mi regalo' }).waitFor({ timeout: 15_000 });
+  if ((await giver.getByText('Este regalo lo hiciste vos.', { exact: false }).count()) > 0) fail('la franja de quien regaló se ve sin sesión');
+  await giver.goto(`${BASE}/panel`);
+  await giver.getByRole('heading', { name: 'Tus regalos' }).waitFor();
   // Passkey usada por QR desde otro dispositivo: da otra salida PRF y la bóveda no abre. Se simula
   // cerrando la bóveda guardada con otra salida; con las 12 palabras se guarda una copia que sí abre.
   const lupeCode = (await sql<{ id: string; boveda: string }[]>`select c.id, c.boveda from credenciales c join usuarios u on u.id = c.usuario_id where u.email_huella = ${mailHash('lupe.e2e@example.com')}`)[0]!;

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { forgetMine } from './misRegalos.ts';
 
 // ¿Hay una cuenta abierta en este navegador? Para el ícono de «Mis regalos» de la cabecera
 // (Rodolfo, 21/10). Se pregunta una vez por carga de página; entrar o salir lo avisa al momento.
@@ -33,7 +34,10 @@ export function setSignedIn(open: boolean): void {
   // Al entrar se vuelve a preguntar si es admin; al salir, deja de serlo.
   pending = null;
   if (open) void ask();
-  else if (knownAdmin) {
+  // Al entrar o salir, la lista local de regalos propios se borra: puede ser otra cuenta. El panel
+  // la vuelve a armar con los de quien entró.
+  forgetMine();
+  if (!open && knownAdmin) {
     knownAdmin = false;
     for (const l of adminListeners) l(false);
   }

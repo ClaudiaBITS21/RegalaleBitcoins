@@ -6,6 +6,7 @@ import { browserCriptoyaUrl } from '../pais.ts';
 import { Layout, StepTitle, useI18n } from '../ui.tsx';
 import { openedByRecipient } from './abierto.ts';
 import { GuiaPasos } from './GuiaPasos.tsx';
+import { useOwnGift } from './FranjaRegalador.tsx';
 
 // «¿Qué hago con mis bitcoin?» (handoff 30/11/2026), en /r/<id>/que-hago. Primero atesorarlos,
 // que es lo que recomendamos; abajo, para quien quiere gastarlos, tres caminos con enlaces que se
@@ -46,6 +47,8 @@ export function QueHagoPage({ id }: { readonly id: string }) {
   const [failed, setFailed] = useState(false);
   const [guia, setGuia] = useState(false);
   const [criptoya] = useState(browserCriptoyaUrl);
+  // La sección es de quien recibe: quien regaló vuelve al regalo, donde está su franja (1/12/2026).
+  const own = useOwnGift(id);
 
   useEffect(() => {
     api.gift(id).then(setGift, () => setFailed(true));
@@ -63,11 +66,11 @@ export function QueHagoPage({ id }: { readonly id: string }) {
   let body;
   if (gift === null && !failed) {
     body = <p class="texto-suave">{t('reclamo.cargando')}</p>;
-  } else if (gift === null || !openedByRecipient(gift)) {
+  } else if (gift === null || !openedByRecipient(gift) || own !== null) {
     body = (
       <div class="paso">
         <StepTitle>{t('que.titulo')}</StepTitle>
-        <p>{t('que.noAbierto')}</p>
+        {own === null && <p>{t('que.noAbierto')}</p>}
         <a href={`/r/${id}`}>{t('que.volver')}</a>
       </div>
     );
