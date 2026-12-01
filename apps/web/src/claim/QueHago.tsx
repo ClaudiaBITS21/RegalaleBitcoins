@@ -118,6 +118,8 @@ export function QueHagoPage({ id }: { readonly id: string }) {
         <div class="que-caminos">
           {camino(PIN, t('que.zona.titulo'), t('que.zona.texto'), BTC_MAP, t('que.zona.boton'), t('que.zona.nota'))}
           {camino(TARJETA, t('que.canje.titulo'), t('que.canje.texto'), BITREFILL, t('que.canje.boton'), t('que.canje.nota'))}
+          {/* Fuera de los países de CriptoYa, solo el texto: el directorio de bitcoin.org no tiene
+              secciones para España, Italia ni EE.UU. (revisado el 1/12/2026; punto 8 del handoff). */}
           {camino(FLECHAS, t('que.vender.titulo'), t('que.vender.texto'), criptoya, t('regalar.sinBtc.compararLink'), t('que.vender.nota'))}
         </div>
         <a href={`/r/${id}`}>{t('que.volver')}</a>

@@ -197,13 +197,13 @@ try {
   // «¿Qué hago con mis bitcoin?» (30/11/2026): desde «¡Listo!», atesorar primero y tres caminos abajo.
   await page.getByRole('link', { name: /Ver qué más podés hacer/ }).click();
   await page.waitForURL(`**/r/${gift.id}/que-hago`);
-  await page.getByRole('heading', { name: '¿Qué hago con mis bitcoin?' }).waitFor();
+  await page.getByRole('heading', { name: '¿Qué hago con mis bitcoins?' }).waitFor();
   await page.getByRole('heading', { name: 'Atesoralos' }).waitFor();
   await page.getByRole('link', { name: 'Ver el mapa' }).waitFor();
   await page.getByRole('link', { name: 'Ir a Bitrefill' }).waitFor();
   await shot('9-que-hago');
   await page.getByRole('button', { name: /Pasalos a tu propia billetera/ }).click();
-  await page.getByText('Listo: copiá esa dirección y, desde tu exchange, mandá tus bitcoin ahí.').waitFor();
+  await page.getByText('Listo: copiá esa dirección y, desde tu exchange, mandá tus bitcoins ahí.').waitFor();
 
   await page.goto(`${BASE}/r/${gift.id}`);
   await page.getByText('Este link no está completo').waitFor();

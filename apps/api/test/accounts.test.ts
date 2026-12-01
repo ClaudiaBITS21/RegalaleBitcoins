@@ -989,7 +989,7 @@ describe('Cuentas con passkey', () => {
 
   it('link corto de un cupón: /c/K7M2P muestra el cupón, con su imagen en la vista previa', async () => {
     const admin = await signUp('admin@example.com');
-    assert.equal((await req('/api/admin/cupones', { codigo: 'LABC2026HODL21', descuento: 21, hasta: '2026-12-01T03:00:00.000Z', maxUsos: 50 }, admin.cookie)).status, 201);
+    assert.equal((await req('/api/admin/cupones', { codigo: 'LABC2026HODL21', descuento: 21, hasta: '2099-12-01T03:00:00.000Z', maxUsos: 50 }, admin.cookie)).status, 201);
     assert.equal((await req('/api/admin/cupones', { codigo: 'PARAZOE', email: 'zoe@example.com', da: { unidad: 'regalo', cantidad: 2 }, maxUsos: 1 }, admin.cookie)).status, 201);
     const lista = (await (await req('/api/admin/cupones', undefined, admin.cookie)).json()) as { cupones: Array<{ codigo: string; corto: string }> };
     const corto = lista.cupones.find((c) => c.codigo === 'LABC2026HODL21')!.corto;
@@ -997,7 +997,7 @@ describe('Cuentas con passkey', () => {
     assert.equal(new Set(lista.cupones.map((c) => c.corto)).size, 2);
     // En minúsculas también; dice el código (para dejarlo puesto en la compra) y hasta cuándo.
     const vista = (await (await req(`/api/c/${corto.toLowerCase()}`)).json()) as Record<string, unknown>;
-    assert.deepEqual([vista.codigo, vista.descuento, vista.hasta, vista.paraUnMail], ['LABC2026HODL21', 21, '2026-12-01T03:00:00.000Z', false]);
+    assert.deepEqual([vista.codigo, vista.descuento, vista.hasta, vista.paraUnMail], ['LABC2026HODL21', 21, '2099-12-01T03:00:00.000Z', false]);
     const zoe = (await (await req(`/api/c/${lista.cupones.find((c) => c.codigo === 'PARAZOE')!.corto}`)).json()) as Record<string, unknown>;
     assert.deepEqual([zoe.paraUnMail, JSON.stringify(zoe).includes('zoe@')], [true, false]);
     assert.equal((await req('/api/c/AAAAA')).status, 404);
