@@ -19,8 +19,11 @@ Prototipos: `docs/prototipos/` (cargan Google Fonts; la web usa tipografías pro
   para quien entró por su link y en los países donde opera. Lo de siempre queda debajo, completo.
   **Tercera excepción (responsable, 30/11/2026, «¿Qué hago con mis bitcoin?»):** en esa sección,
   para quien ya abrió su regalo, se enlazan BTC Map (comercios que aceptan bitcoin) y Bitrefill
-  (tarjetas de regalo y recargas), solo como texto, sin logos y aclarando que no cobramos nada por
-  nombrarlos. Van debajo de «Atesoralos», que es lo que recomendamos.
+  (tarjetas de regalo y recargas), solo como texto, sin logos, sin código de afiliado ni de
+  referido y aclarando que no cobramos nada por recomendarla. Van debajo de «Atesoralos», que es
+  lo que recomendamos. Si algún día se activan comisiones de Bitrefill, la aclaración cambia
+  antes. «Recomendamos», en voz de la web, solo para lo que no es pago. El directorio de
+  bitcoin.org quedó sin publicar: no tiene secciones para España, Italia ni EE.UU. (1/12/2026).
 - Lo marcado **ABIERTO** se confirma con Rodolfo antes de implementarlo.
 
 ## Especificación de componentes

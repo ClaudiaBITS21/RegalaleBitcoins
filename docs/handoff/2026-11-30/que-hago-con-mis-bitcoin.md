@@ -1,6 +1,6 @@
 # Handoff 30/11/2026 (FINAL v4): sección "¿Qué hago con mis bitcoin?" y el link del regalo después de abrirlo
 
-Estado: PENDIENTE. Decisión de la responsable del 30/11 sobre «Canjealos» (Bitrefill): texto
+Estado: REEMPLAZADO por `docs/handoff/2026-12-01/que-hago-con-mis-bitcoins.md` (etapa 1 publicada en 42b2172). Decisión de la responsable del 30/11 sobre «Canjealos» (Bitrefill): texto
 «Por tarjetas de regalo y recargas. Una opción es Bitrefill.» y aclaración «No cobramos nada por
 nombrarla. La compra es entre vos y Bitrefill.»; se anota la excepción en `docs/contenido.md`; antes
 de publicar se revisa qué ofrece Bitrefill desde AR, UY, GT y MX; la comisión de la red no se menciona.
