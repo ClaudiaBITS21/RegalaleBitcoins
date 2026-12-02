@@ -56,11 +56,14 @@ importers:
         version: link:../../packages/core
       preact:
         specifier: 11.0.0
-        version: 11.0.0
+        version: 11.0.0(preact-render-to-string@6.8.3)
       qr:
         specifier: 0.7.2
         version: 0.7.2
     devDependencies:
+      preact-render-to-string:
+        specifier: 6.8.3
+        version: 6.8.3(preact@11.0.0)
       vite:
         specifier: 8.3.8
         version: 8.3.8(@types/node@24.19.1)
@@ -497,6 +500,11 @@ packages:
     resolution: {integrity: sha512-GD3qdB0x1z9xgFI6cdRD6xu2Sp2WCOEoe3mtnyB5Ee0XrrL5Pe+e4CCnJrRMnL1zYtRDZmQQVbvOttLnKDLnaw==}
     engines: {node: '>=12'}
 
+  preact-render-to-string@6.8.3:
+    resolution: {integrity: sha512-yg04edGH7f5yfBUV4uyL2brzPB3e26AimLO5WNfUtwoCv8LBJ7Z+dElG8P5v+o8UqMUM6kZhnn4I/HEXNyP0ZQ==}
+    peerDependencies:
+      preact: '>=10 || >= 11.0.0-0'
+
   preact@11.0.0:
     resolution: {integrity: sha512-LRTLKuSe6VYPhvBDjwFaX+nuZnpsw6IN2GSboisAvhGsncylBmrbDCERhgKDn6yP2mAwbGvsB5OVyTe33M8gBg==}
     peerDependencies:
@@ -841,7 +849,13 @@ snapshots:
 
   postgres@3.4.9: {}
 
-  preact@11.0.0: {}
+  preact-render-to-string@6.8.3(preact@11.0.0):
+    dependencies:
+      preact: 11.0.0(preact-render-to-string@6.8.3)
+
+  preact@11.0.0(preact-render-to-string@6.8.3):
+    optionalDependencies:
+      preact-render-to-string: 6.8.3(preact@11.0.0)
 
   qr@0.7.2: {}
 

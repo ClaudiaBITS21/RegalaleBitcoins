@@ -1,6 +1,6 @@
 # Handoff 2/12/2026: SEO de Regalale Bitcoin (bloques 1 a 3)
 
-Estado: EN CURSO. Bloque 1 en este PR; bloques 2 y 3 a continuación.
+Estado: EN CURSO. Bloque 1 publicado (c44c643); bloque 2 en este PR; bloque 3 a continuación.
 
 Sale del documento de la responsable «SEO de Regalale Bitcoin: qué cambia y cuánto lleva» (1/12/2026),
 que pidió armarlo e implementarlo el 2/12. No cambia el diseño ni los flujos de fondos.
@@ -30,7 +30,19 @@ que pidió armarlo e implementarlo el 2/12. No cambia el diseño ni los flujos d
 ## Bloque 2: prerender de las páginas públicas
 
 HTML estático de cada página pública en el build (Preact a HTML, sin servidor nuevo), con su
-título, descripción y canonical ya puestos. Aislar lo que solo existe en el navegador.
+título, descripción y canonical ya puestos.
+
+- `apps/web/src/prerender.tsx` (entrada SSR de Vite) y `apps/web/scripts/prerender.mjs`, con
+  `preact-render-to-string` 6.8.3 (solo para compilar, no llega a la web).
+- Un navegador mínimo simulado (dirección, almacenamiento vacío, idioma es-AR); lo demás corre en
+  efectos, que en el prerender no corren. Castellano con vos, sin datos de la API.
+- La fecha es la del commit (o `SOURCE_DATE_EPOCH`): el año del pie y la ocasión de temporada salen
+  iguales para el mismo commit. Probado: con otra fecha y otra zona horaria, el mismo HTML.
+- `index.html` es la home ya dibujada; cada página pública tiene su `.html` y Firebase la sirve con
+  una regla propia. La web vacía pasa a `app.html` (panel, regalos, listas…) y a `404.html`. La API
+  toma `app.html` para los links de regalo, y `index.html` si la web nueva todavía no se publicó.
+- En el navegador, la web vuelve a dibujar la página con el idioma, el trato y los datos de quien
+  la abre.
 
 ## Bloque 3: idioma en la URL
 

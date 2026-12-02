@@ -193,7 +193,11 @@ export function couponPreviewText(k: Coupon, lang: CouponLang = 'es'): string {
   return `${what} ${w.tail}`;
 }
 
-/** El index.html de la web: del disco (WEB_DIST) o de Firebase Hosting, guardado un minuto. */
+/**
+ * La web vacía (app.html, desde el prerender del 2/12/2026; antes, index.html, que ahora es la home
+ * ya dibujada): del disco (WEB_DIST) o de Firebase Hosting, guardada un minuto. Si app.html todavía
+ * no existe (la API se publica antes que la web), index.html.
+ */
 export function indexHtmlLoader(opts: { webDist: string | null; publicUrl: string; fetchImpl?: typeof fetch }): () => Promise<string> {
   let cached: { html: string; at: number } | null = null;
   return async () => {
@@ -201,10 +205,12 @@ export function indexHtmlLoader(opts: { webDist: string | null; publicUrl: strin
     let html: string;
     if (opts.webDist !== null) {
       const { readFile } = await import('node:fs/promises');
-      html = await readFile(`${opts.webDist}/index.html`, 'utf8');
+      html = await readFile(`${opts.webDist}/app.html`, 'utf8').catch(() => readFile(`${opts.webDist}/index.html`, 'utf8'));
     } else {
-      const res = await (opts.fetchImpl ?? fetch)(`${opts.publicUrl}/index.html`, { signal: AbortSignal.timeout(5000) });
-      if (!res.ok) throw new Error(`index.html respondió ${res.status}`);
+      const get = (file: string) => (opts.fetchImpl ?? fetch)(`${opts.publicUrl}/${file}`, { signal: AbortSignal.timeout(5000) });
+      let res = await get('app.html');
+      if (res.status === 404) res = await get('index.html');
+      if (!res.ok) throw new Error(`la web respondió ${res.status}`);
       html = await res.text();
     }
     cached = { html, at: Date.now() };

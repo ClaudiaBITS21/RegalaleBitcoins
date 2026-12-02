@@ -33,12 +33,52 @@
           "destination": "/cupones.html"
         },
         {
+          "source": "/por-que",
+          "destination": "/por-que.html"
+        },
+        {
+          "source": "/regalar",
+          "destination": "/regalar.html"
+        },
+        {
+          "source": "/listas/nueva",
+          "destination": "/listas/nueva.html"
+        },
+        {
+          "source": "/precios",
+          "destination": "/precios.html"
+        },
+        {
+          "source": "/comparativa",
+          "destination": "/comparativa.html"
+        },
+        {
+          "source": "/empresas",
+          "destination": "/empresas.html"
+        },
+        {
+          "source": "/exchange",
+          "destination": "/exchange.html"
+        },
+        {
+          "source": "/sin-custodia",
+          "destination": "/sin-custodia.html"
+        },
+        {
+          "source": "/mediakit",
+          "destination": "/mediakit.html"
+        },
+        {
+          "source": "/privacidad",
+          "destination": "/privacidad.html"
+        },
+        {
           "regex": "^/(por-que|regalar|listas/nueva|precios|comparativa|empresas|exchange|sin-custodia|mediakit|privacidad|aporte|admin|panel|abrir|arrepentimiento|vincular|comprar)/?$",
-          "destination": "/index.html"
+          "destination": "/app.html"
         },
         {
           "regex": "^/(l/[A-Za-z0-9_-]{22}|invitacion/[A-Za-z0-9]{4,24}|de/[a-z0-9-]{1,32})/?$",
-          "destination": "/index.html"
+          "destination": "/app.html"
         }
       ],
       "headers": [
@@ -85,7 +125,7 @@
           ]
         },
         {
-          "source": "/index.html",
+          "source": "/**/*.html",
           "headers": [
             {
               "key": "Cache-Control",
@@ -123,16 +163,56 @@
           "destination": "/cupones.html"
         },
         {
+          "source": "/por-que",
+          "destination": "/por-que.html"
+        },
+        {
+          "source": "/regalar",
+          "destination": "/regalar.html"
+        },
+        {
+          "source": "/listas/nueva",
+          "destination": "/listas/nueva.html"
+        },
+        {
+          "source": "/precios",
+          "destination": "/precios.html"
+        },
+        {
+          "source": "/comparativa",
+          "destination": "/comparativa.html"
+        },
+        {
+          "source": "/empresas",
+          "destination": "/empresas.html"
+        },
+        {
+          "source": "/exchange",
+          "destination": "/exchange.html"
+        },
+        {
+          "source": "/sin-custodia",
+          "destination": "/sin-custodia.html"
+        },
+        {
+          "source": "/mediakit",
+          "destination": "/mediakit.html"
+        },
+        {
+          "source": "/privacidad",
+          "destination": "/privacidad.html"
+        },
+        {
           "regex": "^/(por-que|regalar|listas/nueva|precios|comparativa|empresas|exchange|sin-custodia|mediakit|privacidad|aporte|admin|panel|abrir|arrepentimiento|vincular|comprar)/?$",
-          "destination": "/index.html"
+          "destination": "/app.html"
         },
         {
           "regex": "^/(l/[A-Za-z0-9_-]{22}|invitacion/[A-Za-z0-9]{4,24}|de/[a-z0-9-]{1,32})/?$",
-          "destination": "/index.html"
+          "destination": "/app.html"
         },
         {
           "regex": "^/(r/[A-Za-z0-9_-]{22}(/que-hago)?|c/[A-HJKMNP-Za-hjkmnp-z2-9]{5})/?$",
-          "destination": "/index.html"
+          "destination": "/app.html"
         }
       ],
       "headers": [
@@ -179,7 +259,7 @@
           ]
         },
         {
-          "source": "/index.html",
+          "source": "/**/*.html",
           "headers": [
             {
               "key": "Cache-Control",

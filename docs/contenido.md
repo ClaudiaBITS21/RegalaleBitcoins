@@ -161,8 +161,10 @@ y la 18 la 16.
    que cada aporte pase por nuestro flujo (on-chain no hay nombres); la 18 ("sabés si lo
    reclamó") llega con los paneles (etapa 6). Se publican cuando la función exista o se
    ajusta el texto. **Decisión (18/10/2026):** la 15 y la 16 (números nuevos) quedan como están.
-4. **SEO.** La web hoy es una SPA; para que el texto de las 21 razones esté en el HTML se
-   prerenderizan home y /por-que en el build (Preact a HTML estático, sin servidor nuevo).
+4. **SEO. RESUELTO (2/12/2026):** las páginas públicas (home, /por-que y las demás de
+   `apps/web/src/rutas.ts`) se prerenderizan en el build (`scripts/prerender.mjs`, Preact a HTML
+   estático, sin servidor nuevo), en castellano con vos y con la fecha del commit, así la huella se
+   puede reproducir. Ver `docs/handoff/2026-12-02/seo.md`.
 5. **Listas solo BTC en el lanzamiento** cambia la especificación v0.1 (xpub + alias bancario):
    alias bancario del dueño de la lista; la web informa las tandas y el dueño convierte y
    deposita por su cuenta (regla 5 de `docs/operacion.md`).

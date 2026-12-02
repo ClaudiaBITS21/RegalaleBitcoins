@@ -1,4 +1,4 @@
-import { copyFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import { PUBLIC_PAGES, SITE } from './src/rutas.ts';
@@ -11,8 +11,8 @@ process.env.VITE_PUBLIC_URL ??= MAINNET ? SITE : 'https://regalalebitcoins-signe
 
 /**
  * Para los buscadores (handoff SEO, 2/12/2026): robots.txt y sitemap.xml según la red (la de
- * prueba no se indexa), y 404.html, la misma web, que Firebase sirve con 404 a lo que no es una
- * página. Sin fechas en el sitemap: así el build sigue dando la misma huella.
+ * prueba no se indexa). El 404.html y
+ * las páginas prerenderizadas los arma scripts/prerender.mjs. Sin fechas en el sitemap: así el build sigue dando la misma huella.
  */
 function buscadores(): Plugin {
   let outDir = 'dist';
@@ -29,7 +29,6 @@ function buscadores(): Plugin {
         const urls = PUBLIC_PAGES.map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join('\n');
         writeFileSync(join(outDir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
       }
-      copyFileSync(join(outDir, 'index.html'), join(outDir, '404.html'));
     },
   };
 }
