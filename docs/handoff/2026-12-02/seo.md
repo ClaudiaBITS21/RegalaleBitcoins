@@ -1,6 +1,6 @@
 # Handoff 2/12/2026: SEO de Regalale Bitcoin (bloques 1 a 3)
 
-Estado: EN CURSO. Bloque 1 publicado (c44c643); bloque 2 en este PR; bloque 3 a continuación.
+Estado: INTEGRADO (bloque 1 en c44c643, bloque 2 en 266af42, bloque 3 en el PR del idioma en la URL). Quedan los dos puntos de la responsable del final.
 
 Sale del documento de la responsable «SEO de Regalale Bitcoin: qué cambia y cuánto lleva» (1/12/2026),
 que pidió armarlo e implementarlo el 2/12. No cambia el diseño ni los flujos de fondos.
@@ -46,8 +46,21 @@ título, descripción y canonical ya puestos.
 
 ## Bloque 3: idioma en la URL
 
-`/en/`, `/pt/` e `/it/` para inglés, portugués e italiano; español sin prefijo. `hreflang` entre las
-cuatro, el selector cambia de dirección y el sitemap lleva las cuatro.
+`/en/`, `/pt/` e `/it/` para inglés, portugués e italiano; el castellano, sin prefijo. Solo las
+páginas públicas tienen prefijo: el panel, los regalos, las listas y los cupones siguen como antes.
+
+- **Sin prefijo, siempre castellano** (decisión de la responsable, 2/12/2026: «Español + aviso»),
+  con vos o tú según la zona, como antes. A quien tiene el navegador en inglés, portugués o
+  italiano y no eligió idioma, un aviso chico arriba, escrito en su idioma, le ofrece su versión
+  (`apps/web/src/avisoIdioma.tsx`); se puede cerrar por la visita.
+- Quien **eligió** un idioma con el selector, o llega con `?l=en` (links de cupones), pasa directo
+  a su versión. El selector, en una página pública, cambia de dirección.
+- Los links internos siguen el idioma de la visita: en el prerender se reescriben, y en el
+  navegador un solo manejador de clics los lleva al prefijo (`apps/web/src/idiomaUrl.ts`).
+- Cada página, prerenderizada en los cuatro idiomas (`en/por-que.html`…), con `<html lang>`, su
+  canonical y los `hreflang` de las cuatro versiones (x-default: castellano). El sitemap lleva las
+  44 direcciones con sus alternativas.
+- Una dirección con prefijo que no es una página pública (`/en/panel`) es 404.
 
 ## Depende de la responsable (fuera del código)
 

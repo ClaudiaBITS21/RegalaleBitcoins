@@ -73,6 +73,126 @@
           "destination": "/privacidad.html"
         },
         {
+          "source": "/en/por-que",
+          "destination": "/en/por-que.html"
+        },
+        {
+          "source": "/en/regalar",
+          "destination": "/en/regalar.html"
+        },
+        {
+          "source": "/en/listas/nueva",
+          "destination": "/en/listas/nueva.html"
+        },
+        {
+          "source": "/en/precios",
+          "destination": "/en/precios.html"
+        },
+        {
+          "source": "/en/comparativa",
+          "destination": "/en/comparativa.html"
+        },
+        {
+          "source": "/en/empresas",
+          "destination": "/en/empresas.html"
+        },
+        {
+          "source": "/en/exchange",
+          "destination": "/en/exchange.html"
+        },
+        {
+          "source": "/en/sin-custodia",
+          "destination": "/en/sin-custodia.html"
+        },
+        {
+          "source": "/en/mediakit",
+          "destination": "/en/mediakit.html"
+        },
+        {
+          "source": "/en/privacidad",
+          "destination": "/en/privacidad.html"
+        },
+        {
+          "source": "/pt/por-que",
+          "destination": "/pt/por-que.html"
+        },
+        {
+          "source": "/pt/regalar",
+          "destination": "/pt/regalar.html"
+        },
+        {
+          "source": "/pt/listas/nueva",
+          "destination": "/pt/listas/nueva.html"
+        },
+        {
+          "source": "/pt/precios",
+          "destination": "/pt/precios.html"
+        },
+        {
+          "source": "/pt/comparativa",
+          "destination": "/pt/comparativa.html"
+        },
+        {
+          "source": "/pt/empresas",
+          "destination": "/pt/empresas.html"
+        },
+        {
+          "source": "/pt/exchange",
+          "destination": "/pt/exchange.html"
+        },
+        {
+          "source": "/pt/sin-custodia",
+          "destination": "/pt/sin-custodia.html"
+        },
+        {
+          "source": "/pt/mediakit",
+          "destination": "/pt/mediakit.html"
+        },
+        {
+          "source": "/pt/privacidad",
+          "destination": "/pt/privacidad.html"
+        },
+        {
+          "source": "/it/por-que",
+          "destination": "/it/por-que.html"
+        },
+        {
+          "source": "/it/regalar",
+          "destination": "/it/regalar.html"
+        },
+        {
+          "source": "/it/listas/nueva",
+          "destination": "/it/listas/nueva.html"
+        },
+        {
+          "source": "/it/precios",
+          "destination": "/it/precios.html"
+        },
+        {
+          "source": "/it/comparativa",
+          "destination": "/it/comparativa.html"
+        },
+        {
+          "source": "/it/empresas",
+          "destination": "/it/empresas.html"
+        },
+        {
+          "source": "/it/exchange",
+          "destination": "/it/exchange.html"
+        },
+        {
+          "source": "/it/sin-custodia",
+          "destination": "/it/sin-custodia.html"
+        },
+        {
+          "source": "/it/mediakit",
+          "destination": "/it/mediakit.html"
+        },
+        {
+          "source": "/it/privacidad",
+          "destination": "/it/privacidad.html"
+        },
+        {
           "regex": "^/(por-que|regalar|listas/nueva|precios|comparativa|empresas|exchange|sin-custodia|mediakit|privacidad|aporte|admin|panel|abrir|arrepentimiento|vincular|comprar)/?$",
           "destination": "/app.html"
         },
@@ -201,6 +321,126 @@
         {
           "source": "/privacidad",
           "destination": "/privacidad.html"
+        },
+        {
+          "source": "/en/por-que",
+          "destination": "/en/por-que.html"
+        },
+        {
+          "source": "/en/regalar",
+          "destination": "/en/regalar.html"
+        },
+        {
+          "source": "/en/listas/nueva",
+          "destination": "/en/listas/nueva.html"
+        },
+        {
+          "source": "/en/precios",
+          "destination": "/en/precios.html"
+        },
+        {
+          "source": "/en/comparativa",
+          "destination": "/en/comparativa.html"
+        },
+        {
+          "source": "/en/empresas",
+          "destination": "/en/empresas.html"
+        },
+        {
+          "source": "/en/exchange",
+          "destination": "/en/exchange.html"
+        },
+        {
+          "source": "/en/sin-custodia",
+          "destination": "/en/sin-custodia.html"
+        },
+        {
+          "source": "/en/mediakit",
+          "destination": "/en/mediakit.html"
+        },
+        {
+          "source": "/en/privacidad",
+          "destination": "/en/privacidad.html"
+        },
+        {
+          "source": "/pt/por-que",
+          "destination": "/pt/por-que.html"
+        },
+        {
+          "source": "/pt/regalar",
+          "destination": "/pt/regalar.html"
+        },
+        {
+          "source": "/pt/listas/nueva",
+          "destination": "/pt/listas/nueva.html"
+        },
+        {
+          "source": "/pt/precios",
+          "destination": "/pt/precios.html"
+        },
+        {
+          "source": "/pt/comparativa",
+          "destination": "/pt/comparativa.html"
+        },
+        {
+          "source": "/pt/empresas",
+          "destination": "/pt/empresas.html"
+        },
+        {
+          "source": "/pt/exchange",
+          "destination": "/pt/exchange.html"
+        },
+        {
+          "source": "/pt/sin-custodia",
+          "destination": "/pt/sin-custodia.html"
+        },
+        {
+          "source": "/pt/mediakit",
+          "destination": "/pt/mediakit.html"
+        },
+        {
+          "source": "/pt/privacidad",
+          "destination": "/pt/privacidad.html"
+        },
+        {
+          "source": "/it/por-que",
+          "destination": "/it/por-que.html"
+        },
+        {
+          "source": "/it/regalar",
+          "destination": "/it/regalar.html"
+        },
+        {
+          "source": "/it/listas/nueva",
+          "destination": "/it/listas/nueva.html"
+        },
+        {
+          "source": "/it/precios",
+          "destination": "/it/precios.html"
+        },
+        {
+          "source": "/it/comparativa",
+          "destination": "/it/comparativa.html"
+        },
+        {
+          "source": "/it/empresas",
+          "destination": "/it/empresas.html"
+        },
+        {
+          "source": "/it/exchange",
+          "destination": "/it/exchange.html"
+        },
+        {
+          "source": "/it/sin-custodia",
+          "destination": "/it/sin-custodia.html"
+        },
+        {
+          "source": "/it/mediakit",
+          "destination": "/it/mediakit.html"
+        },
+        {
+          "source": "/it/privacidad",
+          "destination": "/it/privacidad.html"
         },
         {
           "regex": "^/(por-que|regalar|listas/nueva|precios|comparativa|empresas|exchange|sin-custodia|mediakit|privacidad|aporte|admin|panel|abrir|arrepentimiento|vincular|comprar)/?$",

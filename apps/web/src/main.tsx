@@ -11,6 +11,8 @@ import { ALLOW_MAINNET } from './config.ts';
 import { countEvent } from './eventos.ts';
 import { captureOrigin } from './origen.ts';
 import { listenForInstall } from './pwa.ts';
+import { languageRedirect, visitLang } from './idiomaUrl.ts';
+import { localizeHref } from './rutas.ts';
 
 listenForInstall();
 // Las passkeys quedan atadas a regalalebitcoin.com (opción A de Rodolfo, 21/10): quien entra por
@@ -22,7 +24,32 @@ if (ALLOW_MAINNET && (window.location.hostname === 'regalalebitcoins.web.app' ||
   captureOrigin();
   // El link de un exchange (/de/<slug>) ya quedó anotado como origen: se ve la home de siempre.
   if (/^\/de\/[a-z0-9-]{1,32}\/?$/.test(window.location.pathname)) window.history.replaceState(null, '', `/${window.location.search}`);
-  // El panel de administración no es una visita a contar.
-  if (!/^\/(admin|cupones)/.test(window.location.pathname)) countEvent('visita');
-  render(<App />, document.getElementById('app') as HTMLElement);
+  // Una página pública en castellano, para quien eligió otro idioma (o llegó con ?l=en): su versión.
+  const destino = languageRedirect(window.location.pathname, window.location.search, savedChoice());
+  if (destino !== null) {
+    window.location.replace(`${destino}${window.location.hash}`);
+  } else {
+    // El panel de administración no es una visita a contar.
+    if (!/^\/(admin|cupones)/.test(window.location.pathname)) countEvent('visita');
+    // Los links a páginas públicas llevan al idioma de la visita (los componentes los escriben en castellano).
+    const keepLang = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.('a[href^="/"]');
+      if (a == null) return;
+      const lang = visitLang(window.location.pathname, savedChoice());
+      const href = a.getAttribute('href') as string;
+      const next = localizeHref(href, lang);
+      if (next !== href) a.setAttribute('href', next);
+    };
+    document.addEventListener('click', keepLang, true);
+    document.addEventListener('auxclick', keepLang, true);
+    render(<App />, document.getElementById('app') as HTMLElement);
+  }
+}
+
+function savedChoice(): string | null {
+  try {
+    return localStorage.getItem('idioma');
+  } catch {
+    return null;
+  }
 }
