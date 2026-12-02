@@ -993,6 +993,13 @@ try {
   await otraVisita.getByRole('heading').first().waitFor();
   await otraVisita.waitForTimeout(1500);
   if ((await otraVisita.locator('.franja-exchange').count()) > 0) fail('un exchange no aprobado se muestra');
+  // Buscadores (2/12/2026): cada página con su título y descripción; en la red de prueba, noindex;
+  // una dirección que no existe ya no es la home.
+  await otraVisita.goto(`${BASE}/por-que`);
+  await otraVisita.waitForFunction(() => document.title.startsWith('¿Por qué regalar bitcoin?'));
+  if ((await otraVisita.locator('meta[name="robots"]').getAttribute('content')) !== 'noindex') fail('la red de prueba no lleva noindex');
+  await otraVisita.goto(`${BASE}/no-existe`);
+  await otraVisita.getByRole('heading', { name: 'No encontramos esta página' }).waitFor({ timeout: 15_000 });
   // La cuenta del exchange: sin sesión pide solo el mail (sin passkey); con sesión, sus datos y la vista previa.
   await otraVisita.goto(`${BASE}/exchange`);
   await otraVisita.getByLabel('El mail de tu empresa').waitFor({ timeout: 15_000 });
@@ -1093,6 +1100,7 @@ try {
   console.log('OK: botón de arrepentimiento: valida la dirección y da el código de trámite.');
   console.log('OK: invitación con cupón para un mail: muestra qué da y se suma a la cuenta.');
   console.log('OK: exchange que invita: franja solo en sus países y con su link aprobado; un slug desconocido no muestra nada.');
+  console.log('OK: buscadores: título y descripción por página, noindex en la red de prueba, página de 404.');
   console.log('OK: «Vendelos»: pregunta obligatoria antes de pagar, respuesta cifrada en la tarjeta, bloque Sí/No/«Te invita» solo con plus y en sus países; vista previa en el panel.');
   console.log(`Capturas en ${SHOTS}`);
 } finally {

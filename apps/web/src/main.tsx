@@ -37,6 +37,9 @@ import { listenForInstall } from './pwa.ts';
 import { WhyPage } from './porque.tsx';
 import { NoCustodyPage } from './sincustodia.tsx';
 import { I18nContext } from './ui.tsx';
+import { applyHead } from './meta.ts';
+import { NotFoundPage } from './noEncontrada.tsx';
+import { pageKind } from './rutas.ts';
 
 const LANG_KEY = 'idioma';
 
@@ -84,6 +87,8 @@ function App() {
     [lang, trato],
   );
   const path = window.location.pathname;
+  // Título, descripción, canonical e indexación de la página, en el idioma de quien lee.
+  useEffect(() => applyHead(path, (k) => translate(lang, k, undefined, trato), ALLOW_MAINNET), [path, lang, trato]);
   const claim = /^\/r\/([A-Za-z0-9_-]{22})\/?$/.exec(path);
   const queHago = /^\/r\/([A-Za-z0-9_-]{22})\/que-hago\/?$/.exec(path);
   const list = /^\/l\/([A-Za-z0-9_-]{22})\/?$/.exec(path);
@@ -135,6 +140,8 @@ function App() {
         <BusinessPage testnet={!ALLOW_MAINNET} />
       ) : /^\/sin-custodia\/?$/.test(path) ? (
         <NoCustodyPage testnet={!ALLOW_MAINNET} />
+      ) : pageKind(path).kind === 'no_existe' ? (
+        <NotFoundPage testnet={!ALLOW_MAINNET} />
       ) : (
         <Home testnet={!ALLOW_MAINNET} />
       )}
@@ -146,7 +153,7 @@ listenForInstall();
 // Las passkeys quedan atadas a regalalebitcoin.com (opción A de Rodolfo, 21/10): quien entra por
 // el dominio de Firebase pasa al .com en la misma página, con el # intacto (ahí va la clave del
 // regalo, que nunca llega a ningún servidor).
-if (ALLOW_MAINNET && window.location.hostname === 'regalalebitcoins.web.app') {
+if (ALLOW_MAINNET && (window.location.hostname === 'regalalebitcoins.web.app' || window.location.hostname === 'regalalebitcoins.firebaseapp.com')) {
   window.location.replace(`https://regalalebitcoin.com${window.location.pathname}${window.location.search}${window.location.hash}`);
 } else {
   captureOrigin();

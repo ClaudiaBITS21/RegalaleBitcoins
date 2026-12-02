@@ -432,6 +432,8 @@ describe('API para regalar', () => {
     const que = await share.request(`/r/${sin.id}/que-hago`);
     assert.equal(await que.text(), INDEX);
     assert.ok(que.headers.get('content-security-policy')?.includes("default-src 'self'"));
+    // Un link de regalo no se indexa (SEO, 2/12/2026).
+    assert.equal(que.headers.get('x-robots-tag'), 'noindex');
   });
 
   it('estilos: dibujo por defecto, elegido, o imagen propia validada y servida como archivo inerte', async () => {
