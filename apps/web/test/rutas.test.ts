@@ -11,7 +11,7 @@ function servedByWeb(target: string, path: string): boolean {
   if (path === '/' || path === '/cupones') return true;
   const site = hosting.find((h) => h.target === target)!;
   if (target === 'mainnet' && /^\/(r|c)\//.test(path)) return true; // la API sirve la web con su vista previa
-  return site.rewrites.some((r) => r.regex !== undefined && new RegExp(r.regex).test(path));
+  return site.rewrites.some((r) => (r.regex !== undefined && new RegExp(r.regex).test(path)) || r.source === path);
 }
 
 const SAMPLES = [
@@ -47,6 +47,12 @@ describe('rutas: la web y Firebase coinciden', () => {
       }
     });
   }
+  it('cada página pública tiene su HTML prerenderizado', () => {
+    for (const target of ['mainnet', 'signet']) {
+      const rw = hosting.find((h) => h.target === target)!.rewrites as Array<{ source?: string; destination?: string }>;
+      for (const p of PUBLIC_PAGES.filter((x) => x !== '/')) assert.equal(rw.find((r) => r.source === p)?.destination, `${p}.html`, `${target} ${p}`);
+    }
+  });
   it('lo público es público, lo de una persona no se indexa', () => {
     assert.equal(pageKind('/por-que/').kind, 'publica');
     assert.equal(pageKind('/panel').kind, 'privada');

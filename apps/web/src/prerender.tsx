@@ -1,0 +1,24 @@
+import { renderToString } from 'preact-render-to-string';
+import { App } from './app.tsx';
+import { ALLOW_MAINNET } from './config.ts';
+import { translate } from './i18n/index.ts';
+import { headFor } from './meta.ts';
+
+// Prerender de las páginas públicas (handoff SEO, 2/12/2026): corre en Node al compilar, no en el
+// navegador. Arma el HTML de cada página en castellano con vos, sin datos de la API, sin fecha y
+// sin nada al azar, así el sitio sigue dando la misma huella. En el navegador, la web vuelve a
+// dibujar la página con el idioma, el trato y los datos de quien la abre.
+
+export { PUBLIC_PAGES } from './rutas.ts';
+
+/**
+ * El HTML de una página. El navegador simulado (scripts/prerender.mjs) se instala antes de cargar
+ * este módulo, porque hay módulos que leen la dirección al cargarse.
+ */
+export function renderPage(path: string): { html: string; head: ReturnType<typeof headFor> } {
+  const loc = (globalThis as unknown as { location: { pathname: string; href: string } }).location;
+  loc.pathname = path;
+  loc.href = `https://regalalebitcoin.com${path}`;
+  const html = renderToString(<App fixed={{ path, lang: 'es', trato: 'vos' }} />);
+  return { html, head: headFor(path, (k) => translate('es', k, undefined, 'vos'), ALLOW_MAINNET) };
+}

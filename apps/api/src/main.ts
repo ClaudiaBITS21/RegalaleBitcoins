@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { serve } from '@hono/node-server';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { indexHtmlLoader } from './share.ts';
@@ -34,7 +36,9 @@ if (config.webDist !== null) {
   // La web compilada se sirve desde el mismo origen que la API, con cabeceras estrictas.
   app.use('*', securityHeaders());
   app.use('/assets/*', serveStatic({ root: config.webDist }));
-  app.get('*', serveStatic({ root: config.webDist, path: 'index.html' }));
+  // La web vacía para cualquier ruta (app.html desde el prerender; si no está, index.html).
+  const shell = existsSync(join(config.webDist, 'app.html')) ? 'app.html' : 'index.html';
+  app.get('*', serveStatic({ root: config.webDist, path: shell }));
 }
 
 if (config.broadcasterLoop) startBroadcaster({ sql, chain, network: config.network });

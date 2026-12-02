@@ -2,6 +2,8 @@ node_modules/
 dist/
 dist-mainnet/
 dist-offline/
+dist-ssr/
+dist-ssr-mainnet/
 coverage/
 *.log
 .env
