@@ -4074,3 +4074,8 @@ a.chip {
 .pregunta-recomendar legend { margin-bottom: 8px; font-size: 1.1rem; }
 .pregunta-recomendar .casilla span { font-weight: 400; }
 .pregunta-recomendar .casilla strong { font-weight: 700; }
+
+/* Aviso de idioma en las páginas en castellano (SEO bloque 3, 2/12/2026) */
+.aviso-idioma { margin: 0; padding: 8px 40px 8px 16px; position: relative; background: var(--crema, #fff6e8); text-align: center; font-size: 0.9rem; }
+.aviso-idioma a { font-weight: 700; }
+.aviso-idioma-cerrar { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; font-size: 1.2rem; cursor: pointer; padding: 4px 8px; }

@@ -1,7 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
-import { PUBLIC_PAGES, SITE } from './src/rutas.ts';
+import { localizedPath, PREFIXED_LANGS, PUBLIC_PAGES, SITE } from './src/rutas.ts';
 
 const MAINNET = process.env.VITE_ALLOW_MAINNET === 'autorizado';
 
@@ -26,8 +26,12 @@ function buscadores(): Plugin {
       const robots = MAINNET ? `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n';
       writeFileSync(join(outDir, 'robots.txt'), robots);
       if (MAINNET) {
-        const urls = PUBLIC_PAGES.map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join('\n');
-        writeFileSync(join(outDir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+        // Cada página con sus cuatro idiomas (hreflang), como pide Google para sitios multilingües.
+        const langs = ['es', ...PREFIXED_LANGS] as const;
+        const alt = (p: (typeof PUBLIC_PAGES)[number]) =>
+          [...langs.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${SITE}${localizedPath(p, l)}"/>`), `    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${p}"/>`].join('\n');
+        const urls = PUBLIC_PAGES.flatMap((p) => langs.map((l) => `  <url>\n    <loc>${SITE}${localizedPath(p, l)}</loc>\n${alt(p)}\n  </url>`)).join('\n');
+        writeFileSync(join(outDir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`);
       }
     },
   };

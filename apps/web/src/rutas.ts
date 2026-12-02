@@ -18,14 +18,54 @@ const PRIVATE_PATTERNS = [
 
 const trim = (path: string): string => (path.length > 1 ? path.replace(/\/+$/, '') : path) || '/';
 
-export type PageKind = { readonly kind: 'publica'; readonly page: PublicPage } | { readonly kind: 'privada' } | { readonly kind: 'no_existe' };
+/**
+ * Idiomas con dirección propia (bloque 3 del SEO, 2/12/2026): /en/, /pt/ e /it/. El castellano va
+ * sin prefijo, una sola dirección con vos (el tú se elige solo en el navegador).
+ */
+export const PREFIXED_LANGS = ['en', 'pt', 'it'] as const;
+export type PrefixedLang = (typeof PREFIXED_LANGS)[number];
+export type PageLang = 'es' | PrefixedLang;
+
+/** El idioma de la dirección y lo que queda sin el prefijo. Sin prefijo, null. */
+export function splitLang(pathname: string): { readonly lang: PrefixedLang | null; readonly rest: string } {
+  const m = /^\/(en|pt|it)(\/.*)?$/.exec(pathname);
+  if (m === null) return { lang: null, rest: pathname };
+  return { lang: m[1] as PrefixedLang, rest: m[2] === undefined || m[2] === '' ? '/' : m[2] };
+}
+
+/** La dirección de una página pública en un idioma. */
+export function localizedPath(page: PublicPage, lang: PageLang): string {
+  if (lang === 'es') return page;
+  return page === '/' ? `/${lang}/` : `/${lang}${page}`;
+}
+
+export type PageKind =
+  | { readonly kind: 'publica'; readonly page: PublicPage; readonly lang: PageLang }
+  | { readonly kind: 'privada' }
+  | { readonly kind: 'no_existe' };
 
 export function pageKind(pathname: string): PageKind {
-  const p = trim(pathname);
+  const { lang, rest } = splitLang(pathname);
+  const p = trim(rest);
   const pub = PUBLIC_PAGES.find((x) => x === p);
-  if (pub !== undefined) return { kind: 'publica', page: pub };
-  if (PRIVATE_EXACT.includes(p) || PRIVATE_PATTERNS.some((r) => r.test(p))) return { kind: 'privada' };
+  if (pub !== undefined) return { kind: 'publica', page: pub, lang: lang ?? 'es' };
+  // Con prefijo de idioma solo existen las páginas públicas.
+  if (lang === null && (PRIVATE_EXACT.includes(p) || PRIVATE_PATTERNS.some((r) => r.test(p)))) return { kind: 'privada' };
   return { kind: 'no_existe' };
+}
+
+/**
+ * Un link interno a una página pública, en el idioma de la visita (los componentes escriben las
+ * direcciones en castellano). Lo demás queda igual.
+ */
+export function localizeHref(href: string, lang: PageLang): string {
+  if (lang === 'es' || !href.startsWith('/') || href.startsWith('//')) return href;
+  const m = /^([^?#]*)(.*)$/.exec(href);
+  const path = m?.[1] ?? href;
+  const tail = m?.[2] ?? '';
+  if (splitLang(path).lang !== null) return href;
+  const page = PUBLIC_PAGES.find((x) => x === trim(path));
+  return page === undefined ? href : `${localizedPath(page, lang)}${tail}`;
 }
 
 /** La clave de i18n del título y la descripción de cada página pública. */

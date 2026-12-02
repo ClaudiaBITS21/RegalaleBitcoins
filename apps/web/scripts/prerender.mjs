@@ -1,6 +1,7 @@
 // Prerender de las páginas públicas (handoff SEO, 2/12/2026). Uso: node scripts/prerender.mjs <dist>
 // Toma el index.html compilado (la web vacía), lo guarda como app.html y 404.html, y escribe el HTML
-// de cada página pública: index.html (la home), por-que.html, listas/nueva.html…
+// de cada página pública en cada idioma: index.html (la home), por-que.html, en/index.html,
+// en/por-que.html…
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -47,7 +48,7 @@ globalThis.localStorage = memoryStorage();
 globalThis.sessionStorage = memoryStorage();
 Object.defineProperty(globalThis, 'navigator', { value: { languages: ['es-AR'], language: 'es-AR', userAgent: '', maxTouchPoints: 0 }, configurable: true });
 
-const { renderPage, PUBLIC_PAGES } = await import(pathToFileURL(join(ssr, 'prerender.js')).href);
+const { renderPage, PUBLIC_PAGES, PREFIXED_LANGS, localizedPath, localizeHref } = await import(pathToFileURL(join(ssr, 'prerender.js')).href);
 
 const shell = readFileSync(join(dist, 'index.html'), 'utf8');
 if (!shell.includes('<div id="app"></div>')) throw new Error('index.html no es la web vacía: ¿ya se prerenderizó?');
@@ -55,15 +56,24 @@ writeFileSync(join(dist, 'app.html'), shell);
 writeFileSync(join(dist, '404.html'), shell);
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-for (const path of PUBLIC_PAGES) {
-  const { html, head } = renderPage(path);
-  let out = shell.replace('<div id="app"></div>', `<div id="app">${html}</div>`);
-  out = out.replace(/<title>[^<]*<\/title>/, `<title>${esc(head.title)}</title>`);
-  if (head.description !== null) out = out.replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${esc(head.description)}" />`);
-  const extra = [head.canonical === null ? '' : `<link rel="canonical" href="${esc(head.canonical)}" />`, head.robots === null ? '' : `<meta name="robots" content="${esc(head.robots)}" />`].filter(Boolean).join('\n    ');
-  if (extra !== '') out = out.replace('</head>', `    ${extra}\n  </head>`);
-  const file = path === '/' ? 'index.html' : `${path.slice(1)}.html`;
-  mkdirSync(dirname(join(dist, file)), { recursive: true });
-  writeFileSync(join(dist, file), out);
-  console.log(`prerender: ${path} → ${file} (${html.length} caracteres)`);
+for (const lang of ['es', ...PREFIXED_LANGS]) {
+  for (const page of PUBLIC_PAGES) {
+    const path = localizedPath(page, lang);
+    const { html: raw, head } = renderPage(path, lang);
+    // Los links a páginas públicas, al mismo idioma (los componentes los escriben en castellano).
+    const html = raw.replace(/href="(\/[^"]*)"/g, (_, href) => `href="${localizeHref(href.replace(/&amp;/g, '&'), lang).replace(/&/g, '&amp;')}"`);
+    let out = shell.replace('<div id="app"></div>', `<div id="app">${html}</div>`).replace('<html lang="es">', `<html lang="${lang}">`);
+    out = out.replace(/<title>[^<]*<\/title>/, `<title>${esc(head.title)}</title>`);
+    if (head.description !== null) out = out.replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${esc(head.description)}" />`);
+    const extra = [
+      head.canonical === null ? '' : `<link rel="canonical" href="${esc(head.canonical)}" />`,
+      ...head.alternates.map((a) => `<link rel="alternate" hreflang="${esc(a.hreflang)}" href="${esc(a.href)}" />`),
+      head.robots === null ? '' : `<meta name="robots" content="${esc(head.robots)}" />`,
+    ].filter(Boolean).join('\n    ');
+    if (extra !== '') out = out.replace('</head>', `    ${extra}\n  </head>`);
+    const file = path.endsWith('/') ? `${path.slice(1)}index.html` : `${path.slice(1)}.html`;
+    mkdirSync(dirname(join(dist, file)), { recursive: true });
+    writeFileSync(join(dist, file), out);
+    console.log(`prerender: ${path} → ${file} (${html.length} caracteres)`);
+  }
 }

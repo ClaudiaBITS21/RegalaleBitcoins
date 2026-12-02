@@ -28,7 +28,8 @@ import { NoCustodyPage } from './sincustodia.tsx';
 import { I18nContext } from './ui.tsx';
 import { applyHead } from './meta.ts';
 import { NotFoundPage } from './noEncontrada.tsx';
-import { pageKind } from './rutas.ts';
+import { localizedPath, pageKind, splitLang } from './rutas.ts';
+import { AvisoIdioma } from './avisoIdioma.tsx';
 
 const LANG_KEY = 'idioma';
 
@@ -58,8 +59,20 @@ export function initialLang(): { lang: UiLang; trato: Trato } {
  * La web entera. `fixed` es para el prerender (handoff SEO, 2/12/2026): la dirección, el idioma y
  * el trato, sin mirar el navegador.
  */
+/**
+ * Idioma y trato de una página pública (bloque 3 del SEO, 2/12/2026): lo dice la dirección. Sin
+ * prefijo es castellano, con el trato que eligió la persona o el de su zona.
+ */
+function pageLang(kind: ReturnType<typeof pageKind>): { lang: UiLang; trato: Trato } | null {
+  if (kind.kind !== 'publica') return null;
+  if (kind.lang !== 'es') return { lang: kind.lang, trato: browserTrato() };
+  return { lang: 'es', trato: savedLang() === 'es-tu' ? 'tu' : savedLang() === 'es' ? 'vos' : browserTrato() };
+}
+
 export function App({ fixed }: { readonly fixed?: { readonly path: string; readonly lang: UiLang; readonly trato: Trato } } = {}) {
-  const [{ lang, trato }, setLangState] = useState(() => fixed ?? initialLang());
+  const fullPath = fixed?.path ?? window.location.pathname;
+  const kind = pageKind(fullPath);
+  const [{ lang, trato }, setLangState] = useState(() => fixed ?? pageLang(kind) ?? initialLang());
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
@@ -68,25 +81,32 @@ export function App({ fixed }: { readonly fixed?: { readonly path: string; reado
       lang,
       trato,
       setLang: (l: UiLang, tr: Trato = trato) => {
-        setLangState({ lang: l, trato: tr });
         try {
           localStorage.setItem(LANG_KEY, l === 'es' && tr === 'tu' ? 'es-tu' : l);
         } catch {
           // Sin almacenamiento (modo privado): el idioma vale solo para esta visita.
         }
+        // En una página pública, otro idioma es otra dirección.
+        if (kind.kind === 'publica' && l !== kind.lang) {
+          window.location.assign(`${localizedPath(kind.page, l)}${window.location.search}`);
+          return;
+        }
+        setLangState({ lang: l, trato: tr });
       },
       t: (key: Parameters<typeof translate>[1], vars?: Readonly<Record<string, string | number>>) => translate(lang, key, vars, trato),
     }),
-    [lang, trato],
+    [lang, trato, kind],
   );
-  const path = fixed?.path ?? window.location.pathname;
-  // Título, descripción, canonical e indexación de la página, en el idioma de quien lee.
-  useEffect(() => applyHead(path, (k) => translate(lang, k, undefined, trato), ALLOW_MAINNET), [path, lang, trato]);
+  // Las páginas públicas se reconocen sin el prefijo de idioma (/en/por-que es /por-que en inglés).
+  const path = kind.kind === 'publica' ? splitLang(fullPath).rest : fullPath;
+  // Título, descripción, canonical, hreflang e indexación de la página, en el idioma de quien lee.
+  useEffect(() => applyHead(fullPath, (k) => translate(lang, k, undefined, trato), ALLOW_MAINNET), [fullPath, lang, trato]);
   const claim = /^\/r\/([A-Za-z0-9_-]{22})\/?$/.exec(path);
   const queHago = /^\/r\/([A-Za-z0-9_-]{22})\/que-hago\/?$/.exec(path);
   const list = /^\/l\/([A-Za-z0-9_-]{22})\/?$/.exec(path);
   return (
     <I18nContext.Provider value={i18n}>
+      {fixed === undefined && kind.kind === 'publica' && kind.lang === 'es' && <AvisoIdioma page={kind.page} />}
       {claim?.[1] !== undefined ? (
         <ClaimPage id={claim[1]} />
       ) : queHago?.[1] !== undefined ? (
@@ -133,7 +153,7 @@ export function App({ fixed }: { readonly fixed?: { readonly path: string; reado
         <BusinessPage testnet={!ALLOW_MAINNET} />
       ) : /^\/sin-custodia\/?$/.test(path) ? (
         <NoCustodyPage testnet={!ALLOW_MAINNET} />
-      ) : pageKind(path).kind === 'no_existe' ? (
+      ) : kind.kind === 'no_existe' ? (
         <NotFoundPage testnet={!ALLOW_MAINNET} />
       ) : (
         <Home testnet={!ALLOW_MAINNET} />
