@@ -1,5 +1,5 @@
 import { isLang, type Lang } from '@regalale/core';
-import type { Hono } from 'hono';
+import type { Hono, MiddlewareHandler } from 'hono';
 import type { Sql } from './db.ts';
 import { ApiError } from './errors.ts';
 import { type Coupon, type CouponLang, couponLang, findCouponPreview, normalizeShortCode, shownCoupon } from './coupons.ts';
@@ -91,6 +91,13 @@ export function registerShareRoutes(app: Hono, deps: { sql: Sql; publicUrl: stri
   });
 
   app.use('/r/*', securityHeaders());
+  // Un link de regalo o de cupón es de una persona: los buscadores no lo indexan (SEO, 2/12/2026).
+  const noIndex: MiddlewareHandler = async (c, next) => {
+    await next();
+    c.header('x-robots-tag', 'noindex');
+  };
+  app.use('/r/*', noIndex);
+  app.use('/c/*', noIndex);
   app.get('/r/:id', async (c) => {
     let html: string;
     try {

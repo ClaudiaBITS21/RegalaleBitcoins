@@ -1,10 +1,41 @@
-import { defineConfig } from 'vite';
+import { copyFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { defineConfig, type Plugin } from 'vite';
+import { PUBLIC_PAGES, SITE } from './src/rutas.ts';
 
-// Dirección pública para las vistas previas de links (og:image tiene que ser absoluta). Hasta que
-// regalalebitcoin.com apunte al sitio, va web.app; con el dominio: VITE_PUBLIC_URL=https://regalalebitcoin.com
-process.env.VITE_PUBLIC_URL ??= 'https://regalalebitcoins.web.app';
+const MAINNET = process.env.VITE_ALLOW_MAINNET === 'autorizado';
+
+// Dirección pública para las vistas previas de links (og:image tiene que ser absoluta): en
+// mainnet, regalalebitcoin.com; en la red de prueba, su sitio de Firebase.
+process.env.VITE_PUBLIC_URL ??= MAINNET ? SITE : 'https://regalalebitcoins-signet.web.app';
+
+/**
+ * Para los buscadores (handoff SEO, 2/12/2026): robots.txt y sitemap.xml según la red (la de
+ * prueba no se indexa), y 404.html, la misma web, que Firebase sirve con 404 a lo que no es una
+ * página. Sin fechas en el sitemap: así el build sigue dando la misma huella.
+ */
+function buscadores(): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'regalale-buscadores',
+    apply: 'build',
+    configResolved(c) {
+      outDir = c.build.outDir;
+    },
+    closeBundle() {
+      const robots = MAINNET ? `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n';
+      writeFileSync(join(outDir, 'robots.txt'), robots);
+      if (MAINNET) {
+        const urls = PUBLIC_PAGES.map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join('\n');
+        writeFileSync(join(outDir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+      }
+      copyFileSync(join(outDir, 'index.html'), join(outDir, '404.html'));
+    },
+  };
+}
 
 export default defineConfig({
+  plugins: [buscadores()],
   oxc: { jsx: { runtime: 'automatic', importSource: 'preact' } },
   server: {
     port: 5173,

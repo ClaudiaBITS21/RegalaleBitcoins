@@ -33,7 +33,11 @@
           "destination": "/cupones.html"
         },
         {
-          "source": "**",
+          "regex": "^/(por-que|regalar|listas/nueva|precios|comparativa|empresas|exchange|sin-custodia|mediakit|privacidad|aporte|admin|panel|abrir|arrepentimiento|vincular|comprar)/?$",
+          "destination": "/index.html"
+        },
+        {
+          "regex": "^/(l/[A-Za-z0-9_-]{22}|invitacion/[A-Za-z0-9]{4,24}|de/[a-z0-9-]{1,32})/?$",
           "destination": "/index.html"
         }
       ],
@@ -119,7 +123,15 @@
           "destination": "/cupones.html"
         },
         {
-          "source": "**",
+          "regex": "^/(por-que|regalar|listas/nueva|precios|comparativa|empresas|exchange|sin-custodia|mediakit|privacidad|aporte|admin|panel|abrir|arrepentimiento|vincular|comprar)/?$",
+          "destination": "/index.html"
+        },
+        {
+          "regex": "^/(l/[A-Za-z0-9_-]{22}|invitacion/[A-Za-z0-9]{4,24}|de/[a-z0-9-]{1,32})/?$",
+          "destination": "/index.html"
+        },
+        {
+          "regex": "^/(r/[A-Za-z0-9_-]{22}(/que-hago)?|c/[A-HJKMNP-Za-hjkmnp-z2-9]{5})/?$",
           "destination": "/index.html"
         }
       ],

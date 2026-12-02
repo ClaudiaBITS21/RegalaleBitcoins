@@ -31,6 +31,17 @@
     <meta property="og:image:alt" content="Una caja de regalo con una moneda de bitcoin y el texto REGALALE BITCOIN" />
     <meta property="og:locale" content="es_AR" />
     <meta name="twitter:card" content="summary_large_image" />
+    <!-- Datos para buscadores (handoff SEO, 2/12/2026): quién es el sitio. No es un script que se
+         ejecute: la CSP no lo afecta. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          { "@type": "Organization", "@id": "https://regalalebitcoin.com/#org", "name": "Regalale Bitcoin", "url": "https://regalalebitcoin.com/", "logo": "https://regalalebitcoin.com/icon-512.png" },
+          { "@type": "WebSite", "@id": "https://regalalebitcoin.com/#web", "name": "Regalale Bitcoin", "url": "https://regalalebitcoin.com/", "inLanguage": ["es", "pt", "en", "it"], "publisher": { "@id": "https://regalalebitcoin.com/#org" } }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="app"></div>
