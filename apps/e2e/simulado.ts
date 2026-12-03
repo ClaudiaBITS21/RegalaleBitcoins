@@ -719,7 +719,11 @@ try {
   const tomiSats = (await sql<{ sats_esperados: string }[]>`select sats_esperados from regalos where direccion = ${tomiAddress}`)[0]?.sats_esperados;
   chain.pay(tomiAddress, BigInt(tomiSats ?? '0'), true);
   await giver.locator('.regalo-pago').waitFor({ state: 'detached', timeout: 20_000 });
-  if ((await giver.getByRole('button', { name: 'Terminar de pagar' }).count()) > 0) fail('el regalo pagado sigue ofreciendo «Terminar de pagar»');
+  // El panel recarga la lista después de cerrar el pago: se espera a que el botón se vaya.
+  await giver
+    .getByRole('button', { name: 'Terminar de pagar' })
+    .waitFor({ state: 'detached', timeout: 15_000 })
+    .catch(() => fail('el regalo pagado sigue ofreciendo «Terminar de pagar»'));
 
   // Passkey huérfana (bug del 17/10): "crear cuenta" con un mail que ya tiene cuenta no llega a
   // crear la passkey en el teléfono y lleva directo a entrar.
