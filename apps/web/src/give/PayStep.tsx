@@ -1,3 +1,4 @@
+import { useBienvenida } from '../useBienvenida.ts';
 import type { Network } from '@regalale/core';
 import { useEffect, useRef } from 'preact/hooks';
 import type { Credits } from '../api.ts';
@@ -19,9 +20,11 @@ function creditNote(c: Credits | null): { key: 'regalar.creditos.plan' | 'regala
   return null;
 }
 
-export function PayStep({ gift, network, credits = null, onPaid }: { gift: MadeGift; network: Network; credits?: Credits | null; onPaid: () => void }) {
+export function PayStep({ gift, network, credits = null, onPaid }: { gift: Pick<MadeGift, 'id' | 'address' | 'sats'>; network: Network; credits?: Credits | null; onPaid: () => void }) {
   const { t, lang } = useI18n();
   const { view, failed } = useGiftStatus(gift.id);
+  // aj-004: «de {total}» según lo gratis configurado en el admin.
+  const welcome = useBienvenida();
   const seen = useRef(false);
   const advanced = useRef(false);
   const received = view === null ? 0n : receivedSats(view);
@@ -47,7 +50,7 @@ export function PayStep({ gift, network, credits = null, onPaid }: { gift: MadeG
     <div class="paso">
       <StepTitle>{t('regalar.pagar.titulo', { monto: amount })}</StepTitle>
       <p class="texto-suave">{t('regalar.pagar.texto')}</p>
-      {note !== null && <p class="texto-suave">{t(note.key, { n: note.n })}</p>}
+      {note !== null && <p class="texto-suave">{note.key === 'regalar.creditos.bienvenida' && welcome === null ? t('regalar.creditos.bienvenidaSinTotal', { n: note.n }) : t(note.key, { n: note.n, total: welcome?.regalos ?? 0 })}</p>}
       <PayBox address={gift.address} sats={gift.sats} network={network.name} />
       {received === 0n && <SinBitcoin address={gift.address} sats={gift.sats} network={network.name} />}
       {received === 0n && !replaced && (

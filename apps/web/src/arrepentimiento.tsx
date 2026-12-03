@@ -108,6 +108,13 @@ export function RefundPage({ testnet }: { testnet: boolean }) {
   return (
     <Layout testnet={testnet}>
       <div class="paso">
+        {/* aj-014 (handoff 3/12/2026): antes de todo, que es de una compra y no de un regalo. */}
+        <div class="caja arrep-aclara" role="note">
+          <strong>{t('arrep.aclara')}</strong>
+          <p>
+            {t('arrep.aclaraRegalo')} <a href="/panel">{t('arrep.irPanel')}</a>
+          </p>
+        </div>
         <StepTitle>{t('arrep.titulo')}</StepTitle>
         <p class="texto-suave">{t('arrep.texto', { dias: data?.dias ?? 10 })}</p>
         {body}

@@ -271,6 +271,16 @@ export class RepairError extends Error {
  */
 async function saveVaultCopy(master: string, gifts: readonly AccountGift[], network: Network, requireProbe: boolean, lista: string | null = null): Promise<string> {
   if (repair === null) throw new RepairError('sinRegalos');
+  await checkMaster(master, gifts, network, requireProbe, lista);
+  const sealed = await sealVault(repair.prf, master, repair.credentialId);
+  await call('/api/cuenta/boveda-extra', { boveda: sealed });
+  repair.prf.fill(0);
+  repair = null;
+  return master;
+}
+
+/** Que la clave maestra sea la de esta cuenta: con la dirección de un regalo o abriendo la lista cifrada. */
+async function checkMaster(master: string, gifts: readonly AccountGift[], network: Network, requireProbe: boolean, lista: string | null): Promise<void> {
   // Los regalos multifirma no sirven para comprobar: su dirección depende además de la billetera.
   const probe = gifts.find((g) => g.indice !== null && g.direccion !== undefined && (g.rutaRecupero ?? null) === null);
   // Etapa D: sin regalos vinculados, las palabras se comprueban abriendo la lista cifrada.
@@ -282,10 +292,17 @@ async function saveVaultCopy(master: string, gifts: readonly AccountGift[], netw
     }
   } else if (probe === undefined && requireProbe) throw new RepairError('sinRegalos');
   if (probe !== undefined && deriveGift(masterRootFromMnemonic(master), probe.indice as number, probe.idioma, network).address !== probe.direccion) throw new RepairError('noCoinciden');
-  const sealed = await sealVault(repair.prf, master, repair.credentialId);
-  await call('/api/cuenta/boveda-extra', { boveda: sealed });
-  repair.prf.fill(0);
-  repair = null;
+}
+
+/**
+ * Entrar con las 12 palabras desde el panel (aj-010, handoff 3/12/2026), en un dispositivo sin la
+ * passkey: la clave queda solo en memoria, como en el flujo de regalar. No se guarda ninguna copia
+ * de la bóveda ni se manda nada al servidor. Sin regalos con qué comprobarlas, no se aceptan.
+ */
+export async function openWithWords(words: string, gifts: readonly AccountGift[], network: Network, lista: string | null = null): Promise<string> {
+  if (!isValidMasterMnemonic(words)) throw new RepairError('invalidas');
+  const master = normalizeMnemonic(words);
+  await checkMaster(master, gifts, network, true, lista);
   return master;
 }
 

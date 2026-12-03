@@ -1,5 +1,6 @@
 // Imagen propia de la tarjeta ("Hacela con tu IA" o "Subí tu imagen"). Se procesa en el
-// navegador antes de subirla: se recorta a la proporción de la tarjeta, se achica y se vuelve a
+// navegador antes de subirla: se recorta a la proporción de la tarjeta (la foto del «equivale a»,
+// no), se achica y se vuelve a
 // codificar en un canvas, lo que además descarta los metadatos (ubicación GPS, cámara, fecha).
 
 /** Mismo tope que la API (OWN_IMAGE_MAX_BYTES). */
@@ -30,7 +31,22 @@ function toDataUrl(blob: Blob): Promise<string> {
   });
 }
 
-export async function processOwnImage(file: File): Promise<ProcessedImage> {
+/** Lado mayor de la foto del «equivale a», que va entera (aj-013). */
+const WHOLE_MAX = 1280;
+
+/** Tamaño final: recortada a la tarjeta, o entera con su proporción (sin agrandarla). */
+export function targetSize(width: number, height: number, whole: boolean): { readonly w: number; readonly h: number } {
+  if (!whole) return { w: WIDTH, h: HEIGHT };
+  const scale = Math.min(1, WHOLE_MAX / Math.max(width, height));
+  return { w: Math.max(1, Math.round(width * scale)), h: Math.max(1, Math.round(height * scale)) };
+}
+
+/**
+ * `whole`: la foto del «equivale a» (aj-013, handoff 3/12/2026) no se recorta, va entera con su
+ * proporción. Igual pasa por el canvas: se achica y se vuelve a codificar, sin ubicación ni datos de
+ * la cámara.
+ */
+export async function processOwnImage(file: File, { whole = false }: { whole?: boolean } = {}): Promise<ProcessedImage> {
   if (!ACCEPTED.includes(file.type) || file.size > 25_000_000) throw new OwnImageError('tipo');
   let bitmap: ImageBitmap;
   try {
@@ -43,17 +59,19 @@ export async function processOwnImage(file: File): Promise<ProcessedImage> {
   const ratio = WIDTH / HEIGHT;
   let sw = bitmap.width;
   let sh = Math.round(sw / ratio);
-  if (sh > bitmap.height) {
+  if (whole) sh = bitmap.height;
+  else if (sh > bitmap.height) {
     sh = bitmap.height;
     sw = Math.round(sh * ratio);
   }
+  const { w, h } = targetSize(bitmap.width, bitmap.height, whole);
   const canvas = document.createElement('canvas');
-  canvas.width = WIDTH;
-  canvas.height = HEIGHT;
+  canvas.width = w;
+  canvas.height = h;
   const ctx = canvas.getContext('2d');
   if (ctx === null) throw new OwnImageError('canvas');
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(bitmap, Math.round((bitmap.width - sw) / 2), bitmap.height - sh, sw, sh, 0, 0, WIDTH, HEIGHT);
+  ctx.drawImage(bitmap, Math.round((bitmap.width - sw) / 2), bitmap.height - sh, sw, sh, 0, 0, w, h);
   bitmap.close();
   // WebP si el navegador lo sabe codificar; si no, JPEG. Baja la calidad hasta entrar en el tope.
   for (const quality of [0.85, 0.75, 0.6, 0.45]) {

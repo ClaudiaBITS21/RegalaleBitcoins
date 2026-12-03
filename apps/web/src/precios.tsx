@@ -1,3 +1,4 @@
+import { welcomeOf, welcomeText } from './bienvenida.ts';
 import { useEffect, useState } from 'preact/hooks';
 import { api, type Products } from './api.ts';
 import { formatSatsShort, formatUsdExact, satsToUsd } from './format.ts';
@@ -165,6 +166,9 @@ export function PricingPage({ testnet }: { testnet: boolean }) {
   }, []);
   // Mientras el cobro no esté activo (o no se sepa), la página avisa que hoy regalar es gratis.
   const cobroActivo = vivos?.cobroActivo === true;
+  // aj-004 (handoff 3/12): cuánto trae lo gratis sale del admin, como la tabla; sin el dato, sin número.
+  const gratis = welcomeOf(vivos);
+  const bajada = gratis === null || (gratis.regalos === 0 && gratis.listas === 0) ? t('precios.bajadaSinGratis') : t('precios.bajada', { gratis: welcomeText(gratis, t, lang) });
 
   return (
     <div class="pagina pagina-home pagina-precios">
@@ -179,7 +183,7 @@ export function PricingPage({ testnet }: { testnet: boolean }) {
           <div class="porque-hero-texto">
             <p class="kicker kicker-tinta">{t('precios.kicker')}</p>
             <h1>{t('precios.titulo')}</h1>
-            <p class="bajada">{t('precios.bajada')}</p>
+            <p class="bajada">{bajada}</p>
           </div>
         </div>
       </section>
