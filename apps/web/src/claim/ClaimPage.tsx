@@ -222,8 +222,9 @@ export function ClaimPage({ id }: { id: string }) {
             {t('listo.tx')}
           </a>
         )}
-        <AtesorarCorto id={gift.id} frag={entropy === null ? null : encodeGiftFragment(entropy)} guardar />
+        {/* aj-006 (handoff 3/12): el agradecimiento arriba de atesorar, a la vista sin deslizar. */}
         <ThanksMessage de={gift.de} equivale={gift.equivale ?? null} />
+        <AtesorarCorto id={gift.id} frag={entropy === null ? null : encodeGiftFragment(entropy)} guardar />
         <a class="boton boton-acento" href="/">
           {t('listo.cta')}
         </a>
@@ -282,7 +283,13 @@ function GiftCard({ gift, giver, frag, onReceive, onReload }: { gift: GiftView; 
           {t('listo.tx')}
         </a>
       )}
-      {openedByRecipient(gift) && !giver && <AtesorarCorto id={gift.id} frag={frag} />}
+      {openedByRecipient(gift) && !giver && (
+        <>
+          {/* aj-006: también al volver al link de un regalo ya recibido. */}
+          <ThanksMessage de={gift.de} equivale={gift.equivale ?? null} />
+          <AtesorarCorto id={gift.id} frag={frag} />
+        </>
+      )}
       {gift.estado === 'activo' && <Button onClick={onReceive}>{t('reclamo.cta')}</Button>}
       {(gift.estado === 'esperando' || gift.estado === 'en_la_red' || gift.estado === 'reclamo_programado') && (
         <Button kind="contorno" onClick={onReload}>

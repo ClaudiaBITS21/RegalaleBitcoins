@@ -10,6 +10,7 @@ import type { Key } from '../i18n/index.ts';
 import { Button, Layout, Notice, StepTitle, useI18n } from '../ui.tsx';
 import { localListKey, newListKey, sealCobro, wrapKeyFor } from './cobro.ts';
 import { checkCobro, CobroFields, type CobroDraft, emptyCobro } from './CobroFields.tsx';
+import { faltaLista } from './falta.ts';
 import { listApi, listUrl } from './listApi.ts';
 import { useNetwork } from './useNetwork.ts';
 
@@ -167,8 +168,8 @@ export function NewListPage() {
       </div>
     );
   } else if (step === 'datos') {
-    const pesosOk = !pesos || (checkCobro(cobro).ok && convert);
-    const ok = forWhom.trim() !== '' && title.trim() !== '' && [...title.trim()].length <= LIMITS.title && occasion !== null && [...message].length <= LIMITS.message && pesosOk;
+    const falta = faltaLista({ forWhom, title, occasion: occasion !== null, message, pesos, dato: cobro.dato, titular: cobro.titular, cobro: checkCobro(cobro), convert }, LIMITS);
+    const ok = falta === null;
     body = (
       <form
         class="paso"
@@ -181,11 +182,11 @@ export function NewListPage() {
         <p class="texto-suave">{t('lista.nueva.texto')}</p>
         <label class="campo">
           <span>{t('lista.campo.titulo')}</span>
-          <input type="text" value={title} maxLength={LIMITS.title} placeholder={t('lista.campo.tituloEj')} onInput={(e) => setTitle((e.currentTarget as HTMLInputElement).value)} />
+          <input type="text" value={title} maxLength={LIMITS.title} placeholder={t('lista.campo.tituloEj')} onInput={(e) => setTitle((e.currentTarget as HTMLInputElement).value)} onChange={(e) => setTitle((e.currentTarget as HTMLInputElement).value)} />
         </label>
         <label class="campo">
           <span>{t('lista.campo.para')}</span>
-          <input type="text" value={forWhom} maxLength={60} placeholder={t('lista.campo.paraEj')} onInput={(e) => setForWhom((e.currentTarget as HTMLInputElement).value)} />
+          <input type="text" value={forWhom} maxLength={60} placeholder={t('lista.campo.paraEj')} onInput={(e) => setForWhom((e.currentTarget as HTMLInputElement).value)} onChange={(e) => setForWhom((e.currentTarget as HTMLInputElement).value)} />
         </label>
         <div class="estilos" role="radiogroup" aria-label={t('lista.campo.cuantos')}>
           {([false, true] as const).map((v) => (
@@ -224,6 +225,11 @@ export function NewListPage() {
         <Button type="submit" disabled={!ok}>
           {t('seguir')}
         </Button>
+        {falta !== null && (
+          <p class="texto-suave falta-seguir" role="status" aria-live="polite">
+            {t(falta)}
+          </p>
+        )}
       </form>
     );
   } else if (step === 'llave' && keyMode === null) {

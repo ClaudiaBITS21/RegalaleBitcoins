@@ -419,14 +419,14 @@ export function SiteFooter() {
         <a href="/sin-custodia">{t('menu.seguridad')}</a>
         <a href="/mediakit">{t('pie.mediakit')}</a>
         <a href="/privacidad">{t('pie.privacidad')}</a>
+        {/* aj-014 (handoff 3/12/2026): junto a los legales, del mismo tamaño; sigue en todas las
+            páginas, también en la de inicio (Res. 424/2020), y en Precios y al comprar. */}
+        <a href="/arrepentimiento">{t('pie.arrepentimiento')}</a>
       </nav>
       <InstallButton />
-      {/* Pie legal. El botón de arrepentimiento tiene que poder abrirse desde la página de inicio
-          (Res. 424/2020), además de estar al final de Precios; la leyenda de Defensa del
-          Consumidor es la de la Res. 38/2017. */}
+      {/* Pie legal: la leyenda de Defensa del Consumidor es la de la Res. 38/2017. */}
       <small class="pie-legal">
         <span>© {new Date().getFullYear()} Regalale Bitcoin · Bull&amp;Bear International, LLC (Delaware, EE.UU.)</span>
-        <a href="/arrepentimiento">{t('pie.arrepentimiento')}</a>
         <a href="https://www.argentina.gob.ar/produccion/defensadelconsumidor/formulario" target="_blank" rel="noopener noreferrer">
           {t('pie.consumidor')}
         </a>

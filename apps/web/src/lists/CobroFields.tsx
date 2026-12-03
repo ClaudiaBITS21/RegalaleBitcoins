@@ -80,14 +80,14 @@ export function CobroFields({ value, onChange }: { value: CobroDraft; onChange: 
         {value.medio === 'otro' ? (
           <textarea rows={2} maxLength={120} value={value.dato} onInput={(e) => set({ dato: (e.currentTarget as HTMLTextAreaElement).value })} />
         ) : (
-          <input type="text" value={value.dato} autocapitalize="none" spellcheck={false} autocomplete="off" placeholder={PLACEHOLDER[value.medio]} onInput={(e) => set({ dato: (e.currentTarget as HTMLInputElement).value })} />
+          <input type="text" value={value.dato} autocapitalize="none" spellcheck={false} autocomplete="off" placeholder={PLACEHOLDER[value.medio]} onInput={(e) => set({ dato: (e.currentTarget as HTMLInputElement).value })} onChange={(e) => set({ dato: (e.currentTarget as HTMLInputElement).value })} />
         )}
         {(value.medio === 'pix' || value.medio === 'breb' || value.medio === 'otro') && <small class="texto-suave">{t('lista.cobro.documentoAviso')}</small>}
         {!check.ok && check.error !== null && <small class="error-campo">{t(check.error)}</small>}
       </label>
       <label class="campo">
         <span>{t('lista.pesos.titular')}</span>
-        <input type="text" value={value.titular} maxLength={60} autocomplete="name" onInput={(e) => set({ titular: (e.currentTarget as HTMLInputElement).value })} />
+        <input type="text" value={value.titular} maxLength={60} autocomplete="name" onInput={(e) => set({ titular: (e.currentTarget as HTMLInputElement).value })} onChange={(e) => set({ titular: (e.currentTarget as HTMLInputElement).value })} />
       </label>
       <small class="texto-suave">{t('lista.cobro.cifrado')}</small>
     </>

@@ -704,6 +704,22 @@ try {
   await giver.getByRole('heading', { name: /^Pagá .+ sats$/ }).waitFor({ timeout: 20_000 });
   // El regalo a medio pagar avisa al salir de la página: se acepta para seguir con la prueba.
   giver.once('dialog', (d) => void d.accept());
+  // aj-011 (handoff 3/12/2026): se cierra sin pagar y se retoma el pago desde el panel, con la
+  // misma dirección del regalo ya creado (calculada con la passkey y comprobada contra el servidor).
+  const tomiHeading = await giver.getByRole('heading', { name: /^Pagá .+ sats$/ }).innerText();
+  const tomiAddress = (await giver.locator('.direccion-completa').innerText()).replace(/\s/g, '');
+  await giver.goto(`${BASE}/panel`);
+  await giver.getByRole('heading', { name: 'Regalos que hiciste' }).waitFor();
+  await giver.getByText('Todavía no se pagó: nadie puede abrirlo.').waitFor();
+  await giver.getByRole('button', { name: 'Terminar de pagar' }).click();
+  await giver.locator('.regalo-pago').getByRole('heading', { name: tomiHeading }).waitFor({ timeout: 15_000 });
+  if ((await giver.locator('.regalo-pago .direccion-completa').innerText()).replace(/\s/g, '') !== tomiAddress) fail('«Terminar de pagar» no muestra la dirección del regalo');
+  if ((await sql`select count(*)::int as n from regalos where direccion = ${tomiAddress}`)[0]?.n !== 1) fail('«Terminar de pagar» creó otro regalo');
+  await shot2(giver, 'aj011-terminar-de-pagar');
+  const tomiSats = (await sql<{ sats_esperados: string }[]>`select sats_esperados from regalos where direccion = ${tomiAddress}`)[0]?.sats_esperados;
+  chain.pay(tomiAddress, BigInt(tomiSats ?? '0'), true);
+  await giver.locator('.regalo-pago').waitFor({ state: 'detached', timeout: 20_000 });
+  if ((await giver.getByRole('button', { name: 'Terminar de pagar' }).count()) > 0) fail('el regalo pagado sigue ofreciendo «Terminar de pagar»');
 
   // Passkey huérfana (bug del 17/10): "crear cuenta" con un mail que ya tiene cuenta no llega a
   // crear la passkey en el teléfono y lleva directo a entrar.
@@ -931,6 +947,8 @@ try {
   await giver.getByLabel('¿Tenés un código?').fill('e2eveinte');
   await giver.getByRole('button', { name: 'Aplicar' }).click();
   await giver.getByText('Código E2EVEINTE: 20 % de descuento.').waitFor({ timeout: 15_000 });
+  // aj-014: la condición de arrepentimiento, junto al botón de comprar.
+  await giver.getByText(/tenés 10 días para arrepentirte de esta compra/).waitFor();
   await shot2(giver, 'c1-codigo');
   await giver.getByRole('button', { name: 'Seguir al pago' }).click();
   await giver.getByRole('heading', { name: /^Pagá .+ sats$/ }).waitFor({ timeout: 15_000 });
@@ -945,9 +963,12 @@ try {
   await giver.getByText('Regalos comprados: 10.').waitFor({ timeout: 15_000 });
   await giver.locator('.mi-plan').screenshot({ path: join(SHOTS, 'c2-mi-plan.png') });
   // Botón de arrepentimiento (al final de Precios y en el pie legal): dirección de devolución y código de trámite.
-  if ((await giver.locator('.pie-legal a[href="/arrepentimiento"]').count()) !== 1) fail('el pie legal no tiene el botón de arrepentimiento');
+  // aj-014 (3/12): en el pie va junto a los legales, del mismo tamaño.
+  if ((await giver.locator('.pie-links a[href="/arrepentimiento"]').count()) !== 1) fail('el pie no tiene el botón de arrepentimiento');
   await giver.goto(`${BASE}/precios`);
   await giver.locator('.precios-arrepentimiento a[href="/arrepentimiento"]').click();
+  // aj-014: la página aclara antes de todo que es de una compra, no de un regalo.
+  await giver.getByText('Esto es para arrepentirte de una compra de packs, planes o listas.').waitFor();
   await giver.getByLabel('Dirección bitcoin para la devolución').fill('tb1qnoesvalida');
   await giver.getByRole('button', { name: 'Arrepentirme de esta compra' }).click();
   await giver.getByText('Esa dirección no es válida.').waitFor();

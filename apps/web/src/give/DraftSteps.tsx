@@ -203,7 +203,7 @@ export function AmountStep({
     setPhotoBusy(true);
     setPhotoError(false);
     try {
-      setPhoto(await processOwnImage(file));
+      setPhoto(await processOwnImage(file, { whole: true }));
     } catch {
       setPhotoError(true);
     } finally {
