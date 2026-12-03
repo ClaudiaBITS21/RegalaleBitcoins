@@ -1,7 +1,9 @@
 import { deriveGift, encodeGiftFragment, getNetwork, masterRootFromMnemonic, type Network } from '@regalale/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { numberedWords, WordsList } from '../give/WordsList.tsx';
-import { accessErrorCode, accessErrorKey, type AccountGift, accountApi, type AccountView, canRepairVault, RepairError, repairVault, signIn } from '../account.ts';
+import { accessErrorCode, accessErrorKey, type AccountGift, accountApi, type AccountView, canRepairVault, openWithWords, RepairError, repairVault, signIn } from '../account.ts';
+import { PayStep } from '../give/PayStep.tsx';
+import { canResumePayment, paymentOf } from './retomarPago.ts';
 import { ApiFailure, api, type GiftView } from '../api.ts';
 import { ALLOW_MAINNET } from '../config.ts';
 import { MyLists } from '../lists/MyLists.tsx';
@@ -58,6 +60,25 @@ function saveView(v: 'tarjetas' | 'lista') {
 }
 
 /** Lee y borra el token de acceso del link del mail (#acceso=…): queda solo en memoria. */
+// «Entrar con mis 12 palabras» (aj-010): primero se entra con el link del mail, que suele abrirse en
+// otra pestaña; esta marca hace que ahí el panel ya muestre dónde escribir las palabras.
+const WORDS_KEY = 'regalale.panel.palabras';
+function wantsWords(): boolean {
+  try {
+    return localStorage.getItem(WORDS_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+function setWantsWords(on: boolean) {
+  try {
+    if (on) localStorage.setItem(WORDS_KEY, '1');
+    else localStorage.removeItem(WORDS_KEY);
+  } catch {
+    // Sin almacenamiento, la opción igual está a la vista en el panel.
+  }
+}
+
 function readAccessToken(): string | null {
   const m = /^#acceso=([A-Za-z0-9_-]{43})$/.exec(window.location.hash);
   if (m === null) return null;
@@ -101,6 +122,26 @@ export function PanelPage() {
   const [words, setWords] = useState('');
   const [repairProblem, setRepairProblem] = useState<Key | null>(null);
   const [repaired, setRepaired] = useState(false);
+  const [byWords, setByWords] = useState(wantsWords);
+  const enterWithWords = async () => {
+    if (view === null || network === null) return;
+    setBusy(true);
+    setRepairProblem(null);
+    try {
+      setMaster(await openWithWords(words, view.regalos, network, view.lista ?? null));
+      setWords('');
+      setError(null);
+      setWantsWords(false);
+      setByWords(false);
+    } catch (e) {
+      setRepairProblem(e instanceof RepairError ? (`panel.reparar.${e.problem}` as Key) : 'panel.mailError');
+    } finally {
+      setBusy(false);
+    }
+  };
+  // aj-011: el regalo sin pagar cuyo pago se está mostrando otra vez, y si no se pudo.
+  const [paying, setPaying] = useState<{ id: string; address: string; sats: bigint } | null>(null);
+  const [payFailed, setPayFailed] = useState<string | null>(null);
   const repair = async () => {
     if (view === null || network === null) return;
     setBusy(true);
@@ -259,6 +300,20 @@ export function PanelPage() {
           </Button>
           {mailSent && <Notice kind="ok">{t('panel.linkEnviado')}</Notice>}
         </form>
+        {/* aj-010 (handoff 3/12): las 12 palabras, a la vista donde se las busca al cambiar de teléfono. */}
+        {byWords ? (
+          <Notice>{t('panel.palabras.paso')}</Notice>
+        ) : (
+          <Button
+            kind="contorno"
+            onClick={() => {
+              setWantsWords(true);
+              setByWords(true);
+            }}
+          >
+            {t('guardar.entrarPalabras')}
+          </Button>
+        )}
         {error !== null && <Notice kind="error">{t(error)}
             {accessErrorCode(error)}
           </Notice>}
@@ -307,6 +362,28 @@ export function PanelPage() {
           </>
         )}
         {repaired && <Notice kind="ok">{t('panel.reparar.listo')}</Notice>}
+        {master === null && network !== null && !(error === 'guardar.bovedaOtroDispositivo' && canRepairVault()) && (view.regalos.some((g) => g.indice !== null && g.direccion !== undefined && (g.rutaRecupero ?? null) === null) || view.lista != null) && (
+          <details class="reparar-otra-forma" open={byWords}>
+            <summary>{t('guardar.entrarPalabras')}</summary>
+            <form
+              class="caja formulario"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void enterWithWords();
+              }}
+            >
+              <p class="texto-suave">{t('panel.palabras.texto')}</p>
+              <label class="campo">
+                <span>{t('panel.reparar.campo')}</span>
+                <textarea rows={3} autocomplete="off" autocapitalize="none" spellcheck={false} translate={false} value={words} onInput={(e) => setWords((e.currentTarget as HTMLTextAreaElement).value)} />
+              </label>
+              {repairProblem !== null && <Notice kind="error">{t(repairProblem)}</Notice>}
+              <Button type="submit" disabled={busy || words.trim() === ''}>
+                {t('panel.reparar.boton')}
+              </Button>
+            </form>
+          </details>
+        )}
         {regalos.length === 0 && (view.lista == null || master !== null) ? (
           <div class="caja">
             <p>{t('panel.vacio')}</p>
@@ -357,7 +434,7 @@ export function PanelPage() {
               const link = derived === null ? null : `${window.location.origin}/r/${g.id}#${encodeGiftFragment(derived.entropy)}`;
               const pending = g.estado === 'esperando' || g.estado === 'en_la_red' || g.estado === 'activo';
               const sats = g.sats !== null && g.sats !== '0' ? BigInt(g.sats) : g.satsEsperados !== null ? BigInt(g.satsEsperados) : null;
-              const expanded = open === g.id || reminder === g.id || card?.id === g.id || cardFailed === g.id || recovering === g.id;
+              const expanded = open === g.id || reminder === g.id || card?.id === g.id || cardFailed === g.id || recovering === g.id || paying?.id === g.id || payFailed === g.id;
               return (
                 <li class={`regalo-item${expanded ? ' expandido' : ''}`} key={g.id}>
                   <GiftCardArt class="regalo-miniatura" occasion={g.ocasion} estilo={g.estilo} src={g.estilo === 'propia' ? `/api/gifts/${g.id}/imagen` : null} />
@@ -382,6 +459,7 @@ export function PanelPage() {
                       );
                     })()}
                     {g.abierto !== null && <span class="texto-suave">{t('panel.abierto', { dia: new Date(g.abierto).toLocaleDateString(lang) })}</span>}
+                    {g.estado === 'esperando' && (g.sats === null || g.sats === '0') && <span class="texto-suave">{t('panel.sinPagar')}</span>}
                   </div>
                   <div class="regalo-acciones">
                   {g.indice !== null && (
@@ -432,6 +510,22 @@ export function PanelPage() {
                       {t(editing === g.id ? 'panel.ocultar' : 'panel.editar')}
                     </Button>
                   )}
+                  {canResumePayment(g) && network !== null && (
+                    <Button
+                      disabled={busy}
+                      onClick={async () => {
+                        setPayFailed(null);
+                        if (paying?.id === g.id) return setPaying(null);
+                        const m = await unlock();
+                        if (m === null) return;
+                        const p = paymentOf(m, g, network);
+                        if (p === null) setPayFailed(g.id);
+                        else setPaying({ id: g.id, ...p });
+                      }}
+                    >
+                      {t(paying?.id === g.id ? 'panel.ocultar' : 'panel.terminarPago')}
+                    </Button>
+                  )}
                   {g.estado === 'esperando' && (g.sats === null || g.sats === '0') && (
                     <Button kind="contorno" disabled={busy} onClick={() => setDiscarding(discarding === g.id ? null : g.id)}>
                       {t('panel.descartar')}
@@ -455,6 +549,19 @@ export function PanelPage() {
                     </Button>
                   )}
                   </div>
+                  {payFailed === g.id && <Notice kind="error">{t('panel.terminarPagoError')}</Notice>}
+                  {paying?.id === g.id && network !== null && (
+                    <div class="regalo-pago">
+                      <PayStep
+                        gift={paying}
+                        network={network}
+                        onPaid={() => {
+                          setPaying(null);
+                          void load();
+                        }}
+                      />
+                    </div>
+                  )}
                   {derived !== null && link !== null && open === g.id && (
                     <div class="regalo-secretos">
                       <p class="mono enlace-regalo" translate={false}>

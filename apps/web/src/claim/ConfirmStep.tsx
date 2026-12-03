@@ -120,6 +120,8 @@ export function ConfirmStep({
               <p>{t('confirmar.comision', { comision: inMoney(selected.fee) })}</p>
             </div>
           )}
+          {/* aj-005 (handoff 3/12): sin montos, pero que se sepa que la red cobra una comisión. */}
+          {usd === null && <p class="texto-suave">{t('confirmar.comisionSinMonto')}</p>}
           {usd !== null && satsToUsd(selected.fee, usd) > FEE_WARNING_USD && <Notice>{t('confirmar.comisionAlta')}</Notice>}
           {choices.length > 1 && (
             <div class="opciones" role="radiogroup" aria-label={t('confirmar.titulo')}>

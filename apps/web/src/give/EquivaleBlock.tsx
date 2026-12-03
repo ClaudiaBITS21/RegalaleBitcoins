@@ -1,4 +1,5 @@
 import type { Equivale } from '@regalale/core';
+import { useEffect, useState } from 'preact/hooks';
 import { objectText, thisThing } from '../equivale.ts';
 import { useI18n } from '../ui.tsx';
 
@@ -15,8 +16,40 @@ export function EquivaleBlock({ equivale, de, photo = null }: { equivale: Equiva
   const objeto = equivale === null ? thisThing(lang) : objectText(lang, equivale, photo !== null);
   return (
     <div class="caja equivale">
-      {photo !== null && <img class="equivale-foto" src={photo} alt="" />}
+      {photo !== null && <EquivalePhoto src={photo} />}
       <p>{name === '' ? t('equivale.fraseSinNombre', { objeto }) : t('equivale.frase', { de: name, objeto })}</p>
     </div>
+  );
+}
+
+/**
+ * La foto entera, en miniatura; al tocarla se amplía y se cierra tocando afuera, con el botón o con
+ * Escape (aj-013, handoff 3/12/2026).
+ */
+function EquivalePhoto({ src }: { src: string }) {
+  const { t } = useI18n();
+  const [big, setBig] = useState(false);
+  useEffect(() => {
+    if (!big) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setBig(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [big]);
+  return (
+    <>
+      <button type="button" class="equivale-miniatura" aria-label={t('equivale.ampliar')} onClick={() => setBig(true)}>
+        <img class="equivale-foto" src={src} alt="" />
+      </button>
+      {big && (
+        <div class="equivale-ampliada" role="dialog" aria-modal="true" aria-label={t('equivale.ampliar')} onClick={() => setBig(false)}>
+          <img src={src} alt="" />
+          <button type="button" class="boton boton-contorno" onClick={() => setBig(false)}>
+            {t('equivale.cerrar')}
+          </button>
+        </div>
+      )}
+    </>
   );
 }

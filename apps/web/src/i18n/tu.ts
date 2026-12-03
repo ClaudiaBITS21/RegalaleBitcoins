@@ -322,7 +322,7 @@ export const tu: Partial<Record<Key, string>> = {
   'menu.lista.d': 'Baby shower, boda, cumpleaños: que te regalen bitcoin.',
   'precios.titulo': 'Lo que regalas llega entero',
   'precios.arrepentimiento': 'Si compraste un plan y no usaste ningún crédito, tienes 10 días para arrepentirte: te devolvemos los mismos sats.',
-  'precios.bajada': 'Empiezas con 5 regalos sin costo. Después, el servicio se paga aparte y en bitcoin: nunca sale del regalo ni de los aportes de una lista.',
+  'precios.bajada': "Empiezas con {gratis} sin costo. Después, el servicio se paga aparte y en bitcoin: nunca sale del regalo ni de los aportes de una lista.",
   'precios.como.1': 'Pagas en bitcoin, on-chain, a una dirección propia de Regálale Bitcoin. Es un costo por servicio: va aparte y nunca sale de la dirección de un regalo ni de los aportes de una lista.',
   'precios.como.2': 'Crear un regalo no gasta crédito: se usa cuando llega el primer depósito. Si lo cancelas antes de que lo abran, el crédito vuelve.',
   'precios.como.4': 'Tienes 10 días para arrepentirte de una compra si no usaste ningún crédito (y, en una lista, si no recibió aportes). Te devolvemos los mismos sats que pagaste.',
@@ -384,4 +384,13 @@ export const tu: Partial<Record<Key, string>> = {
   'avanzado.recuperar.otraBilletera': "Este regalo se armó con otra billetera (·{huella}·). Usa su archivo de recupero.",
   'avanzado.recuperar.sinWebTexto': "Baja el archivo de recupero de este regalo e impórtalo en una billetera que acepte descriptores, como Bitcoin Core.",
   'panel.editar.error': "No se pudo guardar. Prueba de nuevo en un rato.",
+  // Ajustes de QA en iPhone (handoff 3/12/2026)
+  'lista.falta.ocasion': "Falta elegir qué festejas",
+  'lista.falta.datoInvalido': "Revisa el dato para recibir transferencias",
+  'lista.falta.compromiso': "Falta marcar el compromiso",
+  'confirmar.comisionSinMonto': "La red de Bitcoin cobra una comisión pequeña por mover el regalo. No la cobramos nosotros.",
+  'panel.palabras.paso': "Primero pide el link al mail, aquí arriba, y ábrelo. Después, en tu panel, escribes tus 12 palabras: no salen de este navegador.",
+  'panel.palabras.texto': "Escribe las 12 palabras de tu código de recuperación para ver los links y las tarjetas de tus regalos. No salen de este navegador y no se guardan.",
+  'comprar.arrepentimiento': "Si no usas ningún crédito, tienes 10 días para arrepentirte de esta compra: te devolvemos los mismos sats.",
+  'arrep.aclaraRegalo': "¿Te arrepentiste de un regalo que todavía no abrieron? Eso es otra cosa: lo recuperas desde tu panel.",
 };

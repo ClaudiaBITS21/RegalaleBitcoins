@@ -4012,6 +4012,12 @@ a.chip {
 .equivale p { margin: 0; }
 .equivale { border: 2px dashed var(--borde); border-radius: 14px; padding: 12px 14px; }
 .equivale-foto { display: block; width: 100%; max-width: 360px; margin: 0 auto 10px; border-radius: 10px; }
+/* aj-013 (3/12): la foto entera, en miniatura; al tocarla, ampliada encima de todo. */
+.equivale-miniatura { display: block; margin: 0 auto 10px; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.equivale-miniatura .equivale-foto { width: auto; max-width: 100%; max-height: 180px; margin: 0; object-fit: contain; }
+.equivale-ampliada { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; background: rgba(0, 0, 0, 0.82); cursor: zoom-out; }
+.equivale-ampliada img { max-width: 100%; max-height: calc(100vh - 110px); object-fit: contain; border-radius: 10px; }
+.equivale-ampliada .boton { background: var(--papel); }
 .equivale-foto-acciones { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 
 /* Exchange que invita (plan de exchanges, 29/11): franja arriba y primero en «¿No tenés bitcoin?». */

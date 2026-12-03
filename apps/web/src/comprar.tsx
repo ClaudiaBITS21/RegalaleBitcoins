@@ -187,6 +187,10 @@ export function BuyPage({ testnet }: { testnet: boolean }) {
         <Button disabled={busy} onClick={() => void pay()}>
           {final === 0n ? t('comprar.canjear') : t('comprar.pagar')}
         </Button>
+        {/* aj-014: la condición de arrepentimiento, junto al botón de comprar. */}
+        <p class="texto-suave comprar-arrep">
+          {t('comprar.arrepentimiento')} <a href="/arrepentimiento">{t('pie.arrepentimiento')}</a>
+        </p>
       </div>
     );
   } else if (purchase === null || network === null) {

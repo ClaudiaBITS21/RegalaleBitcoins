@@ -1,3 +1,4 @@
+import { useBienvenida } from '../useBienvenida.ts';
 import { useEffect, useState } from 'preact/hooks';
 import { api, type Credits } from '../api.ts';
 import { redeemPendingCoupon } from '../cuponPendiente.ts';
@@ -15,6 +16,7 @@ const PLAN_NAME = { anual: 'precios.anual.n', fundador: 'precios.fundador.n' } a
 
 export function MyPlan() {
   const { t, lang } = useI18n();
+  const welcome = useBienvenida();
   const [credits, setCredits] = useState<Credits | null>(null);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -60,7 +62,7 @@ export function MyPlan() {
               : t('plan.conHasta', { nombre: t(PLAN_NAME[plan.tipo]), regalos: regalos(plan.regalosQuedan), listas: listas(plan.listas), fecha: fecha(plan.hasta) })}
           </li>
         )}
-        <li>{t('plan.bienvenida', { n: Math.max(0, credits.regalos.bienvenida) })}</li>
+        <li>{welcome === null ? t('plan.bienvenidaSinTotal', { n: Math.max(0, credits.regalos.bienvenida) }) : t('plan.bienvenida', { n: Math.max(0, credits.regalos.bienvenida), total: welcome.regalos })}</li>
         {credits.regalos.pagos !== 0 && <li>{t('plan.pagos', { n: credits.regalos.pagos })}</li>}
         {(credits.listas.cumple > 0 || credits.listas.otras > 0) && <li>{t('plan.listas', { cumple: credits.listas.cumple, otras: credits.listas.otras })}</li>}
         {Object.entries(credits.regalos.porOcasion ?? {}).map(([o, n]) => (
