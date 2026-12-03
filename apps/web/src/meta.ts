@@ -79,3 +79,56 @@ export function applyHead(pathname: string, t: (k: Key) => string, mainnet: bool
   setCanonical(h.canonical);
   setAlternates(h.alternates);
 }
+
+/** La región de cada idioma para la vista previa (og:locale): el castellano es el de Argentina, con vos. */
+export const OG_LOCALE: Readonly<Record<'es' | (typeof PREFIXED_LANGS)[number], string>> = { es: 'es_AR', en: 'en_US', pt: 'pt_BR', it: 'it_IT' };
+
+export interface Social {
+  /** Etiquetas Open Graph de la página, en el orden en que van al <head>. */
+  readonly og: ReadonlyArray<{ readonly property: string; readonly content: string }>;
+  /** Datos estructurados de la página (WebPage y, salvo la home, BreadcrumbList). */
+  readonly jsonLd: object;
+}
+
+/**
+ * La vista previa al compartir y los datos para buscadores de una página pública en mainnet
+ * (pendientes del SEO, 3/12/2026). Solo la usa el prerender: quien arma la vista previa de un link
+ * no corre JavaScript. La web vacía (links de regalo, listas, panel) sigue con la vista previa de
+ * siempre, igual para todos: un link de regalo no muestra para quién es ni cuánto.
+ */
+export function socialFor(pathname: string, t: (k: Key) => string, mainnet: boolean): Social | null {
+  const kind = pageKind(pathname);
+  if (kind.kind !== 'publica' || !mainnet) return null;
+  const h = headFor(pathname, t, mainnet);
+  const url = h.canonical ?? `${SITE}${localizedPath(kind.page, kind.lang)}`;
+  const lang = kind.lang;
+  const og = [
+    { property: 'og:title', content: h.title },
+    { property: 'og:description', content: h.description ?? '' },
+    { property: 'og:url', content: url },
+    { property: 'og:image:alt', content: t('seo.ogAlt') },
+    { property: 'og:locale', content: OG_LOCALE[lang] },
+    ...(['es', ...PREFIXED_LANGS] as const).filter((l) => l !== lang).map((l) => ({ property: 'og:locale:alternate', content: OG_LOCALE[l] })),
+  ];
+  const page = {
+    '@type': 'WebPage',
+    '@id': `${url}#page`,
+    url,
+    name: h.title,
+    description: h.description,
+    inLanguage: lang,
+    isPartOf: { '@id': `${SITE}/#web` },
+    publisher: { '@id': `${SITE}/#org` },
+  };
+  const graph: object[] = [page];
+  if (kind.page !== '/') {
+    graph.push({
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: BRAND, item: `${SITE}${localizedPath('/', lang)}` },
+        { '@type': 'ListItem', position: 2, name: t(`seo.${SEO_KEY[kind.page]}.titulo` as Key), item: url },
+      ],
+    });
+  }
+  return { og, jsonLd: { '@context': 'https://schema.org', '@graph': graph } };
+}

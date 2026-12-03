@@ -6,6 +6,13 @@
       "ignore": [
         "**/.*"
       ],
+      "redirects": [
+        {
+          "regex": "^/(?P<pagina>((en|pt|it)/)?(por-que|regalar|listas/nueva|precios|comparativa|empresas|exchange|sin-custodia|mediakit|privacidad))/$",
+          "destination": "/:pagina",
+          "type": 301
+        }
+      ],
       "rewrites": [
         {
           "source": "/api/**",
@@ -269,6 +276,13 @@
       "public": "apps/web/dist",
       "ignore": [
         "**/.*"
+      ],
+      "redirects": [
+        {
+          "regex": "^/(?P<pagina>((en|pt|it)/)?(por-que|regalar|listas/nueva|precios|comparativa|empresas|exchange|sin-custodia|mediakit|privacidad))/$",
+          "destination": "/:pagina",
+          "type": 301
+        }
       ],
       "rewrites": [
         {

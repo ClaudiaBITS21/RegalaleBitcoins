@@ -29,6 +29,7 @@ export const en: Dict = {
   'seo.mediakit.desc': 'Logos, images and texts for press coverage.',
   'seo.privacidad.titulo': 'Privacy policy',
   'seo.privacidad.desc': 'What data is kept, what for, and what is never kept: neither the words nor the link of a gift.',
+  'seo.ogAlt': 'A gift box with a bitcoin coin and the name of the site',
   'noEncontrada.titulo': 'We couldn’t find this page',
   'noEncontrada.texto': 'The link may be miscopied, or the page may no longer exist.',
   'noEncontrada.volver': 'Go to the home page',

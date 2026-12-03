@@ -2,7 +2,7 @@
 // Toma el index.html compilado (la web vacía), lo guarda como app.html y 404.html, y escribe el HTML
 // de cada página pública en cada idioma: index.html (la home), por-que.html, en/index.html,
 // en/por-que.html…
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
@@ -50,27 +50,53 @@ Object.defineProperty(globalThis, 'navigator', { value: { languages: ['es-AR'], 
 
 const { renderPage, PUBLIC_PAGES, PREFIXED_LANGS, localizedPath, localizeHref } = await import(pathToFileURL(join(ssr, 'prerender.js')).href);
 
-const shell = readFileSync(join(dist, 'index.html'), 'utf8');
-if (!shell.includes('<div id="app"></div>')) throw new Error('index.html no es la web vacía: ¿ya se prerenderizó?');
-writeFileSync(join(dist, 'app.html'), shell);
-writeFileSync(join(dist, '404.html'), shell);
+const compiled = readFileSync(join(dist, 'index.html'), 'utf8');
+if (!compiled.includes('<div id="app"></div>')) throw new Error('index.html no es la web vacía: ¿ya se prerenderizó?');
+// Las dos fuentes del primer vistazo (el texto y los títulos), precargadas: el texto ya viene en el
+// HTML y así no cambia de letra mientras carga (pendientes del SEO, 3/12/2026).
+const assets = readdirSync(join(dist, 'assets'));
+const preloads = [/^dm-sans-latin-400-normal-.*\.woff2$/, /^bricolage-grotesque-latin-800-normal-.*\.woff2$/].map((re) => {
+  const f = assets.filter((a) => re.test(a));
+  if (f.length !== 1) throw new Error(`Fuente para precargar: ${re} da ${f.length} archivos.`);
+  return `<link rel="preload" href="/assets/${f[0]}" as="font" type="font/woff2" crossorigin />`;
+});
+const shell = compiled.replace('</head>', `  ${preloads.join('\n    ')}\n  </head>`);
+// La web vacía (panel, regalos, listas, cupones…) y el 404 no se indexan nunca, aunque el buscador
+// no corra JavaScript. Si desde ahí se pasa a una página pública, la web saca el noindex.
+const noindex = shell.replace('<meta name="referrer" content="no-referrer" />', '<meta name="referrer" content="no-referrer" />\n    <meta name="robots" content="noindex" />');
+if (noindex === shell) throw new Error('No encontré dónde poner el noindex de la web vacía.');
+writeFileSync(join(dist, 'app.html'), noindex);
+writeFileSync(join(dist, '404.html'), noindex);
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 for (const lang of ['es', ...PREFIXED_LANGS]) {
   for (const page of PUBLIC_PAGES) {
     const path = localizedPath(page, lang);
-    const { html: raw, head } = renderPage(path, lang);
+    const { html: raw, head, social } = renderPage(path, lang);
     // Los links a páginas públicas, al mismo idioma (los componentes los escriben en castellano).
     const html = raw.replace(/href="(\/[^"]*)"/g, (_, href) => `href="${localizeHref(href.replace(/&amp;/g, '&'), lang).replace(/&/g, '&amp;')}"`);
     let out = shell.replace('<div id="app"></div>', `<div id="app">${html}</div>`).replace('<html lang="es">', `<html lang="${lang}">`);
     out = out.replace(/<title>[^<]*<\/title>/, `<title>${esc(head.title)}</title>`);
     if (head.description !== null) out = out.replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${esc(head.description)}" />`);
+    if (social !== null) {
+      // Vista previa propia de cada página pública, en su idioma: título, descripción, dirección y región.
+      for (const { property, content } of social.og) {
+        const re = new RegExp(`<meta property="${property}" content="[^"]*" />`);
+        if (property !== 'og:locale:alternate' && re.test(out)) out = out.replace(re, () => `<meta property="${property}" content="${esc(content)}" />`);
+      }
+      const added = social.og.filter(({ property }) => property === 'og:url' || property === 'og:locale:alternate');
+      out = out.replace('<meta property="og:locale"', () => `${added.map(({ property, content }) => `<meta property="${property}" content="${esc(content)}" />`).join('\n    ')}\n    <meta property="og:locale"`);
+      for (const p of ['og:title', 'og:description', 'og:url', 'og:locale']) if (!out.includes(`<meta property="${p}" content="${esc(social.og.find((o) => o.property === p).content)}" />`)) throw new Error(`${path}: falta ${p}`);
+    }
     const extra = [
+      // Datos de la página para buscadores. JSON-LD no se ejecuta: la CSP no lo afecta. `<` escapado
+      // para que ningún texto pueda cerrar el <script>.
+      social === null ? '' : `<script type="application/ld+json">${JSON.stringify(social.jsonLd).replace(/</g, '\\u003c')}</script>`,
       head.canonical === null ? '' : `<link rel="canonical" href="${esc(head.canonical)}" />`,
       ...head.alternates.map((a) => `<link rel="alternate" hreflang="${esc(a.hreflang)}" href="${esc(a.href)}" />`),
       head.robots === null ? '' : `<meta name="robots" content="${esc(head.robots)}" />`,
     ].filter(Boolean).join('\n    ');
-    if (extra !== '') out = out.replace('</head>', `    ${extra}\n  </head>`);
+    if (extra !== '') out = out.replace('</head>', () => `    ${extra}\n  </head>`);
     const file = path.endsWith('/') ? `${path.slice(1)}index.html` : `${path.slice(1)}.html`;
     mkdirSync(dirname(join(dist, file)), { recursive: true });
     writeFileSync(join(dist, file), out);

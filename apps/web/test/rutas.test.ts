@@ -6,9 +6,24 @@ import { languageRedirect, offeredLang, visitLang } from '../src/idiomaUrl.ts';
 
 // Lo que la web reconoce como página y lo que Firebase le manda (handoff SEO, 2/12/2026): una
 // página que la web conoce no puede terminar en el 404 de Firebase, y viceversa.
-const hosting = (JSON.parse(readFileSync(new URL('../../../firebase.json', import.meta.url), 'utf8')) as { hosting: Array<{ target: string; rewrites: Array<{ source?: string; regex?: string }> }> }).hosting;
+const hosting = (
+  JSON.parse(readFileSync(new URL('../../../firebase.json', import.meta.url), 'utf8')) as {
+    hosting: Array<{ target: string; redirects?: Array<{ regex: string; destination: string; type: number }>; rewrites: Array<{ source?: string; regex?: string }> }>;
+  }
+).hosting;
+
+/** La redirección de Firebase para esta dirección, si hay (RE2: (?P<x>…) es (?<x>…) en JavaScript). */
+function redirectOf(target: string, path: string): string | null {
+  for (const r of hosting.find((h) => h.target === target)!.redirects ?? []) {
+    const m = new RegExp(r.regex.replace(/\(\?P</g, '(?<')).exec(path);
+    if (m !== null) return r.destination.replace(/:(\w+)/g, (_, g: string) => m.groups?.[g] ?? '');
+  }
+  return null;
+}
 
 function servedByWeb(target: string, path: string): boolean {
+  const to = redirectOf(target, path);
+  if (to !== null) return servedByWeb(target, to);
   if (path === '/' || path === '/cupones' || /^\/(en|pt|it)\/$/.test(path)) return true; // archivos: index.html y <idioma>/index.html
   const site = hosting.find((h) => h.target === target)!;
   if (target === 'mainnet' && /^\/(r|c)\//.test(path)) return true; // la API sirve la web con su vista previa
@@ -18,6 +33,9 @@ function servedByWeb(target: string, path: string): boolean {
 const SAMPLES = [
   ...PUBLIC_PAGES,
   '/por-que/',
+  '/en/por-que/',
+  '/it/listas/nueva/',
+  '/panel/',
   '/aporte',
   '/panel',
   '/admin',
@@ -64,6 +82,19 @@ describe('rutas: la web y Firebase coinciden', () => {
           assert.equal(rw.find((r) => r.source === p)?.destination, `${p}.html`, `${target} ${p}`);
         }
       }
+    }
+  });
+  it('la barra final de una página pública redirige (301) a su dirección canónica; nada más', () => {
+    for (const target of ['mainnet', 'signet']) {
+      for (const l of ['es', ...PREFIXED_LANGS] as const) {
+        for (const page of PUBLIC_PAGES.filter((x) => x !== '/')) {
+          const p = localizedPath(page, l);
+          assert.equal(redirectOf(target, `${p}/`), p, `${target} ${p}/`);
+          assert.equal(redirectOf(target, p), null, `${target} ${p}`);
+        }
+      }
+      for (const p of ['/', '/en/', '/panel/', '/r/AAAAAAAAAAAAAAAAAAAAAA/', '/fr/por-que/', '/en/panel/']) assert.equal(redirectOf(target, p), null, `${target} ${p}`);
+      assert.ok((hosting.find((h) => h.target === target)!.redirects ?? []).every((r) => r.type === 301));
     }
   });
   it('lo público es público, lo de una persona no se indexa', () => {
