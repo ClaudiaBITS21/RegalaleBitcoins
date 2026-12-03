@@ -1,6 +1,6 @@
 # Handoff 2/12/2026: SEO de Regalale Bitcoin (bloques 1 a 3)
 
-Estado: INTEGRADO (bloque 1 en c44c643, bloque 2 en 266af42, bloque 3 en el PR del idioma en la URL). Quedan los dos puntos de la responsable del final.
+Estado: INTEGRADO (bloque 1 en c44c643, bloque 2 en 266af42, bloque 3 en 809b8a9; pendientes del 3/12 en el PR «SEO: pendientes»). Quedan los dos puntos de la responsable del final.
 
 Sale del documento de la responsable «SEO de Regalale Bitcoin: qué cambia y cuánto lleva» (1/12/2026),
 que pidió armarlo e implementarlo el 2/12. No cambia el diseño ni los flujos de fondos.
@@ -61,6 +61,34 @@ páginas públicas tienen prefijo: el panel, los regalos, las listas y los cupon
   canonical y los `hreflang` de las cuatro versiones (x-default: castellano). El sitemap lleva las
   44 direcciones con sus alternativas.
 - Una dirección con prefijo que no es una página pública (`/en/panel`) es 404.
+
+## Pendientes cerrados (3/12/2026)
+
+Revisión de lo que faltaba después de los tres bloques:
+
+- **Vista previa por página.** Cada página pública prerenderizada lleva su `og:title`,
+  `og:description` y `og:url`, el `og:locale` de su idioma (`es_AR`, `en_US`, `pt_BR`, `it_IT`) con
+  los otros como `og:locale:alternate`, y el texto alternativo de la imagen en su idioma
+  (`seo.ogAlt`). La web vacía (links de regalo, listas, panel) sigue con la vista previa de siempre,
+  igual para todos: un link de regalo no muestra para quién es ni cuánto. Solo en mainnet.
+- **Datos estructurados por página.** Además de Organization y WebSite, cada página pública lleva
+  su `WebPage` (dirección, nombre, descripción, idioma) y, salvo la home, un `BreadcrumbList`
+  (inicio › página) en su idioma (`socialFor` en `apps/web/src/meta.ts`).
+- **noindex sin JavaScript.** `app.html` y `404.html` traen `<meta name="robots" content="noindex">`
+  escrito: un buscador que no corre JavaScript tampoco indexa el panel, las listas ni el 404. Si
+  desde ahí se pasa a una página pública, la web lo saca.
+- **Barra final.** `/por-que/`, `/en/precios/`… redirigen (301) a la dirección canónica sin barra,
+  en vez de servir la web vacía (o un 404 en los idiomas con prefijo).
+- **Fuentes precargadas.** DM Sans 400 y Bricolage Grotesque 800 se piden junto con el HTML: el
+  texto ya viene dibujado y así no cambia de letra mientras carga.
+
+Queda como propuesta (no se hizo): el JavaScript de la web pesa 1,1 MB (373 kB comprimido) y un
+tercio son los diccionarios de los cinco idiomas, que se cargan todos. Cargar solo el del idioma
+de la visita lo bajaría bastante, pero toca cómo se traducen la tarjeta y el PDF del regalo (que
+pueden ir en otro idioma que la pantalla), así que conviene hacerlo aparte y con cuidado.
+
+Sin fechas (`lastmod`) en el sitemap, a propósito: la huella del sitio tiene que poder
+reproducirse, y Google ignora un `lastmod` que no sea exacto.
 
 ## Depende de la responsable (fuera del código)
 

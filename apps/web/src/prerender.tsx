@@ -2,7 +2,7 @@ import { renderToString } from 'preact-render-to-string';
 import { App } from './app.tsx';
 import { ALLOW_MAINNET } from './config.ts';
 import { translate } from './i18n/index.ts';
-import { headFor } from './meta.ts';
+import { headFor, socialFor } from './meta.ts';
 
 // Prerender de las páginas públicas (handoff SEO, 2/12/2026): corre en Node al compilar, no en el
 // navegador. Arma el HTML de cada página en cada idioma (el castellano, con vos), sin datos de la API, sin fecha y
@@ -16,10 +16,11 @@ import type { PageLang } from './rutas.ts';
  * El HTML de una página. El navegador simulado (scripts/prerender.mjs) se instala antes de cargar
  * este módulo, porque hay módulos que leen la dirección al cargarse.
  */
-export function renderPage(path: string, lang: PageLang = 'es'): { html: string; head: ReturnType<typeof headFor> } {
+export function renderPage(path: string, lang: PageLang = 'es'): { html: string; head: ReturnType<typeof headFor>; social: ReturnType<typeof socialFor> } {
   const loc = (globalThis as unknown as { location: { pathname: string; href: string } }).location;
   loc.pathname = path;
   loc.href = `https://regalalebitcoin.com${path}`;
   const html = renderToString(<App fixed={{ path, lang, trato: 'vos' }} />);
-  return { html, head: headFor(path, (k) => translate(lang, k, undefined, 'vos'), ALLOW_MAINNET) };
+  const t = (k: Parameters<typeof translate>[1]) => translate(lang, k, undefined, 'vos');
+  return { html, head: headFor(path, t, ALLOW_MAINNET), social: socialFor(path, t, ALLOW_MAINNET) };
 }

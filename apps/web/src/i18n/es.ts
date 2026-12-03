@@ -28,6 +28,7 @@ export const es = {
   'seo.mediakit.desc': 'Logos, imágenes y textos para notas de prensa.',
   'seo.privacidad.titulo': 'Política de privacidad',
   'seo.privacidad.desc': 'Qué datos se guardan, para qué, y qué no se guarda nunca: ni las palabras ni el link de un regalo.',
+  'seo.ogAlt': 'Una caja de regalo con una moneda de bitcoin y el nombre del sitio',
   'noEncontrada.titulo': 'No encontramos esta página',
   'noEncontrada.texto': 'Puede que el link esté mal copiado o que la página ya no exista.',
   'noEncontrada.volver': 'Ir al inicio',

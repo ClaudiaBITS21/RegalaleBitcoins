@@ -30,6 +30,7 @@ export const pt: Dict = {
   'seo.mediakit.desc': 'Logos, imagens e textos para matérias de imprensa.',
   'seo.privacidad.titulo': 'Política de privacidade',
   'seo.privacidad.desc': 'Quais dados são guardados, para quê, e o que nunca é guardado: nem as palavras nem o link de um presente.',
+  'seo.ogAlt': 'Uma caixa de presente com uma moeda de bitcoin e o nome do site',
   'noEncontrada.titulo': 'Não encontramos esta página',
   'noEncontrada.texto': 'Pode ser que o link esteja copiado errado ou que a página não exista mais.',
   'noEncontrada.volver': 'Ir para o início',
