@@ -1071,6 +1071,31 @@ try {
   const juliCard = await openCard(deriveGiftSecrets(masterRootFromMnemonic(lupeWords12), juli.indice, 'es').entropy, juliAddress, juli.tarjeta);
   if (juliCard.ex !== 'exchange-e2e' || juliCard.recomienda !== true) fail(`la tarjeta no lleva el exchange y la respuesta: ${JSON.stringify(juliCard)}`);
 
+  // aj-015 (4/12/2026): quien regaló recupera un regalo común que nadie abrió, desde «Mis regalos»,
+  // a una dirección nueva. Firma el navegador, una sola salida, y el regalo queda «recuperado».
+  chain.pay(juliAddress, 25_000n, true);
+  const juliId = (await sql<{ id: string }[]>`select id from regalos where direccion = ${juliAddress}`)[0]!.id;
+  await giver.goto(`${BASE}/panel`);
+  await giver.getByRole('heading', { name: 'Regalos que hiciste' }).waitFor({ timeout: 15_000 });
+  await giver.getByRole('button', { name: 'Recuperar', exact: true }).first().click();
+  const rec = giver.locator('.recuperar-comun');
+  await rec.getByText('Vuelve a tu billetera. Quien iba a recibirlo no recibe ningún aviso;', { exact: false }).waitFor({ timeout: 20_000 });
+  await rec.getByLabel('Una dirección de tu billetera').fill(destination);
+  await rec.getByText('Revisá estos tres tramos contra tu billetera.').waitFor();
+  if ((await rec.locator('.tramo').allInnerTexts()).join('') !== destination.slice(0, 6) + destination.slice(Math.floor((destination.length - 6) / 2), Math.floor((destination.length - 6) / 2) + 6) + destination.slice(-6)) fail('los tres tramos no son inicio, medio y final');
+  await shot2(giver, 'aj015-direccion');
+  await rec.getByLabel('Coincide con mi billetera').check();
+  await rec.getByRole('button', { name: 'Seguir' }).click();
+  await rec.getByText(/^Vuelven .+\. Comisión de la red: .+\.$/).waitFor({ timeout: 15_000 });
+  const antes = chain.broadcasts.length;
+  await rec.getByRole('button', { name: 'Recuperar', exact: true }).click();
+  await giver.getByText('Listo: el regalo vuelve a tu billetera.').waitFor({ timeout: 15_000 });
+  if (chain.broadcasts.length !== antes + 1) fail('el recupero no se difundió');
+  const recTx = inspectTransaction(chain.broadcasts.at(-1) as string);
+  if (recTx.outputs.length !== 1) fail('el recupero no tiene una sola salida');
+  const juliState = (await (await fetch(`${BASE}/api/gifts/${juliId}`)).json()) as { estado: string };
+  if (juliState.estado !== 'recuperado') fail(`el regalo recuperado quedó «${juliState.estado}»`);
+
   // Quien recibe, en un país donde opera y con el plus: el bloque según lo que eligió quien regaló.
   const exRoot = masterRootFromMnemonic(generateMasterMnemonic());
   const opened = async (i: number, card: { de: string | null; ex?: string; recomienda?: boolean }) => {
@@ -1126,6 +1151,7 @@ try {
   console.log('OK: invitación con cupón para un mail: muestra qué da y se suma a la cuenta.');
   console.log('OK: exchange que invita: franja solo en sus países y con su link aprobado; un slug desconocido no muestra nada.');
   console.log('OK: buscadores: título y descripción por página, noindex en la red de prueba, página de 404.');
+  console.log('OK: aj-015: recupero de un regalo común desde «Mis regalos»: dirección con tres tramos, una sola salida, queda «recuperado».');
   console.log('OK: «Vendelos»: pregunta obligatoria antes de pagar, respuesta cifrada en la tarjeta, bloque Sí/No/«Te invita» solo con plus y en sus países; vista previa en el panel.');
   console.log(`Capturas en ${SHOTS}`);
 } finally {

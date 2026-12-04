@@ -1,7 +1,7 @@
 import { isLang, isSealedCard, isSealedGiftList } from '@regalale/core';
 import type { Context, Hono } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
-import {
+import { findAccountForSignup,
   type Account,
   accountCredentials,
   accountGifts,
@@ -50,6 +50,8 @@ export interface AccountConfig {
   readonly publicUrl: string;
   readonly mailer: Mailer;
   readonly cookieSecure: boolean;
+  /** aj-016: altas con passkey por hora desde una misma conexión (holgado: en un evento todos salen por la misma wifi). */
+  readonly signupsPerHour?: number;
 }
 
 export const SESSION_COOKIE = '__session';
@@ -72,6 +74,10 @@ export function registerAccountRoutes(
   const mailLimiter = new RateLimiter(5, 60 * 60 * 1000);
   // Cuentas con solo el mail: pocas por IP, para que no se junten regalos de bienvenida de a cientos.
   const mailAccountLimiter = new RateLimiter(5, 60 * 60 * 1000);
+  // aj-016: tope de altas con passkey por conexión, en memoria (la dirección no se guarda en ningún lado).
+  const passkeyAccountLimiter = new RateLimiter(config.signupsPerHour ?? 20, 60 * 60 * 1000);
+  /** aj-016: el navegador dice (solo sí o no) si ya hubo otra cuenta en él: la bienvenida espera al mail. */
+  const welcomeLater = (b: Record<string, unknown>): boolean => b.otraCuenta === true;
 
   const startSession = async (c: Context, account: Account, method: 'passkey' | 'link', credentialId: string | null = null) => {
     const token = await createSession(sql, account.id, method, credentialId);
@@ -122,7 +128,10 @@ export function registerAccountRoutes(
     const lang = typeof b.idioma === 'string' && isLang(b.idioma) ? b.idioma : 'es';
     const vault = b.boveda ?? null;
     if (vault !== null && (typeof vault !== 'string' || !VAULT.test(vault))) throw new ApiError(400, 'pedido_invalido');
-    if ((await findAccountByEmail(sql, email)) !== null) throw new ApiError(409, 'cuenta_existente');
+    // aj-016: también si ya hay una cuenta con una variante del mismo mail (juan+1@, j.uan@gmail…).
+    if ((await findAccountForSignup(sql, email)) !== null) throw new ApiError(409, 'cuenta_existente');
+    const ip = deps.clientIp(c);
+    if (!passkeyAccountLimiter.allowed(ip)) throw new ApiError(429, 'tope_altas');
     let reg;
     try {
       reg = verifyRegistration((b.credencial ?? {}) as Parameters<typeof verifyRegistration>[0], config.origins);
@@ -136,10 +145,12 @@ export function registerAccountRoutes(
       lang,
       credential: { id: reg.credentialId, publicKey: reg.publicKey, alg: reg.alg, signCount: reg.signCount, vault: vault as string | null },
       stats: parseSignupStats(b),
+      welcomeLater: welcomeLater(b),
     }).catch((e: { code?: string }) => {
       if (e.code === '23505') throw new ApiError(409, 'cuenta_existente');
       throw e;
     });
+    passkeyAccountLimiter.record(ip);
     await startSession(c, account, 'passkey', reg.credentialId);
     // Con passkey se puede regalar enseguida; el mail se confirma después, con este link.
     await sendConfirm(account).catch((e: Error) => console.error(`Mail de confirmación sin mandar: ${e.message}`));
@@ -169,11 +180,12 @@ export function registerAccountRoutes(
     if (!mailLimiter.allowed(ip) || !mailLimiter.allowed(email)) throw new ApiError(429, 'demasiados_pedidos');
     mailLimiter.record(ip);
     mailLimiter.record(email);
-    let account = await findAccountByEmail(sql, email);
+    // aj-016: con una variante del mismo mail, el link es para entrar a la cuenta que ya existe.
+    let account = await findAccountForSignup(sql, email);
     if (account === null) {
       if (!mailAccountLimiter.allowed(ip)) throw new ApiError(429, 'demasiados_pedidos');
       mailAccountLimiter.record(ip);
-      account = await createAccount(sql, { email, lang, credential: null, stats: parseSignupStats(b) }).catch(async (e: { code?: string }) => {
+      account = await createAccount(sql, { email, lang, credential: null, stats: parseSignupStats(b), welcomeLater: welcomeLater(b) }).catch(async (e: { code?: string }) => {
         if (e.code === '23505') return (await findAccountByEmail(sql, email)) as Account;
         throw e;
       });
@@ -342,6 +354,9 @@ export function registerAccountRoutes(
     return { conIa: f.ia, conTarjeta: f.tarjeta, conSaludo: f.saludo };
   };
 
+  const welcomePending = async (id: string): Promise<boolean> =>
+    (await sql<{ p: boolean }[]>`select bienvenida_pendiente as p from usuarios where id = ${id}`)[0]?.p === true;
+
   /** «Mi plan»: saldo por tipo, plan vigente y si puede crear un regalo más. */
   app.get('/api/cuenta/creditos', async (c) => {
     const account = await currentAccount(sql, c);
@@ -351,6 +366,9 @@ export function registerAccountRoutes(
       select tipo, unidad, cantidad, origen, creado from movimientos where usuario_id = ${account.id} order by id desc limit 100`;
     return c.json({
       cobroActivo: charging,
+      // aj-016: la bienvenida espera a que confirme el mail (segunda cuenta de un navegador).
+      bienvenidaPendiente: await welcomePending(account.id),
+      email: account.email,
       // Los admins tienen todo activado y libre, para probar (Claudia, 22/10).
       admin,
       puedeRegalar: canGive(b, charging, undefined, admin),
@@ -405,6 +423,7 @@ export function registerAccountRoutes(
       cotizacion: { usdPorBtc: usdNow, arsPorBtc: arsNow },
       // Etapa D: la lista de regalos cifrada con la clave maestra (los ya desvinculados).
       lista,
+      bienvenidaPendiente: await welcomePending(account.id),
       regalos: await panelGifts(chain, gifts),
     });
   });

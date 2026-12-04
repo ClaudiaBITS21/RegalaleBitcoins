@@ -95,7 +95,8 @@ export function RecoverWithWallet({ gift: g, root, network, onDone }: { gift: Ac
     setError(null);
     try {
       const signed = finalizeRecoveryPsbt(readPsbt(input), built.plan, built.witnessScript);
-      await api.claim(g.id, signed.hex, 'ahora');
+      // Es quien regaló: queda «recuperado», no «reclamado» (aj-015, 4/12/2026).
+      await api.claim(g.id, signed.hex, 'ahora', g.llave === undefined ? {} : { llave: g.llave });
       setDone(true);
       onDone();
     } catch (e) {

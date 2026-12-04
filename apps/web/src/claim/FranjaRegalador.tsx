@@ -53,13 +53,29 @@ const TEXTO: Record<Momento, Key> = {
   recuperado: 'franja.regalador.recuperado',
 };
 
-export function FranjaRegalador({ own, gift, network, onResend }: { readonly own: Own; readonly gift: GiftView; readonly network: Network; readonly onResend: (g: MadeGift) => void }) {
+export function FranjaRegalador({ own, gift, network, onResend, onRecover }: { readonly own: Own; readonly gift: GiftView; readonly network: Network; readonly onResend: (g: MadeGift) => void; readonly onRecover: (master: string) => void }) {
   const { t } = useI18n();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Key | null>(null);
   const momento = momentOf(gift);
   const g = own.gift;
   const canResend = momento === 'sinAbrir' && g !== null && g.indice !== null && g.direccion !== undefined;
+  // aj-015: con fondos y sin abrir, un regalo común se puede recuperar desde acá (misma pantalla que el panel).
+  const canRecover = canResend && gift.estado === 'activo' && (g?.rutaRecupero ?? null) === null;
+
+  const recover = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await signIn(own.credenciales);
+      if (res.master === null) setError('panel.sinBoveda');
+      else onRecover(res.master);
+    } catch (e) {
+      setError(accessErrorKey(e));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   // «Volver a mandarlo»: el paso de compartir de siempre. Las palabras salen de la clave maestra,
   // así que pide la passkey; nada de esto viaja al servidor.
@@ -105,6 +121,11 @@ export function FranjaRegalador({ own, gift, network, onResend }: { readonly own
         {canResend && (
           <Button kind="acento" disabled={busy} onClick={() => void resend()}>
             {t('franja.regalador.mandar')}
+          </Button>
+        )}
+        {canRecover && (
+          <Button kind="contorno" disabled={busy} onClick={() => void recover()}>
+            {t('franja.regalador.recuperar')}
           </Button>
         )}
         <a class="boton boton-contorno" href="/panel">

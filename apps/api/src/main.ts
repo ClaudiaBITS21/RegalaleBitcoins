@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { serve } from '@hono/node-server';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { indexHtmlLoader } from './share.ts';
+import { fillCanonicalHashes } from './accounts.ts';
 import { createApp } from './app.ts';
 import { startBroadcaster } from './broadcaster.ts';
 import { arsPriceClient, cachedFees, esploraClient, fallbackChain, priceClient } from './chain.ts';
@@ -20,6 +21,8 @@ if (applied.length > 0) console.log(`Migraciones aplicadas: ${applied.join(', ')
 if (config.mailKmsKey !== null) await loadKeys(sql, config.mailKmsKey);
 else useDevKeys();
 const sealed = await sealExisting(sql);
+// aj-016: la huella canónica de las cuentas de antes (una vez; no une ninguna).
+await fillCanonicalHashes(sql);
 if (sealed > 0) console.log(`Mails sellados: ${sealed}`);
 
 const primary = esploraClient(config.esploraUrl);
@@ -30,7 +33,7 @@ const chain = cachedFees(
         console.warn(`Cadena: ${method} con respaldo (${(error as Error).message.slice(0, 120)})`),
       ),
 );
-const app = createApp({ sql, chain, price: priceClient(config.priceUrl), arsPrice: arsPriceClient(config.arsPriceUrls), accounts: { origins: config.allowedOrigins, publicUrl: config.publicUrl, mailer: config.resendApiKey === null ? consoleMailer : resendMailer(config.resendApiKey, config.mailFrom), cookieSecure: config.cookieSecure }, network: config.network, tasksToken: config.tasksToken, adminEmails: config.adminEmails, advancedRecovery: config.advancedRecovery, indexHtml: indexHtmlLoader({ webDist: config.webDist, publicUrl: config.publicUrl }), ...(config.ceilingUsd === undefined ? {} : { ceilingUsd: config.ceilingUsd }), ...(config.listCeilingUsd === undefined ? {} : { listCeilingUsd: config.listCeilingUsd }), ...(config.dailyAccountUsd === undefined ? {} : { dailyAccountUsd: config.dailyAccountUsd }) });
+const app = createApp({ sql, chain, price: priceClient(config.priceUrl), arsPrice: arsPriceClient(config.arsPriceUrls), accounts: { origins: config.allowedOrigins, publicUrl: config.publicUrl, mailer: config.resendApiKey === null ? consoleMailer : resendMailer(config.resendApiKey, config.mailFrom), cookieSecure: config.cookieSecure, signupsPerHour: config.signupsPerHour }, network: config.network, tasksToken: config.tasksToken, adminEmails: config.adminEmails, advancedRecovery: config.advancedRecovery, indexHtml: indexHtmlLoader({ webDist: config.webDist, publicUrl: config.publicUrl }), ...(config.ceilingUsd === undefined ? {} : { ceilingUsd: config.ceilingUsd }), ...(config.listCeilingUsd === undefined ? {} : { listCeilingUsd: config.listCeilingUsd }), ...(config.dailyAccountUsd === undefined ? {} : { dailyAccountUsd: config.dailyAccountUsd }) });
 
 if (config.webDist !== null) {
   // La web compilada se sirve desde el mismo origen que la API, con cabeceras estrictas.

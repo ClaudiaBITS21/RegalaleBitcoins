@@ -4085,3 +4085,8 @@ a.chip {
 .aviso-idioma { margin: 0; padding: 8px 40px 8px 16px; position: relative; background: var(--crema, #fff6e8); text-align: center; font-size: 0.9rem; }
 .aviso-idioma a { font-weight: 700; }
 .aviso-idioma-cerrar { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; font-size: 1.2rem; cursor: pointer; padding: 4px 8px; }
+
+/* Tres tramos de la dirección para comparar con la billetera (aj-015, 4/12/2026) */
+.direccion-tramos { word-break: break-all; }
+.direccion-tramos .tramo { color: var(--tinta); font-weight: 700; background: var(--crema); border-radius: 3px; padding: 0 2px; }
+.direccion-tramos .tramo-resto { opacity: 0.45; }

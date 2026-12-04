@@ -36,12 +36,15 @@ export function ConfirmStep({
   wallet,
   destination,
   onDone,
+  recupero,
 }: {
   gift: GiftView;
   network: Network;
   wallet: GiftWallet;
   destination: Destination;
   onDone: (result: { txid: string; modo: Mode }) => void;
+  /** aj-015: quien regaló lo recupera (con la llave si el regalo ya no está en su cuenta). */
+  readonly recupero?: { readonly llave?: string };
 }) {
   const { t, lang } = useI18n();
   const [plans, setPlans] = useState<Plans | null>(null);
@@ -86,7 +89,7 @@ export function ConfirmStep({
     setError(null);
     try {
       const signed = signSweep(plan, wallet);
-      const result = await api.claim(gift.id, signed.hex, mode);
+      const result = await api.claim(gift.id, signed.hex, mode, recupero);
       onDone({ txid: result.txid, modo: mode });
     } catch (e) {
       setSending(false);
@@ -102,7 +105,8 @@ export function ConfirmStep({
   };
 
   // Sin el valor en plata si quien regala no lo quiso mostrar (25/10).
-  const usd = gift.mostrarValor === false ? null : gift.usdPorBtcHoy;
+  // En un recupero lo ve quien regaló: siempre cuánto vuelve (en plata si hay cotización; si no, en sats).
+  const usd = gift.mostrarValor === false && recupero === undefined ? null : gift.usdPorBtcHoy;
   // Sin sats (25/10): en plata si se puede mostrar; si no, ningún monto (lo que le llega es lo que le llega).
   const inMoney = (sats: bigint) => (usd === null ? formatSats(sats, lang) : `≈ ${formatUsd(satsToUsd(sats, usd), lang)}`);
   const selected = mode === 'esperar' ? plans?.esperar : plans?.ahora;
@@ -110,18 +114,24 @@ export function ConfirmStep({
 
   return (
     <div class="paso">
-      <StepTitle>{t('confirmar.titulo')}</StepTitle>
+      {recupero === undefined && <StepTitle>{t('confirmar.titulo')}</StepTitle>}
       {plans === null && error === null && <p class="texto-suave">{t('confirmar.calculando')}</p>}
       {selected !== undefined && selected !== null && (
         <>
-          {usd !== null && (
+          {(usd !== null || recupero !== undefined) && (
             <div class="caja montos">
-              <p>{t('confirmar.recibis', { monto: inMoney(selected.amount) })}</p>
-              <p>{t('confirmar.comision', { comision: inMoney(selected.fee) })}</p>
+              {recupero === undefined ? (
+                <>
+                  <p>{t('confirmar.recibis', { monto: inMoney(selected.amount) })}</p>
+                  <p>{t('confirmar.comision', { comision: inMoney(selected.fee) })}</p>
+                </>
+              ) : (
+                <p>{t('recuperar.vuelven', { monto: inMoney(selected.amount), comision: inMoney(selected.fee) })}</p>
+              )}
             </div>
           )}
           {/* aj-005 (handoff 3/12): sin montos, pero que se sepa que la red cobra una comisión. */}
-          {usd === null && <p class="texto-suave">{t('confirmar.comisionSinMonto')}</p>}
+          {usd === null && recupero === undefined && <p class="texto-suave">{t('confirmar.comisionSinMonto')}</p>}
           {usd !== null && satsToUsd(selected.fee, usd) > FEE_WARNING_USD && <Notice>{t('confirmar.comisionAlta')}</Notice>}
           {choices.length > 1 && (
             <div class="opciones" role="radiogroup" aria-label={t('confirmar.titulo')}>
@@ -149,7 +159,7 @@ export function ConfirmStep({
       )}
       {sending && <p class="texto-suave">{t('confirmar.enviando')}</p>}
       <Button disabled={selected == null || sending || (expensive(selected) && !feeAccepted)} onClick={() => void send()}>
-        {t('confirmar.cta')}
+        {t(recupero === undefined ? 'confirmar.cta' : 'recuperar.cta')}
       </Button>
     </div>
   );
