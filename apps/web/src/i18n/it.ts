@@ -523,7 +523,7 @@ export const it: Dict = {
   'guardar.todaviaNo': 'La tua email non è ancora confermata. Apri il link in questo browser e riprova.',
   'guardar.volver': 'Indietro',
   'guardar.demasiados': 'Troppi tentativi di seguito. Aspetta un po’ e riprova.',
-  'guardar.topeAltas': 'Da questa connessione sono stati creati molti account nell’ultima ora. Riprova tra un po’ o con i dati del cellulare.',
+  'guardar.topeAltas': 'Sono stati creati troppi account di seguito. Riprova tra 24 ore.',
   'bienvenida.pendiente': 'Per attivare i tuoi regali gratis, conferma la tua email: ti abbiamo mandato un link a {email}.',
   'bienvenida.reenviar': 'Inviamelo di nuovo',
   'bienvenida.reenviado': 'Fatto: te l’abbiamo mandato di nuovo.',

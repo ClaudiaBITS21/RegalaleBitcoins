@@ -523,7 +523,7 @@ export const en: Dict = {
   'guardar.todaviaNo': 'Your email isn’t confirmed yet. Open the link in this browser and try again.',
   'guardar.volver': 'Back',
   'guardar.demasiados': 'Too many attempts in a row. Wait a while and try again.',
-  'guardar.topeAltas': 'Many accounts were created from this connection in the last hour. Try again in a while or using your mobile data.',
+  'guardar.topeAltas': 'Too many accounts have been created in a row. Try again in 24 hours.',
   'bienvenida.pendiente': 'To activate your free gifts, confirm your email: we sent a link to {email}.',
   'bienvenida.reenviar': 'Send it again',
   'bienvenida.reenviado': 'Done: we sent it again.',

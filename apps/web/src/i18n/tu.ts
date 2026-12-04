@@ -393,7 +393,7 @@ export const tu: Partial<Record<Key, string>> = {
   'comprar.arrepentimiento': "Si no usas ningún crédito, tienes 10 días para arrepentirte de esta compra: te devolvemos los mismos sats.",
   'arrep.aclaraRegalo': "¿Te arrepentiste de un regalo que todavía no abrieron? Eso es otra cosa: lo recuperas desde tu panel.",
   'direccion.tramos': 'Revisa estos tres tramos contra tu billetera.',
-  'guardar.topeAltas': 'Desde esta conexión se crearon muchas cuentas en la última hora. Prueba de nuevo en un rato o con los datos del celular.',
+  'guardar.topeAltas': 'Se han creado demasiadas cuentas seguidas. Vuelve a intentarlo en 24 hs.',
   'bienvenida.pendiente': 'Para activar tus regalos gratis, confirma tu mail: te mandamos un link a {email}.',
   'bienvenida.reenviar': 'Mándamelo de nuevo',
 };

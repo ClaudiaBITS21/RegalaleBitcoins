@@ -50,8 +50,11 @@ export interface AccountConfig {
   readonly publicUrl: string;
   readonly mailer: Mailer;
   readonly cookieSecure: boolean;
-  /** aj-016: altas con passkey por hora desde una misma conexión (holgado: en un evento todos salen por la misma wifi). */
-  readonly signupsPerHour?: number;
+  /**
+   * aj-016: altas por conexión en 24 horas, con passkey y con solo mail, cada una con su cuenta
+   * (holgado: en un evento todos salen por la misma wifi). Al llegar, no deja crear hasta 24 h después.
+   */
+  readonly signupsPerDay?: number;
 }
 
 export const SESSION_COOKIE = '__session';
@@ -73,9 +76,11 @@ export function registerAccountRoutes(
   const challengeLimiter = new RateLimiter(60, 60 * 60 * 1000);
   const mailLimiter = new RateLimiter(5, 60 * 60 * 1000);
   // Cuentas con solo el mail: pocas por IP, para que no se junten regalos de bienvenida de a cientos.
-  const mailAccountLimiter = new RateLimiter(5, 60 * 60 * 1000);
-  // aj-016: tope de altas con passkey por conexión, en memoria (la dirección no se guarda en ningún lado).
-  const passkeyAccountLimiter = new RateLimiter(config.signupsPerHour ?? 20, 60 * 60 * 1000);
+  // aj-016: tope de altas por conexión en 24 horas (responsable, 4/12/2026), en memoria: la
+  // dirección no se guarda en ningún lado.
+  const DAY = 24 * 60 * 60 * 1000;
+  const mailAccountLimiter = new RateLimiter(config.signupsPerDay ?? 20, DAY);
+  const passkeyAccountLimiter = new RateLimiter(config.signupsPerDay ?? 20, DAY);
   /** aj-016: el navegador dice (solo sí o no) si ya hubo otra cuenta en él: la bienvenida espera al mail. */
   const welcomeLater = (b: Record<string, unknown>): boolean => b.otraCuenta === true;
 
@@ -183,7 +188,7 @@ export function registerAccountRoutes(
     // aj-016: con una variante del mismo mail, el link es para entrar a la cuenta que ya existe.
     let account = await findAccountForSignup(sql, email);
     if (account === null) {
-      if (!mailAccountLimiter.allowed(ip)) throw new ApiError(429, 'demasiados_pedidos');
+      if (!mailAccountLimiter.allowed(ip)) throw new ApiError(429, 'tope_altas');
       mailAccountLimiter.record(ip);
       account = await createAccount(sql, { email, lang, credential: null, stats: parseSignupStats(b), welcomeLater: welcomeLater(b) }).catch(async (e: { code?: string }) => {
         if (e.code === '23505') return (await findAccountByEmail(sql, email)) as Account;

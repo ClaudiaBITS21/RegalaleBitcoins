@@ -112,8 +112,10 @@ La web promete el recupero en `guardar.texto`, en `precios.fila.recupero` y en `
   de las cuentas que ya existen, sin unir ninguna.
 - El alta con passkey y el alta por mail comparan contra el mail exacto y contra la forma
   canónica. En el alta por mail, el link va a la cuenta que ya existe, con su propio mail.
-- Tope: 20 altas con passkey por hora por conexión, configurable con `ALTAS_POR_HORA`. Error
-  `tope_altas` con el mensaje propuesto.
+- Tope (cambiado por la responsable el 4/12): 20 altas por conexión en 24 horas, con passkey y
+  también con solo mail; al llegar, no deja crear hasta 24 h después. Configurable con
+  `ALTAS_POR_DIA`. Error `tope_altas`: «Se han creado demasiadas cuentas seguidas. Volvé a
+  intentarlo en 24 hs.» (con tú, «Vuelve…»; texto de la responsable, en todos los idiomas).
 - Marca `regalale.huboCuenta` en el navegador: se pone al crear una cuenta, al entrar o al
   encontrar una sesión abierta. En un alta nueva viaja solo como `otraCuenta: true`. Con la
   marca, la cuenta queda con `bienvenida_pendiente`, y los regalos gratis se acreditan una sola

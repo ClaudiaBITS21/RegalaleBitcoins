@@ -524,7 +524,7 @@ export const pt: Dict = {
   'guardar.todaviaNo': 'Seu e-mail ainda não foi confirmado. Abra o link neste navegador e tente de novo.',
   'guardar.volver': 'Voltar',
   'guardar.demasiados': 'Foram muitas tentativas seguidas. Espere um pouco e tente de novo.',
-  'guardar.topeAltas': 'Muitas contas foram criadas desta conexão na última hora. Tente de novo daqui a pouco ou com os dados do celular.',
+  'guardar.topeAltas': 'Foram criadas contas demais seguidas. Tente de novo em 24 horas.',
   'bienvenida.pendiente': 'Para ativar seus presentes grátis, confirme seu e-mail: mandamos um link para {email}.',
   'bienvenida.reenviar': 'Mandar de novo',
   'bienvenida.reenviado': 'Pronto: mandamos de novo.',

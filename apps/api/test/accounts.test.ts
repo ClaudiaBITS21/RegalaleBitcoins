@@ -333,13 +333,19 @@ describe('Cuentas con passkey', () => {
     assert.equal(((await (await req('/api/cuenta/creditos', undefined, primera.cookie)).json()) as { regalos: { bienvenida: number } }).regalos.bienvenida, 5);
   });
 
-  it('aj-016: tope de altas con passkey por conexión', async () => {
-    app = createApp({ sql, chain, price, network: signet, accounts: { origins: [ORIGIN], publicUrl: ORIGIN, mailer: { send: async (m) => void mails.push(m) }, cookieSecure: true, signupsPerHour: 2 }, indexHtml: async () => INDEX_HTML });
+  it('aj-016: tope de altas por conexión en 24 horas, con passkey y con solo mail', async () => {
+    app = createApp({ sql, chain, price, network: signet, accounts: { origins: [ORIGIN], publicUrl: ORIGIN, mailer: { send: async (m) => void mails.push(m) }, cookieSecure: true, signupsPerDay: 2 }, indexHtml: async () => INDEX_HTML });
     assert.equal((await signUp('uno@example.com')).res.status, 201);
     assert.equal((await signUp('dos@example.com')).res.status, 201);
     const tercera = await signUp('tres@example.com');
     assert.equal(tercera.res.status, 429);
     assert.equal(((await tercera.res.json()) as { error: string }).error, 'tope_altas');
+    // Con solo mail, el mismo tope y el mismo mensaje.
+    assert.equal((await req('/api/cuenta/registro-mail', { email: 'm1@example.com' })).status, 202);
+    assert.equal((await req('/api/cuenta/registro-mail', { email: 'm2@example.com' })).status, 202);
+    const r3 = await req('/api/cuenta/registro-mail', { email: 'm3@example.com' });
+    assert.equal(r3.status, 429);
+    assert.equal(((await r3.json()) as { error: string }).error, 'tope_altas');
   });
 
   it('recupero avanzado: la clave de la billetera se guarda solo cifrada y solo con sesión', async () => {

@@ -522,7 +522,7 @@ export const es = {
   'guardar.todaviaNo': 'Todavía no se confirmó tu mail. Abrí el link en este navegador y probá de nuevo.',
   'guardar.volver': 'Volver',
   'guardar.demasiados': 'Hubo muchos intentos seguidos. Esperá un rato y probá de nuevo.',
-  'guardar.topeAltas': 'Desde esta conexión se crearon muchas cuentas en la última hora. Probá de nuevo en un rato o con los datos del celular.',
+  'guardar.topeAltas': 'Se han creado demasiadas cuentas seguidas. Volvé a intentarlo en 24 hs.',
   'bienvenida.pendiente': 'Para activar tus regalos gratis, confirmá tu mail: te mandamos un link a {email}.',
   'bienvenida.reenviar': 'Mandármelo de nuevo',
   'bienvenida.reenviado': 'Listo: te lo mandamos de nuevo.',
