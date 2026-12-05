@@ -86,6 +86,13 @@ for (const lang of ['es', ...PREFIXED_LANGS]) {
       }
       const added = social.og.filter(({ property }) => property === 'og:url' || property === 'og:locale:alternate');
       out = out.replace('<meta property="og:locale"', () => `${added.map(({ property, content }) => `<meta property="${property}" content="${esc(content)}" />`).join('\n    ')}\n    <meta property="og:locale"`);
+      // Lo mismo para X, que lee sus propias etiquetas (twitter:*) antes que las og:.
+      for (const [name, property] of [['twitter:title', 'og:title'], ['twitter:description', 'og:description'], ['twitter:image:alt', 'og:image:alt']]) {
+        const content = social.og.find((o) => o.property === property).content;
+        const re = new RegExp(`<meta name="${name}" content="[^"]*" />`);
+        if (!re.test(out)) throw new Error(`${path}: falta ${name} en la plantilla`);
+        out = out.replace(re, () => `<meta name="${name}" content="${esc(content)}" />`);
+      }
       for (const p of ['og:title', 'og:description', 'og:url', 'og:locale']) if (!out.includes(`<meta property="${p}" content="${esc(social.og.find((o) => o.property === p).content)}" />`)) throw new Error(`${path}: falta ${p}`);
     }
     const extra = [
