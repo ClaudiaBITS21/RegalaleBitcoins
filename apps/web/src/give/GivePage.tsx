@@ -1,3 +1,4 @@
+import { BienvenidaPendiente } from '../bienvenidaPendiente.tsx';
 import { deriveGift, deriveMultisigGift, editKeyHash, encodeGiftFragment, giftEditKey, sealCard, generateMasterMnemonic, getNetwork, type Equivale, type Lang, masterRootFromMnemonic, type Network, type RecoveryKey } from '@regalale/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { ApiFailure, api, type Credits } from '../api.ts';
@@ -517,6 +518,8 @@ export function GivePage() {
     body = (
       <div class="paso">
         <StepTitle>{t('regalar.sinCreditos.titulo')}</StepTitle>
+        {/* aj-016: si los regalos gratis esperan el mail, primero eso; los packs, después. */}
+        {credits?.bienvenidaPendiente === true && credits.email !== undefined && <BienvenidaPendiente email={credits.email} />}
         <p>{t('regalar.sinCreditos.texto')}</p>
         <a class="boton boton-primario" href="/precios">
           {t('regalar.sinCreditos.boton')}
