@@ -1079,7 +1079,7 @@ try {
   await giver.getByRole('heading', { name: 'Regalos que hiciste' }).waitFor({ timeout: 15_000 });
   await giver.getByRole('button', { name: 'Recuperar', exact: true }).first().click();
   const rec = giver.locator('.recuperar-comun');
-  await rec.getByText('Vuelve a tu billetera. Quien iba a recibirlo no recibe ningún aviso;', { exact: false }).waitFor({ timeout: 20_000 });
+  await rec.getByText(/^Los bitcoins vuelven a tu billetera\. A (Juli|quien iba a recibirlo) no le avisamos nada;/).waitFor({ timeout: 20_000 });
   await rec.getByLabel('Una dirección de tu billetera').fill(destination);
   await rec.getByText('Revisá estos tres tramos contra tu billetera.').waitFor();
   if ((await rec.locator('.tramo').allInnerTexts()).join('') !== destination.slice(0, 6) + destination.slice(Math.floor((destination.length - 6) / 2), Math.floor((destination.length - 6) / 2) + 6) + destination.slice(-6)) fail('los tres tramos no son inicio, medio y final');

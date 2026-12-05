@@ -48,7 +48,7 @@ export function RecuperarComun({ gift, master, network, nombre, onDone }: { read
           network={network}
           giftAddress={view.direccion}
           titulo={name === '' ? t('recuperar.tituloSinNombre') : t('recuperar.titulo', { nombre: name })}
-          intro={t('recuperar.texto')}
+          intro={name === '' ? t('recuperar.textoSinNombre') : t('recuperar.texto', { nombre: name })}
           etiqueta={t('recuperar.etiqueta')}
           onDone={setDestination}
         />

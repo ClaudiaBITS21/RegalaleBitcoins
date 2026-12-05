@@ -105,6 +105,9 @@ La web promete el recupero en `guardar.texto`, en `precios.fila.recupero` y en `
   reclamo de quien recibe, con «Revisá estos tres tramos contra tu billetera.».
 - En el recupero se muestra siempre cuánto vuelve, aunque el regalo no muestre su valor a quien
   lo recibe: lo ve quien lo regaló.
+- Línea de la pantalla de recuperar (responsable, 5/12): «Los bitcoins vuelven a tu billetera. A
+  {nombre} no le avisamos nada; si abre el link más adelante, va a ver que lo recuperaste.» (sin
+  nombre: «A quien iba a recibirlo…»).
 - `reclamo.estado.recuperado` **no se cambió**: espera la confirmación de la responsable.
 
 **aj-016**
