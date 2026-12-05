@@ -1,6 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
+import { HOME_SEASON } from './src/content/temporadaHome.ts';
 import { localizedPath, PREFIXED_LANGS, PUBLIC_PAGES, SITE } from './src/rutas.ts';
 
 const MAINNET = process.env.VITE_ALLOW_MAINNET === 'autorizado';
@@ -8,6 +9,8 @@ const MAINNET = process.env.VITE_ALLOW_MAINNET === 'autorizado';
 // Dirección pública para las vistas previas de links (og:image tiene que ser absoluta): en
 // mainnet, regalalebitcoin.com; en la red de prueba, su sitio de Firebase.
 process.env.VITE_PUBLIC_URL ??= MAINNET ? SITE : 'https://regalalebitcoins-signet.web.app';
+// La imagen de la vista previa sigue a la temporada de la home (og-navidad.jpg, og-reyes.jpg u og.jpg).
+process.env.VITE_OG_IMAGE = HOME_SEASON === null ? 'og.jpg' : `og-${HOME_SEASON}.jpg`;
 
 /**
  * Para los buscadores (handoff SEO, 2/12/2026): robots.txt y sitemap.xml según la red (la de
