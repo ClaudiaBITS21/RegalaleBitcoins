@@ -1130,6 +1130,14 @@ textarea {
   line-height: 0.98;
 }
 
+/* Navidad y Reyes (content/temporadaHome.ts): el saludo arriba del título, a mano. */
+.hero-temporada {
+  margin: 0 0 -6px;
+  font: 700 30px 'Caveat', cursive;
+  color: var(--blanco);
+  transform: rotate(-3deg);
+}
+
 .hero .bajada {
   margin: 0;
   font-size: 17px;
@@ -1720,6 +1728,12 @@ textarea {
     font-size: clamp(44px, 6vw, 76px);
     line-height: 0.95;
     letter-spacing: -0.025em;
+  }
+
+  .hero-temporada {
+    font-size: 40px;
+    margin-bottom: -12px;
+    transform-origin: left center;
   }
 
   .hero .bajada {

@@ -212,7 +212,8 @@ try {
 
   // ── Regalar: los 5 pasos, el código de recuperación, el pago y el reclamo del regalo nuevo ──
   await page.goto(`${BASE}/`);
-  await page.getByRole('link', { name: 'Regalar bitcoin' }).click();
+  // El botón grande de la home cambia con la temporada (Navidad, Reyes): se entra por el del encabezado.
+  await page.getByRole('link', { name: 'Regalar', exact: true }).filter({ visible: true }).first().click();
   await page.waitForURL('**/regalar');
   await page.getByRole('heading', { name: '¿Qué ocasión es?' }).waitFor();
   await shot('r1-ocasion');
