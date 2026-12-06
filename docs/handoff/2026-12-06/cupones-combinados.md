@@ -1,6 +1,6 @@
 # Handoff 6/12/2026: cupones combinados (descuento + regalos + listas)
 
-Estado: INTEGRADO (ver «Notas de la integración» al pie)
+Estado: INTEGRADO (commit 3fe19ca, #203; publicado con 7931dfa el 6/12/2026)
 
 Pedido de Rodolfo, 6/12/2026: **"Tengo que poder dar un descuento, más X cantidad de regalos, más X
 cantidad de listas en un solo cupón."** Hoy el cupón guarda una sola unidad (`da_unidad`:
