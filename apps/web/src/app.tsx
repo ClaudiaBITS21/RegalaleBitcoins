@@ -9,6 +9,7 @@ import { BuyPage } from './comprar.tsx';
 import { InvitationPage } from './invitacion.tsx';
 import { LinkPage } from './vincular.tsx';
 import { RefundPage } from './arrepentimiento.tsx';
+import { ConectorAutorizarPage } from './admin/ConectorAutorizar.tsx';
 import { ClaimPage } from './claim/ClaimPage.tsx';
 import { QueHagoPage } from './claim/QueHago.tsx';
 import { GivePage } from './give/GivePage.tsx';
@@ -121,6 +122,8 @@ export function App({ fixed }: { readonly fixed?: { readonly path: string; reado
         <GivePage />
       ) : /^\/admin\/?$/.test(path) ? (
         <AdminPage />
+      ) : /^\/admin\/conector\/?$/.test(path) ? (
+        <ConectorAutorizarPage />
       ) : /^\/cupones(\.html)?\/?$/.test(path) ? (
         <CuponesPage />
       ) : /^\/panel\/?$/.test(path) ? (

@@ -313,6 +313,8 @@ export interface AdminCoupon extends CouponView {
   readonly porProducto: Readonly<Record<string, number>>;
   /** Solo lo usa la cuenta con este mail; null = cualquiera. */
   readonly email: string | null;
+  /** Del admin o del conector de In House. */
+  readonly origen?: 'admin' | 'conector';
 }
 
 /** Un lote de cupones de un solo uso, con las mismas condiciones. */
@@ -338,6 +340,27 @@ export interface CouponTerms {
   readonly desde: string;
   readonly hasta: string;
   readonly nota: string;
+}
+
+/** Los topes del conector de In House (los cambia un admin). */
+export interface ConnectorLimits {
+  readonly descuento: number;
+  readonly productos: readonly string[];
+  readonly regalos: number;
+  readonly listas: number;
+  readonly dias: number;
+  readonly porDia: number;
+  readonly usos100: number;
+  readonly usos: number;
+}
+
+export interface AdminConnector {
+  readonly topes: ConnectorLimits;
+  readonly creadosHoy: number;
+  readonly productos: readonly string[];
+  /** La URL del conector (para agregarlo en Claude). */
+  readonly url: string;
+  readonly conexiones: readonly { readonly id: string; readonly email: string; readonly cliente: string; readonly creada: string; readonly ultimoUso: string | null; readonly revocada: string | null; readonly cupones: number }[];
 }
 
 /** Un pago del costo por servicio. */
@@ -398,6 +421,12 @@ export const api = {
   }) => post<{ codigo: string }>('/api/admin/cupones', c),
   adminCouponUses: (codigo: string, maxUsos: number) => post<{ maxUsos: number }>(`/api/admin/cupones/${encodeURIComponent(codigo)}/usos`, { maxUsos }),
   adminCouponActive: (codigo: string, activo: boolean) => post<{ activo: boolean }>(`/api/admin/cupones/${encodeURIComponent(codigo)}/activo`, { activo }),
+  // Conector de In House (handoff 6/12/2026).
+  connectorRequest: (id: string) => call<{ cliente: string; destino: string; conPasskey: boolean }>(`/api/cuenta/conector/pedido/${encodeURIComponent(id)}`),
+  connectorDecide: (id: string, aprobar: boolean) => post<{ redirect: string }>(`/api/cuenta/conector/pedido/${encodeURIComponent(id)}`, { aprobar }),
+  adminConnector: () => call<AdminConnector>('/api/admin/conector'),
+  adminConnectorLimits: (t: ConnectorLimits) => post<{ topes: ConnectorLimits }>('/api/admin/conector/topes', t),
+  adminConnectorRevoke: (id: string) => post<{ revocada: true }>(`/api/admin/conector/conexiones/${encodeURIComponent(id)}/revocar`, {}),
   adminReports: () =>
     call<{
       listas: Array<{

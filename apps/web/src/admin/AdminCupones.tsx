@@ -67,6 +67,7 @@ export function AdminCuponesPanel() {
                             <button type="button" class="admin-fila-boton" aria-expanded={open}>
                               <code>{c.codigo}</code>
                             </button>
+                            {c.origen === 'conector' && <span class="admin-etiqueta">In House</span>}
                           </td>
                           <td>{queDa(c)}</td>
                           <td>{c.email ?? 'Cualquiera'}</td>

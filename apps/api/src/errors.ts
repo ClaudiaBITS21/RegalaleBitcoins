@@ -20,6 +20,8 @@ export type ErrorCode =
   | 'cupon_de_un_uso'
   | 'usos_menos_que_usados'
   | 'cupon_usado'
+  | 'solo_admin'
+  | 'pedido_vencido'
   | 'cupon_creditos_usados'
   | 'cupon_descuento_usado'
   | 'cupon_agotado'

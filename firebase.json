@@ -22,6 +22,34 @@
           }
         },
         {
+          "source": "/.well-known/oauth-protected-resource/**",
+          "run": {
+            "serviceId": "regalalebitcoins-api-mainnet",
+            "region": "southamerica-east1"
+          }
+        },
+        {
+          "source": "/.well-known/oauth-protected-resource",
+          "run": {
+            "serviceId": "regalalebitcoins-api-mainnet",
+            "region": "southamerica-east1"
+          }
+        },
+        {
+          "source": "/.well-known/oauth-authorization-server/**",
+          "run": {
+            "serviceId": "regalalebitcoins-api-mainnet",
+            "region": "southamerica-east1"
+          }
+        },
+        {
+          "source": "/.well-known/openid-configuration/**",
+          "run": {
+            "serviceId": "regalalebitcoins-api-mainnet",
+            "region": "southamerica-east1"
+          }
+        },
+        {
           "source": "/r/**",
           "run": {
             "serviceId": "regalalebitcoins-api-mainnet",
@@ -200,7 +228,7 @@
           "destination": "/it/privacidad.html"
         },
         {
-          "regex": "^/(por-que|regalar|listas/nueva|precios|comparativa|empresas|exchange|sin-custodia|mediakit|privacidad|aporte|admin|panel|abrir|arrepentimiento|vincular|comprar)/?$",
+          "regex": "^/(por-que|regalar|listas/nueva|precios|comparativa|empresas|exchange|sin-custodia|mediakit|privacidad|aporte|admin|admin/conector|panel|abrir|arrepentimiento|vincular|comprar)/?$",
           "destination": "/app.html"
         },
         {
@@ -287,6 +315,34 @@
       "rewrites": [
         {
           "source": "/api/**",
+          "run": {
+            "serviceId": "regalalebitcoins-api",
+            "region": "southamerica-east1"
+          }
+        },
+        {
+          "source": "/.well-known/oauth-protected-resource/**",
+          "run": {
+            "serviceId": "regalalebitcoins-api",
+            "region": "southamerica-east1"
+          }
+        },
+        {
+          "source": "/.well-known/oauth-protected-resource",
+          "run": {
+            "serviceId": "regalalebitcoins-api",
+            "region": "southamerica-east1"
+          }
+        },
+        {
+          "source": "/.well-known/oauth-authorization-server/**",
+          "run": {
+            "serviceId": "regalalebitcoins-api",
+            "region": "southamerica-east1"
+          }
+        },
+        {
+          "source": "/.well-known/openid-configuration/**",
           "run": {
             "serviceId": "regalalebitcoins-api",
             "region": "southamerica-east1"
@@ -457,7 +513,7 @@
           "destination": "/it/privacidad.html"
         },
         {
-          "regex": "^/(por-que|regalar|listas/nueva|precios|comparativa|empresas|exchange|sin-custodia|mediakit|privacidad|aporte|admin|panel|abrir|arrepentimiento|vincular|comprar)/?$",
+          "regex": "^/(por-que|regalar|listas/nueva|precios|comparativa|empresas|exchange|sin-custodia|mediakit|privacidad|aporte|admin|admin/conector|panel|abrir|arrepentimiento|vincular|comprar)/?$",
           "destination": "/app.html"
         },
         {

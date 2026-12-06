@@ -45,6 +45,8 @@ export interface Coupon {
   readonly lote: string | null;
   /** El link corto: regalalebitcoin.com/c/K7M2P (5 caracteres, migración 030). */
   readonly corto: string;
+  /** De dónde salió: del admin o del conector de In House (migración 054). */
+  readonly origen: 'admin' | 'conector';
 }
 
 /** Letras y números, 4 a 24 (los de lote llevan prefijo y 8 al azar), sin distinguir mayúsculas. */
@@ -436,6 +438,7 @@ export function registerCouponRoutes(app: Hono, deps: { sql: Sql; adminEmails: r
           maxUsos: r.max_usos,
           activo: r.activo,
           nota: r.nota,
+          origen: r.origen,
           creadoPor: r.creado_por,
           creado: r.creado.toISOString(),
           email: r.email === null ? null : open(r.email),
