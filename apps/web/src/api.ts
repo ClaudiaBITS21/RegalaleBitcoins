@@ -381,6 +381,9 @@ export const api = {
   adminBatch: (id: string) => call<{ nombre: string; cupones: Array<{ codigo: string; email: string | null; usado: boolean }> }>(`/api/admin/cupones/lotes/${encodeURIComponent(id)}`),
   adminBatchActive: (id: string, activo: boolean) => post<{ activo: boolean }>(`/api/admin/cupones/lotes/${encodeURIComponent(id)}/activo`, { activo }),
   invitation: (codigo: string) => call<CouponView & { desde: string; paraUnMail: boolean }>(`/api/invitacion/${encodeURIComponent(codigo)}`),
+  /** La página para un medio (/medios/CODIGO): su cupón, sin contarlo como uso. 404 si no hay. */
+  mediaCoupon: (code: string) =>
+    call<{ codigo: string; corto: string; da: CouponCredits | null; hasta: string | null; maxUsos: number; conLogo: boolean }>(`/api/medios/${encodeURIComponent(code)}`),
   shortCoupon: (corto: string) => call<CouponView & { corto: string; desde: string; hasta: string | null; paraUnMail: boolean; conLogo: boolean }>(`/api/c/${encodeURIComponent(corto)}`),
   /** Pone o cambia (PNG en base64) o saca (null) el logo de quien promueve el cupón. Pide passkey. */
   adminCouponLogo: (codigo: string, imagen: string | null) => post<null>(`/api/admin/cupones/${encodeURIComponent(codigo)}/logo`, { imagen }),

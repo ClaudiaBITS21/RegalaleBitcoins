@@ -4100,6 +4100,30 @@ a.chip {
 .aviso-idioma a { font-weight: 700; }
 .aviso-idioma-cerrar { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; font-size: 1.2rem; cursor: pointer; padding: 4px 8px; }
 
+/* Propuesta para medios (/medios/CODIGO, 6/12/2026): las piezas del sitio, más lo propio. */
+.pagina-medios .medios-texto { max-width: 62ch; }
+.medios-mas { font-weight: 700; }
+.medios-tucodigo { margin-top: 18px; align-self: flex-start; width: fit-content; display: inline-flex; align-items: baseline; gap: 10px; padding: 8px 16px; border: 3px solid var(--tinta); border-radius: 999px; background: var(--blanco); color: var(--tinta); }
+.medios-tucodigo strong { font: 800 1.1rem var(--titulos); letter-spacing: 0.04em; }
+.medios .custodia-lista li strong { display: block; font-family: var(--titulos); }
+.medios-cupon { max-width: 520px; margin: 18px 0 8px; }
+.medios-logo-vacio { display: inline-flex; align-items: center; min-height: 40px; padding-right: 4px; font-weight: 700; font-size: 0.85rem; color: var(--suave); border-style: dashed; }
+.medios-subir { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0 18px; }
+.medios-cupos { display: flex; flex-wrap: wrap; gap: 6px; max-width: 520px; margin: 8px 0 4px; }
+.medios-cupos i { width: 14px; height: 14px; border-radius: 50%; background: var(--naranja); border: 2px solid var(--tinta); }
+.medios-cupos i:nth-child(4n + 2) { background: var(--amarillo); }
+.medios-cupos i:nth-child(4n + 3) { background: var(--rosa); }
+.medios-cupos i:nth-child(4n + 4) { background: var(--celeste); }
+.medios-link { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0 16px; }
+.medios-link code { padding: 10px 14px; border: 2px solid var(--tinta); border-radius: 12px; background: var(--papel); color: var(--tinta); overflow-wrap: anywhere; }
+.medios-episodio-et { font-weight: 700; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--suave); }
+.medios-episodio p { margin: 6px 0 0; }
+.medios-episodio u { overflow-wrap: anywhere; }
+.medios-pedidos { padding-left: 1.3em; max-width: 62ch; }
+.medios-pedidos li { margin-bottom: 8px; }
+.medios-trayecto { list-style: none; padding: 0; margin: 14px 0; border-left: 3px solid var(--naranja); }
+.medios-trayecto li { display: grid; grid-template-columns: 4.5em 1fr; gap: 10px; padding: 6px 0 10px 14px; }
+.medios-trayecto strong { font: 800 1.05rem var(--titulos); color: var(--marca-titulo); }
 /* Tres tramos de la dirección para comparar con la billetera (aj-015, 4/12/2026) */
 .direccion-tramos { word-break: break-all; }
 .direccion-tramos .tramo { color: var(--tinta); font-weight: 700; background: var(--crema); border-radius: 3px; padding: 0 2px; }

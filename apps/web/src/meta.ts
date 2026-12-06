@@ -47,6 +47,7 @@ export interface Head {
 export function headFor(pathname: string, t: (k: Key) => string, mainnet: boolean): Head {
   const kind = pageKind(pathname);
   if (kind.kind === 'no_existe') return { title: `${t('noEncontrada.titulo')} · ${BRAND}`, description: null, canonical: null, robots: 'noindex', alternates: [] };
+  if (kind.kind === 'privada' && /^\/medios(\/|$)/.test(pathname)) return { title: `${t('medios.ceja' as Key)} · ${BRAND}`, description: null, canonical: null, robots: 'noindex', alternates: [] };
   if (kind.kind === 'privada') return { title: BRAND, description: null, canonical: null, robots: 'noindex', alternates: [] };
   const k = SEO_KEY[kind.page];
   const name = t(`seo.${k}.titulo` as Key);

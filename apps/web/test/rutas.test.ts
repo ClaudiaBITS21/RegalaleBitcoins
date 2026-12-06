@@ -49,6 +49,9 @@ const SAMPLES = [
   '/c/K7M2P',
   '/invitacion/E2EINVITA',
   '/de/coincaex',
+  '/medios',
+  '/medios/PODCASTBTC',
+  '/medios/podcast-btc',
   '/no-existe',
   '/regalar/otra-cosa',
   '/r/corto',
@@ -143,5 +146,14 @@ describe('idioma en la dirección (SEO bloque 3, 2/12/2026)', () => {
     assert.equal(offeredLang(null, ['fr-FR'], false), null);
     assert.equal(offeredLang('es', ['en-US'], false), null);
     assert.equal(offeredLang(null, ['en-US'], true), null);
+  });
+});
+
+describe('propuesta para medios (6/12/2026)', () => {
+  it('no se indexa: es una página para mandar por link', () => {
+    assert.equal(pageKind('/medios/PODCASTBTC').kind, 'privada');
+    assert.equal(pageKind('/medios').kind, 'privada');
+    assert.equal(pageKind('/medios/ab').kind, 'no_existe');
+    assert.ok(!(PUBLIC_PAGES as readonly string[]).includes('/medios'));
   });
 });
