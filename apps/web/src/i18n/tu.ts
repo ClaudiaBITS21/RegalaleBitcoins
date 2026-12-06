@@ -34,7 +34,6 @@ export const tu: Partial<Record<Key, string>> = {
   'direccion.invalida': 'Esa dirección no es válida. Cópiala de nuevo desde tu billetera.',
   'direccion.otraRed': 'Esa dirección es de otra red de Bitcoin. Revisa en tu billetera que sea de la misma red que el regalo.',
   'direccion.noSoportada': 'Tu billetera te dio un tipo de dirección que no podemos usar. Pídele una nueva dirección de recepción.',
-  'direccion.revisa': 'Revisa en tu billetera que empiece con {inicio} y termine con {fin}.',
   'confirmar.titulo': 'Confirma',
   'confirmar.comisionAlta': 'La comisión supera USD 1. Si no tienes prisa, puedes esperar a que baje.',
   'confirmar.polvo': 'Con la comisión de hoy no queda nada para enviar. Prueba más tarde, cuando baje.',
@@ -396,4 +395,8 @@ export const tu: Partial<Record<Key, string>> = {
   'panel.palabras.texto': "Escribe las 12 palabras de tu código de recuperación para ver los links y las tarjetas de tus regalos. No salen de este navegador y no se guardan.",
   'comprar.arrepentimiento': "Si no usas ningún crédito, tienes 10 días para arrepentirte de esta compra: te devolvemos los mismos sats.",
   'arrep.aclaraRegalo': "¿Te arrepentiste de un regalo que todavía no abrieron? Eso es otra cosa: lo recuperas desde tu panel.",
+  'direccion.tramos': 'Revisa estos tres tramos contra tu billetera.',
+  'guardar.topeAltas': 'Se han creado demasiadas cuentas seguidas. Vuelve a intentarlo en 24 hs.',
+  'bienvenida.pendiente': 'Para activar tus regalos gratis, confirma tu mail: te mandamos un link a {email}.',
+  'bienvenida.reenviar': 'Mándamelo de nuevo',
 };

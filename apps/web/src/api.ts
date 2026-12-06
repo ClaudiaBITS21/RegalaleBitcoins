@@ -210,6 +210,9 @@ export interface Products {
 /** Saldo de créditos de la cuenta («Mi plan»). */
 export interface Credits {
   readonly cobroActivo: boolean;
+  /** aj-016: los regalos gratis esperan a que confirme su mail (va a ese mail). */
+  readonly bienvenidaPendiente?: boolean;
+  readonly email?: string;
   /** Los admins tienen todo activado y libre (API desde el 22/10). */
   readonly admin?: boolean;
   readonly puedeRegalar: boolean;
@@ -461,10 +464,11 @@ export const api = {
         body: JSON.stringify(gift),
       })
     ).id,
-  claim: (id: string, hex: string, modo: 'ahora' | 'esperar') =>
+  /** Con `recupero`, quien regaló lo recupera (aj-015): por la sesión o con la llave del regalo desvinculado. */
+  claim: (id: string, hex: string, modo: 'ahora' | 'esperar', recupero?: { readonly llave?: string }) =>
     call<{ txid: string; estado: GiftState }>(`/api/gifts/${encodeURIComponent(id)}/claim`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ hex, modo }),
+      body: JSON.stringify(recupero === undefined ? { hex, modo } : { hex, modo, recupero: true, ...(recupero.llave === undefined ? {} : { llave: recupero.llave }) }),
     }),
 };

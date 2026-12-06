@@ -22,6 +22,7 @@ import type { Key } from '../i18n/index.ts';
 import { Button, Layout, Notice, StepTitle, useI18n } from '../ui.tsx';
 import { RecoverWithWallet, RecoverySettings } from '../recupero/Recuperar.tsx';
 import { EditarRegalo } from './EditarRegalo.tsx';
+import { RecuperarComun } from '../recupero/RecuperarComun.tsx';
 import { syncGiftList } from './desvincular.ts';
 import { rememberMine } from '../misRegalos.ts';
 import { refreshPreviews } from './rehacerVistas.ts';
@@ -97,6 +98,7 @@ export function PanelPage() {
   const [reminder, setReminder] = useState<string | null>(null);
   // Recupero avanzado: el regalo que se está recuperando con la billetera propia (PSBT).
   const [recovering, setRecovering] = useState<string | null>(null);
+  const [recoveringCommon, setRecoveringCommon] = useState<string | null>(null);
   const [advancedAvailable, setAdvancedAvailable] = useState(false);
   const [copied, setCopied] = useState(false);
   // Link y palabras se copian por separado: nunca van en el mismo mensaje.
@@ -434,7 +436,7 @@ export function PanelPage() {
               const link = derived === null ? null : `${window.location.origin}/r/${g.id}#${encodeGiftFragment(derived.entropy)}`;
               const pending = g.estado === 'esperando' || g.estado === 'en_la_red' || g.estado === 'activo';
               const sats = g.sats !== null && g.sats !== '0' ? BigInt(g.sats) : g.satsEsperados !== null ? BigInt(g.satsEsperados) : null;
-              const expanded = open === g.id || reminder === g.id || card?.id === g.id || cardFailed === g.id || recovering === g.id || paying?.id === g.id || payFailed === g.id;
+              const expanded = open === g.id || reminder === g.id || card?.id === g.id || cardFailed === g.id || recovering === g.id || paying?.id === g.id || payFailed === g.id || recoveringCommon === g.id;
               return (
                 <li class={`regalo-item${expanded ? ' expandido' : ''}`} key={g.id}>
                   <GiftCardArt class="regalo-miniatura" occasion={g.ocasion} estilo={g.estilo} src={g.estilo === 'propia' ? `/api/gifts/${g.id}/imagen` : null} />
@@ -491,6 +493,19 @@ export function PanelPage() {
                       }}
                     >
                       {t(open === g.id ? 'panel.ocultar' : 'panel.verLink')}
+                    </Button>
+                  )}
+                  {/* aj-015 (4/12/2026): un regalo común que nadie abrió se recupera a una dirección nueva. */}
+                  {g.rutaRecupero == null && g.indice !== null && g.estado === 'activo' && network !== null && (
+                    <Button
+                      kind="contorno"
+                      disabled={busy}
+                      onClick={async () => {
+                        if (recoveringCommon === g.id) return setRecoveringCommon(null);
+                        if ((await unlock()) !== null) setRecoveringCommon(g.id);
+                      }}
+                    >
+                      {t(recoveringCommon === g.id ? 'panel.ocultar' : 'recuperar.boton')}
                     </Button>
                   )}
                   {g.rutaRecupero != null && g.indice !== null && g.estado === 'activo' && network !== null && (
@@ -584,6 +599,9 @@ export function PanelPage() {
                   )}
                   {recovering === g.id && master !== null && network !== null && (
                     <RecoverWithWallet gift={g} root={masterRoot(master)} network={network} onDone={() => void load()} />
+                  )}
+                  {recoveringCommon === g.id && master !== null && network !== null && (
+                    <RecuperarComun gift={g} master={master} network={network} nombre={g.para} onDone={() => void load()} />
                   )}
                   {editing === g.id && <EditarRegalo gift={g} master={master} onDone={() => void load()} />}
                   {discarding === g.id && (

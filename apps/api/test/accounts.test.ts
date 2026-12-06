@@ -1,3 +1,4 @@
+import { canonicalEmail, fillCanonicalHashes } from '../src/accounts.ts';
 import assert from 'node:assert/strict';
 import { createHash, generateKeyPairSync, randomBytes, sign } from 'node:crypto';
 import { after, before, beforeEach, describe, it } from 'node:test';
@@ -275,6 +276,76 @@ describe('Cuentas con passkey', () => {
     assert.equal(ok.status, 200);
     assert.equal((await req('/api/cuenta', undefined, cookieOf(ok))).status, 200);
     assert.equal((await req('/api/cuenta/link/canje', { token })).status, 401);
+  });
+
+  it('aj-016: la forma canónica del mail (sin +…, y en Gmail sin puntos y con googlemail)', () => {
+    assert.equal(canonicalEmail('juan+algo@gmail.com'), 'juan@gmail.com');
+    assert.equal(canonicalEmail('j.u.a.n@gmail.com'), 'juan@gmail.com');
+    assert.equal(canonicalEmail('juan@googlemail.com'), 'juan@gmail.com');
+    assert.equal(canonicalEmail('j.uan+x@googlemail.com'), 'juan@gmail.com');
+    assert.equal(canonicalEmail('ana+promo@example.com'), 'ana@example.com');
+    assert.equal(canonicalEmail('a.na@example.com'), 'a.na@example.com');
+  });
+
+  it('aj-016: las variantes de un mail ya registrado no crean otra cuenta ni dan regalos gratis', async () => {
+    assert.equal((await signUp('juan@gmail.com')).res.status, 201);
+    for (const v of ['juan+algo@gmail.com', 'j.u.a.n@gmail.com', 'juan@googlemail.com']) {
+      const r = await signUp(v);
+      assert.equal(r.res.status, 409, v);
+      assert.equal(((await r.res.json()) as { error: string }).error, 'cuenta_existente');
+    }
+    assert.equal((await signUp('ana@example.com')).res.status, 201);
+    assert.equal((await signUp('ana+x@example.com')).res.status, 409);
+    // Un mail realmente distinto, normal; y el alta por mail con una variante manda el link a la cuenta que ya existe.
+    assert.equal((await signUp('a.na@example.com')).res.status, 201);
+    assert.equal((await req('/api/cuenta/registro-mail', { email: 'juan+otro@gmail.com' })).status, 202);
+    assert.deepEqual(mails.map((m) => m.to), ['juan@gmail.com']);
+    assert.equal(Number((await sql`select count(*) as n from usuarios`)[0]?.n), 3);
+  });
+
+  it('aj-016: las cuentas de antes reciben su huella canónica al arrancar, sin unirse', async () => {
+    await signUp('pepe@gmail.com');
+    await signUp('p.epe.distinto@gmail.com');
+    await sql`update usuarios set email_canonica = null`;
+    assert.equal(await fillCanonicalHashes(sql), 2);
+    assert.equal(await fillCanonicalHashes(sql), 0);
+    assert.equal((await signUp('pe.pe@gmail.com')).res.status, 409);
+  });
+
+  it('aj-016: desde un navegador donde ya hubo una cuenta, los regalos gratis llegan al confirmar el mail', async () => {
+    const pk = new FakePasskey();
+    const res = await req('/api/cuenta/registro', { email: 'segunda@example.com', idioma: 'es', boveda: VAULT, credencial: pk.register(await challenge('registro')), otraCuenta: true });
+    assert.equal(res.status, 201);
+    const cookie = cookieOf(res);
+    const creditos = async () => ((await (await req('/api/cuenta/creditos', undefined, cookie)).json()) as { regalos: { bienvenida: number } }).regalos.bienvenida;
+    assert.equal(await creditos(), 0);
+    const token = /#acceso=([A-Za-z0-9_-]{43})/.exec(mails.at(-1)?.text ?? '')?.[1] as string;
+    assert.equal((await req('/api/cuenta/link/canje', { token })).status, 200);
+    assert.equal(await creditos(), 5);
+    // Una sola vez: otro link no vuelve a dar la bienvenida.
+    mails = [];
+    await req('/api/cuenta/link', { email: 'segunda@example.com' });
+    const token2 = /#acceso=([A-Za-z0-9_-]{43})/.exec(mails.at(-1)?.text ?? '')?.[1] as string;
+    assert.equal((await req('/api/cuenta/link/canje', { token: token2 })).status, 200);
+    assert.equal(await creditos(), 5);
+    // La primera cuenta de un navegador, como siempre: los regalos gratis enseguida.
+    const primera = await signUp('primera@example.com');
+    assert.equal(((await (await req('/api/cuenta/creditos', undefined, primera.cookie)).json()) as { regalos: { bienvenida: number } }).regalos.bienvenida, 5);
+  });
+
+  it('aj-016: tope de altas por conexión en 24 horas, con passkey y con solo mail', async () => {
+    app = createApp({ sql, chain, price, network: signet, accounts: { origins: [ORIGIN], publicUrl: ORIGIN, mailer: { send: async (m) => void mails.push(m) }, cookieSecure: true, signupsPerDay: 2 }, indexHtml: async () => INDEX_HTML });
+    assert.equal((await signUp('uno@example.com')).res.status, 201);
+    assert.equal((await signUp('dos@example.com')).res.status, 201);
+    const tercera = await signUp('tres@example.com');
+    assert.equal(tercera.res.status, 429);
+    assert.equal(((await tercera.res.json()) as { error: string }).error, 'tope_altas');
+    // Con solo mail, el mismo tope y el mismo mensaje.
+    assert.equal((await req('/api/cuenta/registro-mail', { email: 'm1@example.com' })).status, 202);
+    assert.equal((await req('/api/cuenta/registro-mail', { email: 'm2@example.com' })).status, 202);
+    const r3 = await req('/api/cuenta/registro-mail', { email: 'm3@example.com' });
+    assert.equal(r3.status, 429);
+    assert.equal(((await r3.json()) as { error: string }).error, 'tope_altas');
   });
 
   it('recupero avanzado: la clave de la billetera se guarda solo cifrada y solo con sesión', async () => {

@@ -1,3 +1,4 @@
+import { hadAccountHere } from './huboCuenta.ts';
 import { CoreError, deriveGift, generateMasterMnemonic, isValidMasterMnemonic, masterRootFromMnemonic, type Equivale, type Network, normalizeMnemonic, openGiftList, openVault, sealVault } from '@regalale/core';
 import { signupStats } from './origen.ts';
 import { ApiFailure, readJson } from './api.ts';
@@ -72,6 +73,8 @@ export interface AccountView {
   readonly credenciales: ReadonlyArray<{ id: string; prf: boolean }>;
   readonly proximoIndice: number;
   readonly regalos: readonly AccountGift[];
+  /** aj-016: los regalos gratis esperan a que confirme el mail. */
+  readonly bienvenidaPendiente?: boolean;
   /** Etapa D: la lista de regalos cifrada con la clave maestra (null si todavía no tiene). */
   readonly lista?: string | null;
   /** Cotización de hoy (null si no respondió). */
@@ -120,7 +123,7 @@ export const accountApi = {
   },
   sendLink: (email: string, destino?: 'exchange') => call<{ ok: boolean }>('/api/cuenta/link', { email, ...(destino === undefined ? {} : { destino }) }),
   /** Cuenta con solo el mail (quien regala con el código, sin passkey): manda el link para confirmarlo. */
-  registerMail: (email: string, idioma: string, destino?: 'exchange') => call<{ ok: boolean }>('/api/cuenta/registro-mail', { email, idioma, ...signupStats(), ...(destino === undefined ? {} : { destino }) }),
+  registerMail: (email: string, idioma: string, destino?: 'exchange') => call<{ ok: boolean }>('/api/cuenta/registro-mail', { email, idioma, ...signupStats(), ...otherAccount(), ...(destino === undefined ? {} : { destino }) }),
   /** ¿Hay una sesión iniciada? (por ejemplo, abrió el link del mail en otra pestaña). */
   signedIn: async () => (await call<{ abierta: boolean }>('/api/cuenta/sesion')).abierta,
   redeemLink: async (token: string) => {
@@ -167,6 +170,9 @@ export function accessErrorCode(key: Key): string {
   return GENERIC.has(key) && lastDetail !== null ? ` · código: ${lastDetail}` : '';
 }
 
+/** aj-016: si en este navegador ya hubo otra cuenta (solo sí o no; ver huboCuenta.ts). */
+const otherAccount = (): { otraCuenta?: true } => (hadAccountHere() ? { otraCuenta: true } : {});
+
 export function accessErrorKey(e: unknown): Key {
   lastDetail = detailOf(e);
   // Entró bien, pero la passkey dio otra clave que al crearla: pasa al usarla desde otro dispositivo
@@ -176,6 +182,7 @@ export function accessErrorKey(e: unknown): Key {
   if (e instanceof ApiFailure) {
     if (e.status === 0) return 'guardar.errorServidor';
     if (e.code === 'cuenta_existente') return 'guardar.yaExiste';
+    if (e.code === 'tope_altas') return 'guardar.topeAltas';
     if (e.status === 429) return 'guardar.demasiados';
     if (e.code === 'passkey_desconocida') return 'guardar.passkeyDesconocida';
     if (e.code === 'passkey_invalida') return 'guardar.passkeyInvalida';
@@ -209,7 +216,7 @@ export async function createAccess(email: string, lang: string): Promise<Unlocke
     vault = await sealVault(created.prf, master, created.credentialId);
     created.prf.fill(0);
   }
-  const res = await call<{ email: string }>('/api/cuenta/registro', { email, idioma: lang, boveda: vault, credencial: created.registration, ...signupStats() });
+  const res = await call<{ email: string }>('/api/cuenta/registro', { email, idioma: lang, boveda: vault, credencial: created.registration, ...signupStats(), ...otherAccount() });
   setSignedIn(true);
   return { email: res.email, master };
 }
