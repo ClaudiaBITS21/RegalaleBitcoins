@@ -42,9 +42,9 @@ su cuenta de Claude. El mismo conector se va a usar desde conversaciones con Cla
   vigencia, y si ya tiene logo. La imagen es opcional y queda para una segunda etapa (tendría que
   ir como contenido de imagen de MCP, PNG de menos de 100 KB; una URL no le sirve).
 - Sin avisos automáticos: consulta los usos al abrir el panel. **Solo totales.**
-- Volumen: 34 cupones de arranque (17 podcasts o canales con 2 cupones cada uno, "audiencia" y
-  "conductor", más 17 medios), hasta unos 100 medios en los próximos meses, y como mucho unos 20
-  cupones por día.
+- Volumen (estimación de In House): hoy 34 contactos, de los cuales 17 son podcasts o canales con
+  2 cupones cada uno ("audiencia" y "conductor"): 34 cupones de arranque. Hasta unos 100 medios en
+  los próximos meses, y como mucho unos 20 cupones por día.
 
 Antes de implementar, revisar la documentación vigente de conectores remotos de Claude y la
 especificación de autorización de MCP: lo de arriba es lo que informó In House, no lo verificamos.
