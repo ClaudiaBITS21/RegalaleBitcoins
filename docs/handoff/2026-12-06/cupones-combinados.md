@@ -1,5 +1,7 @@
 # Handoff 6/12/2026: cupones combinados (descuento + regalos + listas)
 
+Estado: PENDIENTE
+
 Pedido de Rodolfo, 6/12/2026: **"Tengo que poder dar un descuento, más X cantidad de regalos, más X
 cantidad de listas en un solo cupón."** Hoy el cupón guarda una sola unidad (`da_unidad`:
 `regalo` o `lista_otras`) con una cantidad, y el admin obliga a elegir entre "Regalos" y "Listas".
