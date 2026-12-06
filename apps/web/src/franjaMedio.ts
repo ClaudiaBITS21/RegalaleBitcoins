@@ -33,6 +33,8 @@ export function mediaCouponCode(saved: string | null, pending: string | null, no
 export interface MediaStrip {
   readonly nombre: string;
   readonly logo: string;
+  /** El sitio del medio (https), si lo cargaron: el nombre y el logo llevan ahí. */
+  readonly link: string | null;
   readonly codigo: string;
   readonly cupon: Parameters<typeof import('./cuponTexto.ts').couponText>[2];
 }
@@ -51,7 +53,7 @@ async function load(): Promise<MediaStrip | null> {
   try {
     const k = await api.invitation(codigo);
     if (k.socio == null || k.conLogo !== true || k.corto === undefined) return null;
-    return { nombre: k.socio, logo: `/api/c/${k.corto}/logo.png`, codigo: k.codigo, cupon: k };
+    return { nombre: k.socio, logo: `/api/c/${k.corto}/logo.png`, link: k.socioLink?.startsWith('https://') === true ? k.socioLink : null, codigo: k.codigo, cupon: k };
   } catch {
     // Agotado, vencido o sin conexión: sin franja.
     return null;

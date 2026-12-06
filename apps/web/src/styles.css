@@ -4144,3 +4144,5 @@ a.chip {
   .comparativa-tabla thead .comparativa-t, .comparativa-nos-nombre { font-size: 13px; }
   .comparativa-tabla td { padding: 10px 4px; }
 }
+.franja-medio a { color: inherit; }
+.franja-medio a strong { text-decoration: underline; text-underline-offset: 2px; }

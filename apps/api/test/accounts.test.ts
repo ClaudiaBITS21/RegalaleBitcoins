@@ -1270,11 +1270,14 @@ describe('Cuentas con passkey', () => {
     assert.equal(Number((await sql`select count(*) as n from cupon_usos`)[0]?.n), 0);
     // El nombre de quien lo promueve (franja «Te invita…»): lo pone el admin; lo ven las páginas del cupón.
     assert.equal((await req('/api/admin/cupones/PODCASTBTC/socio', { socio: 'x'.repeat(61) }, admin.cookie)).status, 400);
-    assert.equal((await req('/api/admin/cupones/PODCASTBTC/socio', { socio: ' Bitcoin Podcast ' }, admin.cookie)).status, 200);
+    assert.equal((await req('/api/admin/cupones/PODCASTBTC/socio', { socio: 'Bitcoin Podcast', link: 'http://podcast.example' }, admin.cookie)).status, 400);
+    assert.equal((await req('/api/admin/cupones/PODCASTBTC/socio', { socio: 'Bitcoin Podcast', link: 'javascript:alert(1)' }, admin.cookie)).status, 400);
+    assert.equal((await req('/api/admin/cupones/PODCASTBTC/socio', { socio: ' Bitcoin Podcast ', link: 'https://podcast.example/episodios' }, admin.cookie)).status, 200);
     assert.equal((await req('/api/admin/cupones/PODCASTBTC/socio', { socio: 'Otro' })).status, 401);
     const inv = (await (await req('/api/invitacion/PODCASTBTC')).json()) as { socio: string | null; corto: string; conLogo: boolean };
     assert.deepEqual([inv.socio, inv.corto, inv.conLogo], ['Bitcoin Podcast', m.corto, false]);
     assert.equal(((await (await req(`/api/c/${m.corto}`)).json()) as { socio: string | null }).socio, 'Bitcoin Podcast');
+    assert.equal(((await (await req('/api/invitacion/PODCASTBTC')).json()) as { socioLink: string | null }).socioLink, 'https://podcast.example/episodios');
     // Uno que no existe o mal escrito: 404 (la página muestra la oferta estándar).
     assert.equal((await req('/api/medios/NOEXISTE')).status, 404);
     assert.equal((await req('/api/medios/x')).status, 404);
