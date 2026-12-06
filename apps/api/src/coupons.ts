@@ -8,11 +8,12 @@ import { ApiError } from './errors.ts';
 import { parsePreview } from './share.ts';
 import { mailHash, open, seal } from './secreto.ts';
 
-// Cupones (handoff 2026-10-21, «cupones»). Un cupón da un descuento en planes, regalos o listas
-// gratis, o las dos cosas. Una vez por cuenta y uno por compra. El descuento se usa al comprar; los
-// regalos o listas gratis se canjean en «Mi plan» (o llegan con el pago, si el cupón trae las dos
-// cosas). Los créditos de un cupón no vencen (Rodolfo, 21/10) y, si tienen ocasión, solo sirven
-// para regalos de esa ocasión del catálogo. Crear, pausar o reactivar exige passkey y queda en
+// Cupones (handoff 2026-10-21, «cupones»; combinados desde el handoff del 6/12/2026). Un cupón da
+// un descuento en planes, regalos gratis y listas gratis, en cualquier combinación. Uno por compra
+// y una vez por cuenta en cada gestión: los créditos (regalos y listas) se toman una vez, al
+// canjear en «Mi plan» o al comprar con el cupón, y el descuento se usa una vez, en una compra.
+// Usar una no gasta la otra. La vigencia vale para las dos. Los créditos de un cupón no vencen
+// (Rodolfo, 21/10) y, si tienen ocasiones, solo sirven para regalos de alguna de ellas. Crear, pausar o reactivar exige passkey y queda en
 // registro_admin.
 
 type Tx = Sql | postgres.TransactionSql;
@@ -28,9 +29,10 @@ export interface Coupon {
   readonly codigo: string;
   readonly descuento: number | null;
   readonly productos: string[];
-  readonly da_unidad: 'regalo' | 'lista_otras' | null;
-  readonly da_cantidad: number | null;
-  readonly ocasion: string | null;
+  readonly da_regalos: number | null;
+  readonly da_listas: number | null;
+  /** Ocasiones del catálogo, ordenadas; vacío = cualquiera. */
+  readonly ocasiones: string[];
   readonly desde: Date;
   readonly hasta: Date | null;
   readonly max_usos: number;
@@ -86,20 +88,41 @@ export function discounted(price: bigint, percent: number): { sats: bigint; resi
   return { sats: price - resigned, resigned };
 }
 
-/** Usos que cuentan para el máximo: los confirmados y las reservas vigentes. */
+/** Las dos gestiones de un cupón: tomar los créditos y usar el descuento. */
+export type CouponUse = 'creditos' | 'descuento';
+
+/** ¿Trae regalos o listas gratis? */
+export const hasCredits = (c: Pick<Coupon, 'da_regalos' | 'da_listas'>): boolean => c.da_regalos !== null || c.da_listas !== null;
+
+/**
+ * Usos que cuentan para el máximo: personas (cuentas) con algún uso confirmado o reservado vigente.
+ * Una cuenta que hizo las dos gestiones ocupa un solo lugar.
+ */
 async function usesTaken(tx: Tx, code: string): Promise<number> {
   const [r] = await tx<{ n: string }[]>`
-    select count(*) as n from cupon_usos
+    select count(distinct usuario_id) as n from cupon_usos
     where cupon = ${code} and (estado = 'usado' or (estado = 'reservado' and creado > now() - make_interval(days => ${RESERVE_DAYS})))`;
   return Number(r?.n ?? 0);
 }
 
+/** Qué gestiones del cupón ya hizo la cuenta (usos confirmados o reservados). */
+export async function usesOf(tx: Tx, code: string, accountId: string): Promise<Set<CouponUse>> {
+  const rows = await tx<{ tipo: CouponUse }[]>`select tipo from cupon_usos where cupon = ${code} and usuario_id = ${accountId} and estado <> 'liberado'`;
+  return new Set(rows.map((r) => r.tipo));
+}
+
+/** Qué le queda del cupón a una cuenta: las gestiones que trae y que todavía no hizo. */
+export const leftFor = (c: Coupon, done: ReadonlySet<CouponUse>) => ({
+  creditos: hasCredits(c) && !done.has('creditos'),
+  descuento: c.descuento !== null && !done.has('descuento'),
+});
+
 /**
- * Busca el cupón y controla que se pueda usar ahora en esta cuenta. Libera antes las reservas
- * vencidas de pagos que no se confirmaron. Toma un candado por cupón: dos usos simultáneos no
- * pasan el máximo.
+ * Busca el cupón y controla que se pueda usar ahora en esta cuenta para la gestión pedida (sin
+ * gestión: para alguna de las que trae). Libera antes las reservas vencidas de pagos que no se
+ * confirmaron. Toma un candado por cupón: dos usos simultáneos no pasan el máximo.
  */
-export async function usableCoupon(tx: Tx, code: string, accountId: string): Promise<Coupon> {
+export async function usableCoupon(tx: Tx, code: string, accountId: string, tipo?: CouponUse): Promise<Coupon> {
   await tx`select pg_advisory_xact_lock(hashtext(${`cupon:${code}`}))`;
   await tx`
     update cupon_usos set estado = 'liberado'
@@ -115,9 +138,13 @@ export async function usableCoupon(tx: Tx, code: string, accountId: string): Pro
   const now = Date.now();
   if (c.desde.getTime() > now) throw new ApiError(409, 'cupon_no_empezo');
   if (c.hasta !== null && c.hasta.getTime() <= now) throw new ApiError(409, 'cupon_vencido');
-  const [own] = await tx`select 1 from cupon_usos where cupon = ${code} and usuario_id = ${accountId} and estado <> 'liberado'`;
-  if (own !== undefined) throw new ApiError(409, 'cupon_usado');
-  if ((await usesTaken(tx, code)) >= c.max_usos) throw new ApiError(409, 'cupon_agotado');
+  const done = await usesOf(tx, code, accountId);
+  const left = leftFor(c, done);
+  if (tipo === 'creditos' && hasCredits(c) && !left.creditos) throw new ApiError(409, 'cupon_creditos_usados');
+  if (tipo === 'descuento' && c.descuento !== null && !left.descuento) throw new ApiError(409, 'cupon_descuento_usado');
+  if (tipo === undefined && !left.creditos && !left.descuento) throw new ApiError(409, 'cupon_usado');
+  // Una cuenta que ya ocupa un lugar (por la otra gestión) no ocupa otro.
+  if (done.size === 0 && (await usesTaken(tx, code)) >= c.max_usos) throw new ApiError(409, 'cupon_agotado');
   return c;
 }
 
@@ -128,27 +155,45 @@ export function couponDiscount(c: Coupon, product: string): number {
   return c.descuento;
 }
 
-/** Acredita los regalos o listas gratis del cupón (si los trae). */
+/** Las ocasiones de un crédito, como se guardan en movimientos: «navidad,reyes»; null = cualquiera. */
+export const occasionKey = (ocasiones: readonly string[]): string | null => (ocasiones.length === 0 ? null : [...new Set(ocasiones)].sort().join(','));
+
+/** Acredita los regalos y las listas gratis del cupón (los que traiga), con sus ocasiones. */
 export async function grantCouponCredits(tx: Tx, c: Coupon, accountId: string): Promise<void> {
-  if (c.da_unidad === null || c.da_cantidad === null) return;
-  await tx`
-    insert into movimientos (usuario_id, tipo, unidad, cantidad, origen, referencia, ocasion)
-    values (${accountId}, 'otorgamiento', ${c.da_unidad}, ${c.da_cantidad}, 'codigo', ${c.codigo}, ${c.ocasion})`;
+  for (const [unidad, cantidad] of [['regalo', c.da_regalos], ['lista_otras', c.da_listas]] as const) {
+    if (cantidad === null) continue;
+    await tx`
+      insert into movimientos (usuario_id, tipo, unidad, cantidad, origen, referencia, ocasion)
+      values (${accountId}, 'otorgamiento', ${unidad}, ${cantidad}, 'codigo', ${c.codigo}, ${occasionKey(c.ocasiones)})`;
+  }
+}
+
+/** Registra el uso «créditos» de la cuenta y acredita. Si ya lo tenía, no hace nada. */
+export async function takeCouponCredits(tx: Tx, c: Coupon, accountId: string): Promise<boolean> {
+  if (!hasCredits(c)) return false;
+  const rows = await tx`
+    insert into cupon_usos (cupon, usuario_id, estado, usado, tipo) values (${c.codigo}, ${accountId}, 'usado', now(), 'creditos')
+    on conflict (cupon, usuario_id, tipo) where estado <> 'liberado' do nothing returning id`;
+  if (rows.length === 0) return false;
+  await grantCouponCredits(tx, c, accountId);
+  return true;
 }
 
 /**
- * Al confirmarse un pago con cupón: el uso reservado pasa a usado (aunque el cupón haya vencido en
- * el medio: el pago se creó con el cupón vigente) y se acreditan los créditos gratis que traiga.
+ * Al confirmarse un pago con cupón: el uso «descuento» reservado pasa a usado (aunque el cupón haya
+ * vencido en el medio: el pago se creó con el cupón vigente). Los créditos se acreditan al crear el
+ * pago; como respaldo, para los pagos creados antes de los cupones combinados, si la cuenta todavía
+ * no tomó los créditos del cupón, se toman acá.
  */
 export async function confirmCouponUse(tx: Tx, paymentId: string): Promise<void> {
   const [u] = await tx<{ cupon: string; usuario_id: string }[]>`
     update cupon_usos u set estado = 'usado', usado = now()
     where u.pago_id = ${paymentId} and u.estado <> 'usado'
-      and not exists (select 1 from cupon_usos o where o.cupon = u.cupon and o.usuario_id = u.usuario_id and o.id <> u.id and o.estado <> 'liberado')
+      and not exists (select 1 from cupon_usos o where o.cupon = u.cupon and o.usuario_id = u.usuario_id and o.tipo = u.tipo and o.id <> u.id and o.estado <> 'liberado')
     returning u.cupon, u.usuario_id`;
   if (u === undefined) return;
   const [c] = await tx<Coupon[]>`select * from cupones where codigo = ${u.cupon}`;
-  if (c !== undefined) await grantCouponCredits(tx, c, u.usuario_id);
+  if (c !== undefined) await takeCouponCredits(tx, c, u.usuario_id);
 }
 
 /**
@@ -177,6 +222,35 @@ export function parseLogo(value: unknown): Uint8Array {
   return data;
 }
 
+/**
+ * Los créditos que da un cupón, del pedido del admin: `{ regalos, listas, ocasiones }`. Acepta
+ * también la forma de antes, `{ unidad, cantidad, ocasion }`, mientras la web vieja siga publicada.
+ */
+export function creditsOf(da: Record<string, unknown>): { regalos: number | null; listas: number | null; ocasiones: string[] } {
+  const count = (v: unknown): number | null => {
+    if (v === null || v === undefined || v === 0) return null;
+    if (typeof v !== 'number' || !Number.isInteger(v) || v < 1 || v > 1000) throw new ApiError(400, 'pedido_invalido');
+    return v;
+  };
+  const occasions = (v: unknown): string[] => {
+    if (v === null || v === undefined) return [];
+    if (!Array.isArray(v) || v.length > COUPON_OCCASIONS.length || !v.every((o) => (COUPON_OCCASIONS as readonly unknown[]).includes(o))) throw new ApiError(400, 'pedido_invalido');
+    return [...new Set(v as string[])].sort();
+  };
+  if ('unidad' in da) {
+    if (da.unidad !== 'regalo' && da.unidad !== 'lista_otras') throw new ApiError(400, 'pedido_invalido');
+    const n = count(da.cantidad);
+    if (n === null) throw new ApiError(400, 'pedido_invalido');
+    const ocasiones = occasions(da.ocasion === null || da.ocasion === undefined ? [] : [da.ocasion]);
+    return da.unidad === 'regalo' ? { regalos: n, listas: null, ocasiones } : { regalos: null, listas: n, ocasiones };
+  }
+  const regalos = count(da.regalos);
+  const listas = count(da.listas);
+  const ocasiones = occasions(da.ocasiones);
+  if (ocasiones.length > 0 && regalos === null && listas === null) throw new ApiError(400, 'pedido_invalido');
+  return { regalos, listas, ocasiones };
+}
+
 /** Idiomas en que se puede compartir un cupón (la imagen y el texto de la vista previa). */
 export const COUPON_LANGS = ['es', 'en', 'pt', 'it'] as const;
 export type CouponLang = (typeof COUPON_LANGS)[number];
@@ -202,7 +276,7 @@ export const couponView = (c: Coupon) => ({
   codigo: c.codigo,
   descuento: c.descuento,
   productos: c.productos,
-  da: c.da_unidad === null ? null : { unidad: c.da_unidad, cantidad: c.da_cantidad, ocasion: c.ocasion },
+  da: hasCredits(c) ? { regalos: c.da_regalos, listas: c.da_listas, ocasiones: c.ocasiones } : null,
 });
 
 export function registerCouponRoutes(app: Hono, deps: { sql: Sql; adminEmails: readonly string[]; publicUrl: string }): void {
@@ -283,29 +357,32 @@ export function registerCouponRoutes(app: Hono, deps: { sql: Sql; adminEmails: r
     const b = await body(c);
     const code = codeOf(b.codigo);
     return sql.begin(async (tx) => {
-      const coupon = await usableCoupon(tx, code, account.id);
-      if (typeof b.producto !== 'string') return c.json(couponView(coupon));
+      const coupon = await usableCoupon(tx, code, account.id, typeof b.producto === 'string' ? 'descuento' : undefined);
+      const quedan = leftFor(coupon, await usesOf(tx, code, account.id));
+      if (typeof b.producto !== 'string') return c.json({ ...couponView(coupon), quedan });
       const percent = couponDiscount(coupon, b.producto);
       const [p] = await tx<{ precio_sats: string }[]>`select precio_sats from productos where codigo = ${b.producto} and activo`;
       if (p === undefined) throw new ApiError(422, 'producto_invalido');
       const { sats } = discounted(BigInt(p.precio_sats), percent);
-      return c.json({ ...couponView(coupon), precioOriginal: p.precio_sats, precio: sats.toString() });
+      return c.json({ ...couponView(coupon), quedan, precioOriginal: p.precio_sats, precio: sats.toString() });
     });
   });
 
-  /** Canjear en «Mi plan» un cupón que da regalos o listas gratis. */
+  /**
+   * Canjear en «Mi plan» los regalos o listas gratis de un cupón. Si además trae descuento, el
+   * descuento queda para una compra (es otra gestión).
+   */
   app.post('/api/cuenta/cupon', async (c) => {
     const account = await signedIn(c);
     const code = codeOf((await body(c)).codigo);
-    const coupon = await sql.begin(async (tx) => {
-      const found = await usableCoupon(tx, code, account.id);
-      // Un cupón con descuento se usa al comprar el plan (si además trae créditos, llegan con el pago).
-      if (found.descuento !== null) throw new ApiError(409, 'cupon_es_de_compra');
-      await tx`insert into cupon_usos (cupon, usuario_id, estado, usado) values (${code}, ${account.id}, 'usado', now())`;
-      await grantCouponCredits(tx, found, account.id);
-      return found;
+    const result = await sql.begin(async (tx) => {
+      const found = await usableCoupon(tx, code, account.id, 'creditos');
+      // Un cupón de solo descuento se usa al comprar.
+      if (!hasCredits(found)) throw new ApiError(409, 'cupon_es_de_compra');
+      await takeCouponCredits(tx, found, account.id);
+      return { coupon: found, quedan: leftFor(found, await usesOf(tx, code, account.id)) };
     });
-    return c.json(couponView(coupon), 201);
+    return c.json({ ...couponView(result.coupon), quedan: result.quedan, hasta: result.coupon.hasta?.toISOString() ?? null }, 201);
   });
 
   // ── Admin ──
@@ -321,7 +398,7 @@ export function registerCouponRoutes(app: Hono, deps: { sql: Sql; adminEmails: r
     const lotes = await sql<{ id: string; nombre: string; creado_por: string; creado: Date; total: string; activos: string; con_mail: string; usados: string; codigo: string }[]>`
       select l.id, l.nombre, l.creado_por, l.creado,
              count(k.*) as total, count(k.*) filter (where k.activo) as activos, count(k.email) as con_mail,
-             (select count(*) from cupon_usos u join cupones x on x.codigo = u.cupon where x.lote = l.id and u.estado = 'usado') as usados,
+             (select count(distinct (u.cupon, u.usuario_id)) from cupon_usos u join cupones x on x.codigo = u.cupon where x.lote = l.id and u.estado = 'usado') as usados,
              min(k.codigo) as codigo
       from cupon_lotes l join cupones k on k.lote = l.id
       group by l.id order by l.creado desc limit 200`;
@@ -333,6 +410,14 @@ export function registerCouponRoutes(app: Hono, deps: { sql: Sql; adminEmails: r
              count(*) filter (where estado = 'reservado' and creado > now() - make_interval(days => ${RESERVE_DAYS})) as reservados,
              coalesce(sum(resignado) filter (where estado = 'usado'), 0) as resignado
       from cupon_usos group by cupon, producto`;
+    // Un cupón combinado tiene dos usos por persona: los usos se cuentan por persona.
+    const people = await sql<{ cupon: string; usados: string; reservados: string }[]>`
+      select cupon,
+             count(distinct usuario_id) filter (where estado = 'usado') as usados,
+             count(distinct usuario_id) filter (where estado = 'reservado' and creado > now() - make_interval(days => ${RESERVE_DAYS})
+               and not exists (select 1 from cupon_usos o where o.cupon = u.cupon and o.usuario_id = u.usuario_id and o.estado = 'usado')) as reservados
+      from cupon_usos u group by cupon`;
+    const personas = new Map(people.map((p) => [p.cupon, { usados: Number(p.usados), reservados: Number(p.reservados) }]));
     return c.json({
       ocasiones: COUPON_OCCASIONS,
       productos: COUPON_PRODUCTS,
@@ -354,8 +439,8 @@ export function registerCouponRoutes(app: Hono, deps: { sql: Sql; adminEmails: r
           creadoPor: r.creado_por,
           creado: r.creado.toISOString(),
           email: r.email === null ? null : open(r.email),
-          usados: mine.reduce((a, u) => a + Number(u.usados), 0),
-          reservados: mine.reduce((a, u) => a + Number(u.reservados), 0),
+          usados: personas.get(r.codigo)?.usados ?? 0,
+          reservados: personas.get(r.codigo)?.reservados ?? 0,
           satsResignados: mine.reduce((a, u) => a + BigInt(u.resignado), 0n).toString(),
           porProducto: Object.fromEntries(mine.filter((u) => u.producto !== null && Number(u.usados) > 0).map((u) => [u.producto, Number(u.usados)])),
         };
@@ -387,12 +472,8 @@ export function registerCouponRoutes(app: Hono, deps: { sql: Sql; adminEmails: r
     const productos = Array.isArray(b.productos) ? b.productos : [];
     if (!productos.every((p) => (COUPON_PRODUCTS as readonly unknown[]).includes(p))) throw new ApiError(400, 'pedido_invalido');
     const da = b.da === null || b.da === undefined ? null : (b.da as Record<string, unknown>);
-    if (da !== null) {
-      if (da.unidad !== 'regalo' && da.unidad !== 'lista_otras') throw new ApiError(400, 'pedido_invalido');
-      if (typeof da.cantidad !== 'number' || !Number.isInteger(da.cantidad) || da.cantidad < 1 || da.cantidad > 1000) throw new ApiError(400, 'pedido_invalido');
-      if (da.ocasion !== null && da.ocasion !== undefined && !(COUPON_OCCASIONS as readonly unknown[]).includes(da.ocasion)) throw new ApiError(400, 'pedido_invalido');
-    }
-    if (descuento === null && da === null) throw new ApiError(400, 'pedido_invalido');
+    const credits = da === null ? { regalos: null, listas: null, ocasiones: [] } : creditsOf(da);
+    if (descuento === null && credits.regalos === null && credits.listas === null) throw new ApiError(400, 'pedido_invalido');
     const date = (v: unknown): Date | null => {
       if (v === null || v === undefined || v === '') return null;
       const d = typeof v === 'string' ? new Date(v) : null;
@@ -405,9 +486,9 @@ export function registerCouponRoutes(app: Hono, deps: { sql: Sql; adminEmails: r
     return {
       descuento: descuento as number | null,
       productos: productos as string[],
-      daUnidad: (da?.unidad as string | undefined) ?? null,
-      daCantidad: (da?.cantidad as number | undefined) ?? null,
-      ocasion: (da?.ocasion as string | undefined) ?? null,
+      daRegalos: credits.regalos,
+      daListas: credits.listas,
+      ocasiones: credits.ocasiones,
       desde,
       hasta,
       nota: typeof b.nota === 'string' ? b.nota.trim().slice(0, 300) : '',
@@ -415,8 +496,8 @@ export function registerCouponRoutes(app: Hono, deps: { sql: Sql; adminEmails: r
   };
   type Terms = ReturnType<typeof termsOf>;
   const insertCoupon = (tx: Tx, code: string, t: Terms, maxUsos: number, email: string | null, lote: string | null, by: string) => tx`
-    insert into cupones (codigo, descuento, productos, da_unidad, da_cantidad, ocasion, desde, hasta, max_usos, nota, creado_por, email, email_huella, lote)
-    values (${code}, ${t.descuento}, ${t.productos}, ${t.daUnidad}, ${t.daCantidad}, ${t.ocasion}, ${t.desde}, ${t.hasta}, ${maxUsos}, ${t.nota}, ${by}, ${email === null ? null : seal(email)}, ${email === null ? null : mailHash(email)}, ${lote})
+    insert into cupones (codigo, descuento, productos, da_regalos, da_listas, ocasiones, desde, hasta, max_usos, nota, creado_por, email, email_huella, lote)
+    values (${code}, ${t.descuento}, ${t.productos}, ${t.daRegalos}, ${t.daListas}, ${t.ocasiones}, ${t.desde}, ${t.hasta}, ${maxUsos}, ${t.nota}, ${by}, ${email === null ? null : seal(email)}, ${email === null ? null : mailHash(email)}, ${lote})
     on conflict (codigo) do nothing returning codigo`;
 
   /** Un cupón. Con `email`, solo lo usa esa cuenta (y una vez). */

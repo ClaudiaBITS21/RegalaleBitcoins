@@ -3,7 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { api, type Credits } from '../api.ts';
 import { redeemPendingCoupon } from '../cuponPendiente.ts';
 import { couponErrorKey } from '../comprar.tsx';
-import { occasionLabel } from '../content/occasions.ts';
+import { occasionKeyText } from '../cuponTexto.ts';
 import type { Key } from '../i18n/index.ts';
 import { Button, Notice, useI18n } from '../ui.tsx';
 
@@ -20,7 +20,7 @@ export function MyPlan() {
   const [credits, setCredits] = useState<Credits | null>(null);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<{ ok: true } | { error: Key } | null>(null);
+  const [result, setResult] = useState<{ ok: true; descuentoHasta?: string | null } | { error: Key } | null>(null);
   const load = () =>
     api
       .credits()
@@ -34,8 +34,9 @@ export function MyPlan() {
     setBusy(true);
     setResult(null);
     try {
-      await api.redeemCoupon(code.trim());
-      setResult({ ok: true });
+      const r = await api.redeemCoupon(code.trim());
+      // Un cupón que además trae descuento: el descuento queda para una compra.
+      setResult(r.quedan?.descuento === true ? { ok: true, descuentoHasta: r.hasta ?? null } : { ok: true });
       setCode('');
       await load();
     } catch (e) {
@@ -66,10 +67,10 @@ export function MyPlan() {
         {credits.regalos.pagos !== 0 && <li>{t('plan.pagos', { n: credits.regalos.pagos })}</li>}
         {(credits.listas.cumple > 0 || credits.listas.otras > 0) && <li>{t('plan.listas', { cumple: credits.listas.cumple, otras: credits.listas.otras })}</li>}
         {Object.entries(credits.regalos.porOcasion ?? {}).map(([o, n]) => (
-          <li key={`r-${o}`}>{t('plan.regalosOcasion', { ocasion: occasionLabel(o, lang), n })}</li>
+          <li key={`r-${o}`}>{t('plan.regalosOcasion', { ocasion: occasionKeyText(t, lang, o), n })}</li>
         ))}
         {Object.entries(credits.listas.porOcasion ?? {}).map(([o, n]) => (
-          <li key={`l-${o}`}>{t('plan.listasOcasion', { ocasion: occasionLabel(o, lang), n })}</li>
+          <li key={`l-${o}`}>{t('plan.listasOcasion', { ocasion: occasionKeyText(t, lang, o), n })}</li>
         ))}
       </ul>
       <form
@@ -86,7 +87,13 @@ export function MyPlan() {
         <Button type="submit" kind="contorno" disabled={busy || code.trim() === ''}>
           {t('plan.codigo.canjear')}
         </Button>
-        {result !== null && ('ok' in result ? <Notice kind="ok">{t('plan.codigo.listo')}</Notice> : <Notice kind="error">{t(result.error)}</Notice>)}
+        {result !== null && ('ok' in result ? (
+            <Notice kind="ok">
+              {t('plan.codigo.listo')}
+              {result.descuentoHasta !== undefined &&
+                ` ${result.descuentoHasta === null ? t('invitacion.descuentoQuedaSinFecha') : t('invitacion.descuentoQueda', { fecha: fecha(new Date(new Date(result.descuentoHasta).getTime() - 1).toISOString()) })}`}
+            </Notice>
+          ) : <Notice kind="error">{t(result.error)}</Notice>)}
       </form>
       <a href="/precios">{t('plan.verPrecios')}</a>
     </section>

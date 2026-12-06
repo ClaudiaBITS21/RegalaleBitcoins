@@ -897,7 +897,7 @@ describe('Cuentas con passkey', () => {
       return [r.status, ((await r.json()) as { error?: string }).error ?? null];
     };
     assert.deepEqual(await canje('navidad25', ana.cookie), [201, null]);
-    assert.deepEqual(await canje('NAVIDAD25', ana.cookie), [409, 'cupon_usado']);
+    assert.deepEqual(await canje('NAVIDAD25', ana.cookie), [409, 'cupon_creditos_usados']);
     assert.deepEqual(await canje('NOEXISTE', ana.cookie), [404, 'cupon_invalido']);
     assert.deepEqual(await canje('MITAD', ana.cookie), [409, 'cupon_es_de_compra']);
     assert.deepEqual((await creditos(ana.cookie)).regalos.porOcasion, { navidad: 3 });
@@ -937,6 +937,78 @@ describe('Cuentas con passkey', () => {
     await tasks.request('/api/tareas/difusiones', { method: 'POST', headers: { 'x-tarea-token': token } });
     const ca = await creditos(ana.cookie);
     assert.deepEqual([ca.regalos.porOcasion, ca.regalos.pagos], [{ navidad: 2 }, 10]);
+  });
+
+  it('cupones combinados: descuento, regalos y listas; una vez por gestión; varias ocasiones', async () => {
+    const admin = await signUp('admin@example.com');
+    const ana = await signUp('ana@example.com');
+    const beto = await signUp('beto@example.com');
+    const caro = await signUp('caro@example.com');
+    const cupon = async (b: Record<string, unknown>) => (await req('/api/admin/cupones', b, admin.cookie)).status;
+    const creditos = async (cookie: string) =>
+      (await (await req('/api/cuenta/creditos', undefined, cookie)).json()) as { regalos: { pagos: number; porOcasion: Record<string, number> }; listas: { otras: number; porOcasion: Record<string, number> } };
+    const canje = async (codigo: string, cookie: string) => {
+      const r = await req('/api/cuenta/cupon', { codigo }, cookie);
+      const j = (await r.json()) as { error?: string; quedan?: { creditos: boolean; descuento: boolean } };
+      return [r.status, j.error ?? j.quedan ?? null];
+    };
+    const pagar = async (codigo: string, cookie: string, producto = 'pack10') => {
+      const r = await req('/api/cuenta/pagos', { producto, cupon: codigo }, cookie);
+      return [r.status, ((await r.json()) as { error?: string; sats?: string }).error ?? null] as const;
+    };
+    await setPaymentKey(sql, signet, accountKeyText(masterRootFromMnemonic(MASTER), signet));
+    // Las tres cosas a la vez, para Navidad o Reyes; las ocasiones se guardan ordenadas.
+    assert.equal(await cupon({ codigo: 'TRIPLE', descuento: 21, productos: ['pack10'], da: { regalos: 5, listas: 1, ocasiones: ['reyes', 'navidad'] }, maxUsos: 2 }), 201);
+    assert.equal(await cupon({ codigo: 'MALO', da: { regalos: 0, listas: 0 }, maxUsos: 2 }), 400);
+    assert.equal(await cupon({ codigo: 'MALO', da: { regalos: 1, ocasiones: ['halloween'] }, maxUsos: 2 }), 400);
+    const vista = (await (await req('/api/cuenta/cupon/ver', { codigo: 'TRIPLE' }, ana.cookie)).json()) as Record<string, unknown>;
+    assert.deepEqual([vista.da, vista.quedan], [{ regalos: 5, listas: 1, ocasiones: ['navidad', 'reyes'] }, { creditos: true, descuento: true }]);
+    // Canjear los créditos y después comprar con el descuento.
+    assert.deepEqual(await canje('TRIPLE', ana.cookie), [201, { creditos: false, descuento: true }]);
+    assert.deepEqual(await canje('TRIPLE', ana.cookie), [409, 'cupon_creditos_usados']);
+    const ca = await creditos(ana.cookie);
+    assert.deepEqual([ca.regalos.porOcasion, ca.listas.porOcasion], [{ 'navidad,reyes': 5 }, { 'navidad,reyes': 1 }]);
+    assert.deepEqual(await pagar('TRIPLE', ana.cookie), [201, null]);
+    assert.deepEqual(await pagar('TRIPLE', ana.cookie), [409, 'cupon_descuento_usado']);
+    assert.deepEqual((await creditos(ana.cookie)).regalos.porOcasion, { 'navidad,reyes': 5 });
+    assert.equal(((await (await req('/api/cuenta/cupon/ver', { codigo: 'TRIPLE' }, ana.cookie)).json()) as { error: string }).error, 'cupon_usado');
+    // Comprar directo: los créditos llegan al crear el pago. Beto ocupa el segundo lugar.
+    assert.deepEqual(await pagar('TRIPLE', beto.cookie), [201, null]);
+    assert.deepEqual((await creditos(beto.cookie)).regalos.porOcasion, { 'navidad,reyes': 5 });
+    assert.deepEqual(await canje('TRIPLE', beto.cookie), [409, 'cupon_creditos_usados']);
+    // max_usos cuenta personas: con Ana y Beto, Caro ya no entra.
+    assert.deepEqual(await canje('TRIPLE', caro.cookie), [409, 'cupon_agotado']);
+    const admin1 = ((await (await req('/api/admin/cupones', undefined, admin.cookie)).json()) as { cupones: Array<{ codigo: string; usados: number; reservados: number }> }).cupones.find((c) => c.codigo === 'TRIPLE');
+    assert.deepEqual([admin1?.usados, admin1?.reservados], [2, 0]);
+    // Fuera de vigencia: ni créditos ni descuento.
+    assert.equal(await cupon({ codigo: 'FUTURO', descuento: 10, da: { regalos: 1 }, desde: '2099-01-01T03:00:00.000Z', maxUsos: 5 }), 201);
+    assert.deepEqual(await canje('FUTURO', caro.cookie), [409, 'cupon_no_empezo']);
+    assert.deepEqual(await pagar('FUTURO', caro.cookie), [409, 'cupon_no_empezo']);
+    // Cupón de solo listas con la forma de antes (la web vieja), y uno de regalos y listas sin descuento.
+    assert.equal(await cupon({ codigo: 'VIEJALISTA', da: { unidad: 'lista_otras', cantidad: 2, ocasion: 'cumple' }, maxUsos: 5 }), 201);
+    assert.deepEqual(await canje('VIEJALISTA', caro.cookie), [201, { creditos: false, descuento: false }]);
+    assert.deepEqual((await creditos(caro.cookie)).listas.porOcasion, { cumple: 2 });
+    // Migración: un cupón y créditos de antes, con una sola ocasión, siguen sirviendo.
+    const [migrado] = await sql<{ da_regalos: number | null; da_listas: number | null; ocasiones: string[] }[]>`select da_regalos, da_listas, ocasiones from cupones where codigo = 'VIEJALISTA'`;
+    assert.deepEqual([migrado?.da_regalos, migrado?.da_listas, migrado?.ocasiones], [null, 2, ['cumple']]);
+    // Consumo: el crédito de «Navidad o Reyes» paga un regalo de Reyes y uno de Navidad, no uno de cumpleaños.
+    assert.equal(await cupon({ codigo: 'SOLONAVI', da: { regalos: 1, ocasiones: ['navidad'] }, maxUsos: 5 }), 201);
+    assert.deepEqual(await canje('SOLONAVI', ana.cookie), [201, { creditos: false, descuento: false }]);
+    await setChargingActive(sql, true);
+    const token = 't'.repeat(40);
+    const tasks = createApp({ sql, chain, price, network: signet, tasksToken: token, accounts: { origins: [ORIGIN], publicUrl: ORIGIN, mailer: { send: async (m) => void mails.push(m) }, cookieSecure: true } });
+    const regalo = async (i: number, ocasion: string) => {
+      const g = deriveGift(masterRootFromMnemonic(MASTER), i, 'es', signet);
+      await req('/api/gifts', { direccion: g.address, idioma: 'es', ocasion, para: 'Tomi', mensaje: '', imagen: 1, moneda: 'SAT', monto: 30000, sats: '30000', indice: i }, ana.cookie);
+      funded.add(g.address);
+      await tasks.request('/api/tareas/difusiones', { method: 'POST', headers: { 'x-tarea-token': token } });
+      return (await creditos(ana.cookie)).regalos.porOcasion;
+    };
+    // Navidad usa primero el grupo más restringido (solo Navidad).
+    assert.deepEqual(await regalo(0, 'navidad'), { 'navidad,reyes': 5 });
+    assert.deepEqual(await regalo(1, 'reyes'), { 'navidad,reyes': 4 });
+    assert.deepEqual(await regalo(2, 'navidad'), { 'navidad,reyes': 3 });
+    assert.deepEqual(await regalo(3, 'cumple'), { 'navidad,reyes': 3 });
   });
 
   it('cupones para un mail y lotes: solo la cuenta de ese mail (aunque se cree después), CSV de mails, invitación pública', async () => {

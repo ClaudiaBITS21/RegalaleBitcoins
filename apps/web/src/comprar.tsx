@@ -2,6 +2,7 @@ import type { NetworkName } from '@regalale/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { clearPendingCoupon, pendingCoupon } from './cuponPendiente.ts';
 import { ApiFailure, api, type CouponView, type Purchase } from './api.ts';
+import { creditsParts, joinAnd } from './cuponTexto.ts';
 import { countEvent } from './eventos.ts';
 import { formatSats, formatUsdExact } from './format.ts';
 import { PayBox } from './give/PayBox.tsx';
@@ -33,6 +34,8 @@ export function couponErrorKey(e: unknown): Key {
     cupon_vencido: 'cupon.vencido',
     cupon_no_empezo: 'cupon.noEmpezo',
     cupon_usado: 'cupon.usado',
+    cupon_creditos_usados: 'cupon.creditosUsados',
+    cupon_descuento_usado: 'cupon.descuentoUsado',
     cupon_agotado: 'cupon.agotado',
     cupon_no_aplica: 'cupon.noAplica',
     cupon_es_de_canje: 'cupon.esDeCanje',
@@ -181,7 +184,13 @@ export function BuyPage({ testnet }: { testnet: boolean }) {
           <Button type="submit" kind="contorno" disabled={busy || code.trim() === ''}>
             {t('comprar.codigo.aplicar')}
           </Button>
-          {coupon !== null && coupon.descuento !== null && <Notice kind="ok">{t('comprar.codigo.aplicado', { codigo: coupon.codigo, descuento: coupon.descuento })}</Notice>}
+          {coupon !== null && coupon.descuento !== null && (
+            <Notice kind="ok">
+              {t('comprar.codigo.aplicado', { codigo: coupon.codigo, descuento: coupon.descuento })}
+              {/* Los regalos y listas del cupón que la cuenta todavía no tomó llegan con la compra. */}
+              {coupon.quedan?.creditos === true && coupon.da !== null && ` ${t('comprar.codigo.suma', { que: joinAnd(t, creditsParts(t, lang, coupon.da)) })}`}
+            </Notice>
+          )}
           {couponError !== null && <Notice kind="error">{t(couponError)}</Notice>}
         </form>
         <Button disabled={busy} onClick={() => void pay()}>

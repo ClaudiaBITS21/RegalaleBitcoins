@@ -188,8 +188,11 @@ export function couponPreviewText(k: Coupon, lang: CouponLang = 'es'): string {
   const w = COUPON_WORDS[lang];
   const parts: string[] = [];
   if (k.descuento !== null) parts.push(w.off(k.descuento));
-  if (k.da_unidad !== null && k.da_cantidad !== null) parts.push(k.da_unidad === 'regalo' ? w.gifts(k.da_cantidad) : w.lists(k.da_cantidad));
-  const what = parts.length === 0 ? w.none : parts.join(w.and).replace(/^./, (x) => x.toUpperCase());
+  if (k.da_regalos !== null) parts.push(w.gifts(k.da_regalos));
+  if (k.da_listas !== null) parts.push(w.lists(k.da_listas));
+  // Con tres partes: coma entre las primeras y la conjunción antes de la última.
+  const joined = parts.length <= 2 ? parts.join(w.and) : `${parts.slice(0, -1).join(', ')}${w.and}${parts[parts.length - 1]}`;
+  const what = parts.length === 0 ? w.none : joined.replace(/^./, (x) => x.toUpperCase());
   return `${what} ${w.tail}`;
 }
 

@@ -983,7 +983,7 @@ try {
   await shot2(giver, 'c3-arrepentimiento');
 
   // Invitación de un cupón para su mail: muestra qué da y, con la cuenta abierta, se suma.
-  await sql`insert into cupones (codigo, da_unidad, da_cantidad, max_usos, creado_por, email) values ('E2EINVITA', 'regalo', 2, 1, 'e2e', 'lupe.e2e@example.com') on conflict do nothing`;
+  await sql`insert into cupones (codigo, da_regalos, max_usos, creado_por, email) values ('E2EINVITA', 2, 1, 'e2e', 'lupe.e2e@example.com') on conflict do nothing`;
   await giver.goto(`${BASE}/invitacion/e2einvita`);
   await giver.getByText('Tu código E2EINVITA te da 2 regalos gratis.').waitFor({ timeout: 15_000 });
   await shot2(giver, 'i1-invitacion');
