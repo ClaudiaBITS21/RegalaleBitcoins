@@ -34,7 +34,6 @@ export const tu: Partial<Record<Key, string>> = {
   'direccion.invalida': 'Esa dirección no es válida. Cópiala de nuevo desde tu billetera.',
   'direccion.otraRed': 'Esa dirección es de otra red de Bitcoin. Revisa en tu billetera que sea de la misma red que el regalo.',
   'direccion.noSoportada': 'Tu billetera te dio un tipo de dirección que no podemos usar. Pídele una nueva dirección de recepción.',
-  'direccion.revisa': 'Revisa en tu billetera que empiece con {inicio} y termine con {fin}.',
   'confirmar.titulo': 'Confirma',
   'confirmar.comisionAlta': 'La comisión supera USD 1. Si no tienes prisa, puedes esperar a que baje.',
   'confirmar.polvo': 'Con la comisión de hoy no queda nada para enviar. Prueba más tarde, cuando baje.',
@@ -404,4 +403,8 @@ export const tu: Partial<Record<Key, string>> = {
   'medios.i-c': 'Si quieres que vaya a tu programa, dímelo en la respuesta.',
   'medios.c-p': 'Si te interesa, responde mi mensaje y te activo el código y tu pack.',
   'medios.i-p': 'Soy Rodo, referente de Bitcoin en Latinoamérica y orador. Puedo contar la historia detrás de Regálale Bitcoin o hablar de Bitcoin en la región.',
+  'direccion.tramos': 'Revisa estos tres tramos contra tu billetera.',
+  'guardar.topeAltas': 'Se han creado demasiadas cuentas seguidas. Vuelve a intentarlo en 24 hs.',
+  'bienvenida.pendiente': 'Para activar tus regalos gratis, confirma tu mail: te mandamos un link a {email}.',
+  'bienvenida.reenviar': 'Mándamelo de nuevo',
 };

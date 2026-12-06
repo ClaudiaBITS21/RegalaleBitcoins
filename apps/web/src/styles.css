@@ -4124,3 +4124,7 @@ a.chip {
 .medios-trayecto { list-style: none; padding: 0; margin: 14px 0; border-left: 3px solid var(--naranja); }
 .medios-trayecto li { display: grid; grid-template-columns: 4.5em 1fr; gap: 10px; padding: 6px 0 10px 14px; }
 .medios-trayecto strong { font: 800 1.05rem var(--titulos); color: var(--marca-titulo); }
+/* Tres tramos de la dirección para comparar con la billetera (aj-015, 4/12/2026) */
+.direccion-tramos { word-break: break-all; }
+.direccion-tramos .tramo { color: var(--tinta); font-weight: 700; background: var(--crema); border-radius: 3px; padding: 0 2px; }
+.direccion-tramos .tramo-resto { opacity: 0.45; }

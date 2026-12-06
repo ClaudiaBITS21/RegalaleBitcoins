@@ -38,6 +38,8 @@ export type ErrorCode =
   | 'transaccion_invalida'
   | 'fondos_cambiaron'
   | 'ya_reclamado'
+  | 'no_es_tuyo'
+  | 'tope_altas'
   | 'cadena_no_disponible'
   | 'difusion_rechazada'
   | 'regalo_existente'

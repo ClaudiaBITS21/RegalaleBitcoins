@@ -1,6 +1,5 @@
 import { type Destination, isCoreError, type Network, parseDestination } from '@regalale/core';
 import { useState } from 'preact/hooks';
-import { groupAddress } from '../format.ts';
 import type { Key } from '../i18n/index.ts';
 import { Button, Notice, StepTitle, useI18n } from '../ui.tsx';
 
@@ -18,10 +17,56 @@ function check(input: string, network: Network, giftAddress: string): { destinat
 }
 
 /**
- * La dirección del que recibe. Se valida y se pide comparar el principio y el final
- * con la billetera (protección contra malware que cambia lo copiado).
+ * La dirección resaltada en tres tramos, inicio, medio y final (aj-015, 4/12/2026): lo que hay que
+ * comparar con la billetera, contra el malware que cambia lo copiado. El resto, atenuado.
  */
-export function AddressStep({ network, giftAddress, onDone }: { network: Network; giftAddress: string; onDone: (d: Destination) => void }) {
+export function AddressTramos({ address }: { readonly address: string }) {
+  const n = 6;
+  if (address.length < n * 3 + 2) return <span>{address}</span>;
+  const mid = Math.floor((address.length - n) / 2);
+  const parts: Array<[string, boolean]> = [
+    [address.slice(0, n), true],
+    [address.slice(n, mid), false],
+    [address.slice(mid, mid + n), true],
+    [address.slice(mid + n, -n), false],
+    [address.slice(-n), true],
+  ];
+  return (
+    <>
+      {parts.map(([s, strong], i) =>
+        strong ? (
+          <strong key={i} class="tramo">
+            {s}
+          </strong>
+        ) : (
+          <span key={i} class="tramo-resto">
+            {s}
+          </span>
+        ),
+      )}
+    </>
+  );
+}
+
+/**
+ * La dirección del que recibe (o, en un recupero, la de quien regaló). Se valida y se pide
+ * comparar tres tramos con la billetera (protección contra malware que cambia lo copiado).
+ */
+export function AddressStep({
+  network,
+  giftAddress,
+  onDone,
+  titulo,
+  intro,
+  etiqueta,
+}: {
+  network: Network;
+  giftAddress: string;
+  onDone: (d: Destination) => void;
+  readonly titulo?: string;
+  readonly intro?: string;
+  readonly etiqueta?: string;
+}) {
   const { t } = useI18n();
   const [input, setInput] = useState('');
   const [blurred, setBlurred] = useState(false);
@@ -46,9 +91,10 @@ export function AddressStep({ network, giftAddress, onDone }: { network: Network
   const address = destination?.address ?? '';
   return (
     <div class="paso">
-      <StepTitle>{t('direccion.titulo')}</StepTitle>
+      <StepTitle>{titulo ?? t('direccion.titulo')}</StepTitle>
+      {intro !== undefined && <p class="texto-suave">{intro}</p>}
       <label class="campo">
-        <span>{t('direccion.etiqueta')}</span>
+        <span>{etiqueta ?? t('direccion.etiqueta')}</span>
         <div class="campo-con-boton">
           <input
             type="text"
@@ -74,8 +120,10 @@ export function AddressStep({ network, giftAddress, onDone }: { network: Network
       {destination !== null && (
         <>
           <div class="caja">
-            <p>{t('direccion.revisa', { inicio: groupAddress(address.slice(0, 8)), fin: groupAddress(address.slice(-8)) })}</p>
-            <p class="mono direccion-completa">{groupAddress(address)}</p>
+            <p>{t('direccion.tramos')}</p>
+            <p class="mono direccion-completa direccion-tramos">
+              <AddressTramos address={address} />
+            </p>
           </div>
           <label class="casilla">
             <input type="checkbox" checked={matches} onChange={(e) => setMatches((e.currentTarget as HTMLInputElement).checked)} />

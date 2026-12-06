@@ -41,6 +41,48 @@ export function normalizeEmail(value: unknown): string | null {
   return email;
 }
 
+/**
+ * La forma canónica de un mail, solo para comparar en las altas (aj-016, 4/12/2026): sin lo que va
+ * del «+» a la «@» en cualquier dominio; en Gmail, además sin puntos antes de la «@», y
+ * googlemail.com es gmail.com. La cuenta sigue usando el mail tal como se escribió.
+ */
+export function canonicalEmail(email: string): string {
+  const at = email.lastIndexOf('@');
+  let local = email.slice(0, at);
+  let domain = email.slice(at + 1);
+  const plus = local.indexOf('+');
+  if (plus >= 0) local = local.slice(0, plus);
+  if (domain === 'googlemail.com') domain = 'gmail.com';
+  if (domain === 'gmail.com') local = local.replace(/\./g, '');
+  return `${local}@${domain}`;
+}
+
+/** Huella de la forma canónica (la misma clave que la del mail, con otro prefijo). */
+export const canonicalHash = (email: string): Buffer => mailHash(`canonica:${canonicalEmail(email)}`);
+
+/**
+ * La cuenta que ya tiene ese mail o una variante (aj-016): la del mail exacto o, si no, alguna con la
+ * misma forma canónica. Solo para las altas.
+ */
+export async function findAccountForSignup(sql: Sql, email: string): Promise<Account | null> {
+  const exact = await findAccountByEmail(sql, email);
+  if (exact !== null) return exact;
+  const [r] = await sql<{ id: string; email: string; idioma: Lang }[]>`
+    select id, email, idioma from usuarios where email_canonica = ${canonicalHash(email)} order by creado limit 1`;
+  return r === undefined ? null : { id: r.id, email: open(r.email), lang: r.idioma };
+}
+
+/** Completa la huella canónica de las cuentas de antes (al arrancar; idempotente). No une ninguna. */
+export async function fillCanonicalHashes(sql: Sql): Promise<number> {
+  let n = 0;
+  for (const u of await sql<{ id: string; email: string }[]>`select id, email from usuarios where email_canonica is null`) {
+    const plain = u.email.startsWith('m1.') ? open(u.email) : u.email;
+    await sql`update usuarios set email_canonica = ${canonicalHash(plain)} where id = ${u.id} and email_canonica is null`;
+    n++;
+  }
+  return n;
+}
+
 export async function createChallenge(sql: Sql, kind: 'registro' | 'ingreso'): Promise<string> {
   const challenge = newToken();
   await sql`delete from desafios where expira < now()`;
@@ -63,10 +105,13 @@ export async function findAccountByEmail(sql: Sql, email: string): Promise<Accou
 
 export async function createAccount(
   sql: Sql,
-  a: { email: string; lang: Lang; credential: Omit<Credential, 'accountId'> | null; stats?: SignupStats },
+  a: { email: string; lang: Lang; credential: Omit<Credential, 'accountId'> | null; stats?: SignupStats; welcomeLater?: boolean },
 ): Promise<Account> {
   return sql.begin(async (tx) => {
-    const [u] = await tx<{ id: string }[]>`insert into usuarios (email, email_huella, idioma) values (${seal(a.email)}, ${mailHash(a.email)}, ${a.lang}) returning id`;
+    const later = a.welcomeLater === true;
+    const [u] = await tx<{ id: string }[]>`
+      insert into usuarios (email, email_huella, email_canonica, idioma, bienvenida_pendiente)
+      values (${seal(a.email)}, ${mailHash(a.email)}, ${canonicalHash(a.email)}, ${a.lang}, ${later}) returning id`;
     const id = (u as { id: string }).id;
     const c = a.credential;
     // Sin credencial: cuenta con solo el mail (quien regala con el código de 12 palabras).
@@ -75,7 +120,8 @@ export async function createAccount(
         insert into credenciales (id, usuario_id, clave_publica, alg, contador, boveda)
         values (${c.id}, ${id}, ${c.publicKey}, ${c.alg}, ${c.signCount}, ${c.vault})`;
     }
-    await grantWelcome(tx, id);
+    // aj-016: desde un navegador donde ya hubo otra cuenta, la bienvenida llega al confirmar el mail.
+    if (!later) await grantWelcome(tx, id);
     // Solo el contador estadístico (altas.ts): nada queda en la cuenta.
     if (a.stats !== undefined) await countSignup(tx, a.stats);
     return { id, email: a.email, lang: a.lang };
@@ -131,8 +177,15 @@ export async function redeemMailLink(sql: Sql, token: string): Promise<Account |
   const [r] = await sql<{ usuario_id: string }[]>`
     update enlaces set usado = now() where token_hash = ${hash(token)} and usado is null and expira > now() returning usuario_id`;
   if (r === undefined) return null;
-  const [u] = await sql<{ id: string; email: string; idioma: Lang }[]>`
-    update usuarios set verificado = coalesce(verificado, now()) where id = ${r.usuario_id} returning id, email, idioma`;
+  const u = await sql.begin(async (tx) => {
+    const [row] = await tx<{ id: string; email: string; idioma: Lang; pendiente: boolean }[]>`
+      update usuarios set verificado = coalesce(verificado, now()), bienvenida_pendiente = false
+      where id = ${r.usuario_id}
+      returning id, email, idioma, (select bienvenida_pendiente from usuarios where id = ${r.usuario_id}) as pendiente`;
+    // aj-016: la bienvenida que quedó esperando, al confirmar el mail (una sola vez).
+    if (row?.pendiente === true) await grantWelcome(tx, row.id);
+    return row;
+  });
   return u === undefined ? null : { id: u.id, email: open(u.email), lang: u.idioma };
 }
 

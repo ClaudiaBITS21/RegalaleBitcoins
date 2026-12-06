@@ -17,6 +17,7 @@ import { openedByRecipient } from './abierto.ts';
 import { AtesorarCorto } from './QueHago.tsx';
 import { FranjaRegalador, ResendStep, useOwnGift } from './FranjaRegalador.tsx';
 import type { MadeGift } from '../give/GivePage.tsx';
+import { RecuperarComun } from '../recupero/RecuperarComun.tsx';
 import { openGiftCard } from '../tarjeta.ts';
 import { ofTheObject } from '../equivale.ts';
 import { EquivaleBlock } from '../give/EquivaleBlock.tsx';
@@ -54,6 +55,7 @@ export function ClaimPage({ id }: { id: string }) {
   // Quien regaló, con su sesión abierta: ve su franja y no lo que es de quien recibe (1/12/2026).
   const own = useOwnGift(id);
   const [resending, setResending] = useState<MadeGift | null>(null);
+  const [recoverMaster, setRecoverMaster] = useState<string | null>(null);
 
   const load = async () => {
     setError(null);
@@ -139,10 +141,12 @@ export function ClaimPage({ id }: { id: string }) {
     body = <p class="texto-suave cargando">{t('reclamo.cargando')}</p>;
   } else if (step === 'regalo' && resending !== null) {
     body = <ResendStep gift={resending} />;
+  } else if (step === 'regalo' && recoverMaster !== null && own?.gift != null) {
+    body = <RecuperarComun gift={own.gift} master={recoverMaster} network={network} nombre={gift.para} onDone={() => void load()} />;
   } else if (step === 'regalo') {
     body = (
       <>
-        {own !== null && <FranjaRegalador own={own} gift={gift} network={network} onResend={setResending} />}
+        {own !== null && <FranjaRegalador own={own} gift={gift} network={network} onResend={setResending} onRecover={setRecoverMaster} />}
         <GiftCard gift={gift} giver={own !== null} frag={entropy === null ? null : encodeGiftFragment(entropy)} onReceive={() => go('palabras')} onReload={() => void load()} />
       </>
     );
