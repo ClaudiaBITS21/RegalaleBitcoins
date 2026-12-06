@@ -395,6 +395,7 @@ export const tu: Partial<Record<Key, string>> = {
   'panel.palabras.texto': "Escribe las 12 palabras de tu código de recuperación para ver los links y las tarjetas de tus regalos. No salen de este navegador y no se guardan.",
   'comprar.arrepentimiento': "Si no usas ningún crédito, tienes 10 días para arrepentirte de esta compra: te devolvemos los mismos sats.",
   'arrep.aclaraRegalo': "¿Te arrepentiste de un regalo que todavía no abrieron? Eso es otra cosa: lo recuperas desde tu panel.",
+  'medios.h1': 'Ayuda a tu audiencia a regalar bitcoin',
   'medios.bajada': 'Regálale Bitcoin es la mejor forma de regalar Bitcoin. Te proponemos que la pruebes y, si te convence, la compartas con un código propio.',
   'medios.v-h': 'Exclusivo para ti',
   'medios.v-p': 'Un pack Node de 10 Regalos y 1 Lista, sin costo. Para que lo uses antes de recomendarlo y, si quieres, abras un Regalo al aire.',

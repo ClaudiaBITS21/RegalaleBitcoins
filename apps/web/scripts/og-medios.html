@@ -14,7 +14,7 @@ h1 b { color: #fff; font-weight: 800; }
 p { margin: 22px 0 0; font: 500 30px/1.3 'DM Sans'; }
 .dominio { position: absolute; left: 80px; bottom: 70px; padding: 14px 28px; border-radius: 999px; background: #1a1530; color: #ffd23f; font: 700 28px 'DM Sans'; }
 .confeti { position: absolute; border-radius: 999px; }
-svg.dibujo { position: absolute; right: 40px; top: 95px; }
+svg.dibujo { position: absolute; right: 34px; top: 70px; }
 </style></head>
 <body>
   <span class="confeti" style="left:60px;top:60px;width:20px;height:20px;background:#ffd23f"></span>
@@ -29,30 +29,37 @@ svg.dibujo { position: absolute; right: 40px; top: 95px; }
 
   <div class="texto">
     <span class="ceja">Propuesta para tu programa</span>
-    <h1>Un regalo de bitcoin <b>para tu audiencia</b></h1>
+    <h1>Ayudá a tu audiencia <b>a regalar bitcoin</b></h1>
     <p>Con un código propio para tu podcast, canal o medio.</p>
   </div>
   <span class="dominio">regalalebitcoin.com</span>
 
-  <svg class="dibujo" width="430" height="440" viewBox="-30 0 430 440" fill="none" stroke="#1a1530" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
-    <!-- Micrófono de podcast -->
-    <g transform="translate(18 40)">
-      <rect x="20" y="0" width="84" height="150" rx="42" fill="#fff"/>
-      <path d="M20 60h84M20 86h84M20 112h84" stroke-width="5"/>
-      <path d="M2 100c0 44 26 72 60 72s60-28 60-72"/>
-      <path d="M62 172v58M28 232h68"/>
-      <path d="M-14 30c-8 16-8 40 0 56M-30 18c-14 26-14 58 0 82" stroke-width="6"/>
+  <svg class="dibujo" width="440" height="460" viewBox="0 0 440 460" fill="none" stroke="#1a1530" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Pantalla con el regalo adentro -->
+    <rect x="40" y="40" width="370" height="270" rx="26" fill="#fff"/>
+    <rect x="40" y="40" width="370" height="44" rx="22" fill="#1a1530"/>
+    <rect x="40" y="62" width="370" height="22" fill="#1a1530"/>
+    <circle cx="76" cy="62" r="8" fill="#ff5d8f" stroke="none"/>
+    <circle cx="102" cy="62" r="8" fill="#ffd23f" stroke="none"/>
+    <circle cx="128" cy="62" r="8" fill="#4cc9f0" stroke="none"/>
+    <path d="M190 330h70M225 310v20" />
+    <!-- El regalo, con la moneda asomando -->
+    <g transform="translate(150 112) scale(0.6)">
+      <path d="M60 4l-14 -18M125 0v-24M190 4l14 -18" stroke-width="7"/>
+      <circle cx="125" cy="62" r="50" fill="#ffd23f"/>
+      <circle cx="125" cy="62" r="37"/>
+      <path d="M114 40v44M114 40h15a11 11 0 0 1 0 22h-15M114 62h17a11 11 0 0 1 0 22h-17M118 33v7M127 33v7M118 84v7M127 84v7" stroke-width="6"/>
+      <rect x="22" y="118" width="206" height="56" rx="12" fill="#ff5d8f" transform="rotate(-7 125 146)"/>
+      <rect x="108" y="116" width="32" height="60" fill="#ffd23f" transform="rotate(-7 125 146)"/>
+      <rect x="38" y="184" width="176" height="96" rx="12" fill="#ff5d8f"/>
+      <rect x="110" y="184" width="32" height="96" fill="#ffd23f"/>
     </g>
-    <!-- Regalo con la moneda -->
-    <g transform="translate(150 70)">
-      <path d="M50 -8l-16 -22M118 -12v-28M186 -8l16 -22" stroke-width="6"/>
-      <circle cx="118" cy="52" r="56" fill="#ffd23f"/>
-      <circle cx="118" cy="52" r="42"/>
-      <path d="M106 28v48M106 28h17a12 12 0 0 1 0 24h-17M106 52h19a12 12 0 0 1 0 24h-19M111 20v8M121 20v8M111 76v8M121 76v8" stroke-width="6"/>
-      <rect x="8" y="122" width="220" height="62" rx="12" fill="#ff5d8f" transform="rotate(-8 118 153)"/>
-      <rect x="100" y="120" width="34" height="66" fill="#ffd23f" transform="rotate(-8 118 153)"/>
-      <rect x="26" y="196" width="190" height="150" rx="14" fill="#ff5d8f"/>
-      <rect x="104" y="196" width="34" height="150" fill="#ffd23f"/>
+    <!-- Micrófono chico -->
+    <g transform="translate(0 250) scale(0.62)">
+      <rect x="20" y="0" width="84" height="150" rx="42" fill="#fff"/>
+      <path d="M20 60h84M20 86h84M20 112h84" stroke-width="6"/>
+      <path d="M2 100c0 44 26 72 60 72s60-28 60-72" stroke-width="8"/>
+      <path d="M62 172v40M30 214h64" stroke-width="8"/>
     </g>
   </svg>
 </body></html>

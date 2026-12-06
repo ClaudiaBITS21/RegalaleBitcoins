@@ -1030,7 +1030,7 @@ try {
   await sql`insert into cupones (codigo, da_listas, max_usos, creado_por, hasta) values ('PODCASTE2E', 1, 50, 'e2e', '2099-01-07T03:00:00Z') on conflict do nothing`.catch(async () =>
     sql`insert into cupones (codigo, da_unidad, da_cantidad, max_usos, creado_por, hasta) values ('PODCASTE2E', 'lista_otras', 1, 50, 'e2e', '2099-01-07T03:00:00Z') on conflict do nothing`);
   await otraVisita.goto(`${BASE}/medios/podcaste2e`);
-  await otraVisita.getByRole('heading', { name: 'Un regalo de bitcoin para tu audiencia' }).waitFor({ timeout: 15_000 });
+  await otraVisita.getByRole('heading', { name: /^Ayud[aá] a tu audiencia a regalar bitcoin$/ }).waitFor({ timeout: 15_000 });
   await otraVisita.locator('.medios-link code').filter({ hasText: /regalalebitcoin\.com\/c\/[A-HJKMNP-Z2-9]{5}$/ }).waitFor({ timeout: 15_000 });
   if ((await otraVisita.locator('meta[name="robots"]').getAttribute('content')) !== 'noindex') fail('la propuesta para medios se indexa');
   await shot2(otraVisita, 'm1-medios');
