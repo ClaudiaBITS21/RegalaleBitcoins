@@ -1,4 +1,5 @@
 import { BusinessPage } from './empresas.tsx';
+import { MediaPage, mediaCode } from './medios.tsx';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { ExchangeAccountPage } from './exchangeCuenta.tsx';
 import { ComparisonPage } from './comparativa.tsx';
@@ -149,6 +150,8 @@ export function App({ fixed }: { readonly fixed?: { readonly path: string; reado
         <ComparisonPage testnet={!ALLOW_MAINNET} />
       ) : /^\/exchange\/?$/.test(path) ? (
         <ExchangeAccountPage testnet={!ALLOW_MAINNET} />
+      ) : /^\/medios(\/[A-Za-z0-9]{4,20})?\/?$/.test(path) ? (
+        <MediaPage testnet={!ALLOW_MAINNET} code={mediaCode(path)} />
       ) : /^\/empresas\/?$/.test(path) ? (
         <BusinessPage testnet={!ALLOW_MAINNET} />
       ) : /^\/sin-custodia\/?$/.test(path) ? (

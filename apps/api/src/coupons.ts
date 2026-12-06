@@ -324,6 +324,21 @@ export function registerCouponRoutes(app: Hono, deps: { sql: Sql; adminEmails: r
     return c.json({ ...couponView(k), corto: k.corto, desde: k.desde.toISOString(), hasta: k.hasta?.toISOString() ?? null, paraUnMail: k.email !== null, conLogo: logo !== undefined });
   });
 
+  /**
+   * La página de propuesta para un medio (/medios/CODIGO, encargo del 6/12/2026): qué da su cupón,
+   * para cuántas cuentas y hasta cuándo, y si tiene su logo. Solo lee: abrirla no cuenta como uso.
+   * Un código que no existe, que no está activo o que es para un mail: 404 (la página muestra la
+   * oferta estándar).
+   */
+  app.get('/api/medios/:codigo', async (c) => {
+    const code = normalizeCode(c.req.param('codigo'));
+    const [k] = code === null ? [] : await sql<Coupon[]>`select * from cupones where codigo = ${code}`;
+    if (k === undefined || !k.activo || k.email !== null || (k.hasta !== null && k.hasta.getTime() <= Date.now())) throw new ApiError(404, 'cupon_invalido');
+    const [logo] = await sql`select 1 from cupones_logos where codigo = ${k.codigo}`;
+    c.header('cache-control', 'no-store');
+    return c.json({ codigo: k.codigo, corto: k.corto, da: couponView(k).da, hasta: k.hasta?.toISOString() ?? null, maxUsos: k.max_usos, conLogo: logo !== undefined });
+  });
+
   /** El logo de quien promueve el cupón (PNG con transparencia). */
   app.get('/api/c/:corto/logo.png', async (c) => {
     const corto = normalizeShortCode(c.req.param('corto'));

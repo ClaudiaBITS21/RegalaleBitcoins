@@ -21,7 +21,9 @@ listenForInstall();
 if (ALLOW_MAINNET && (window.location.hostname === 'regalalebitcoins.web.app' || window.location.hostname === 'regalalebitcoins.firebaseapp.com')) {
   window.location.replace(`https://regalalebitcoin.com${window.location.pathname}${window.location.search}${window.location.hash}`);
 } else {
-  captureOrigin();
+  // La propuesta para medios la abre el medio, no su audiencia: no fija el origen ni cuenta la visita.
+  const medios = /^\/medios(\/|$)/.test(window.location.pathname);
+  if (!medios) captureOrigin();
   // El link de un exchange (/de/<slug>) ya quedó anotado como origen: se ve la home de siempre.
   if (/^\/de\/[a-z0-9-]{1,32}\/?$/.test(window.location.pathname)) window.history.replaceState(null, '', `/${window.location.search}`);
   // Una página pública en castellano, para quien eligió otro idioma (o llegó con ?l=en): su versión.
@@ -30,7 +32,7 @@ if (ALLOW_MAINNET && (window.location.hostname === 'regalalebitcoins.web.app' ||
     window.location.replace(`${destino}${window.location.hash}`);
   } else {
     // El panel de administración no es una visita a contar.
-    if (!/^\/(admin|cupones)/.test(window.location.pathname)) countEvent('visita');
+    if (!medios && !/^\/(admin|cupones)/.test(window.location.pathname)) countEvent('visita');
     // Los links a páginas públicas llevan al idioma de la visita (los componentes los escriben en castellano).
     const keepLang = (e: MouseEvent) => {
       const a = (e.target as Element | null)?.closest?.('a[href^="/"]');

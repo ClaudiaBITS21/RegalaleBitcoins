@@ -396,4 +396,12 @@ export const tu: Partial<Record<Key, string>> = {
   'panel.palabras.texto': "Escribe las 12 palabras de tu código de recuperación para ver los links y las tarjetas de tus regalos. No salen de este navegador y no se guardan.",
   'comprar.arrepentimiento': "Si no usas ningún crédito, tienes 10 días para arrepentirte de esta compra: te devolvemos los mismos sats.",
   'arrep.aclaraRegalo': "¿Te arrepentiste de un regalo que todavía no abrieron? Eso es otra cosa: lo recuperas desde tu panel.",
+  'medios.bajada': 'Regálale Bitcoin es la mejor forma de regalar Bitcoin. Te proponemos que la pruebes y, si te convence, la compartas con un código propio.',
+  'medios.v-h': 'Exclusivo para ti',
+  'medios.v-p': 'Un pack Node de 10 Regalos y 1 Lista, sin costo. Para que lo uses antes de recomendarlo y, si quieres, abras un Regalo al aire.',
+  'medios.l-h': 'El link que compartes',
+  'medios.e-1': 'Regala bitcoin estas fiestas con Regálale Bitcoin:',
+  'medios.i-c': 'Si quieres que vaya a tu programa, dímelo en la respuesta.',
+  'medios.c-p': 'Si te interesa, responde mi mensaje y te activo el código y tu pack.',
+  'medios.i-p': 'Soy Rodo, referente de Bitcoin en Latinoamérica y orador. Puedo contar la historia detrás de Regálale Bitcoin o hablar de Bitcoin en la región.',
 };

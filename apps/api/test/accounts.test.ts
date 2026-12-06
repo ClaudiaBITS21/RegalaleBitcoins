@@ -1059,6 +1059,24 @@ describe('Cuentas con passkey', () => {
     assert.equal((await req(`/api/invitacion/${zoeCode}`)).status, 404);
   });
 
+  it('página para medios: lee el cupón del medio sin contarlo como uso', async () => {
+    const admin = await signUp('admin@example.com');
+    assert.equal((await req('/api/admin/cupones', { codigo: 'PODCASTBTC', da: { unidad: 'lista_otras', cantidad: 1 }, hasta: '2099-01-07T03:00:00.000Z', maxUsos: 50 }, admin.cookie)).status, 201);
+    const r = await req('/api/medios/podcastbtc');
+    assert.equal(r.status, 200);
+    const m = (await r.json()) as { codigo: string; corto: string; da: { listas: number | null }; hasta: string; maxUsos: number; conLogo: boolean };
+    assert.equal(m.codigo, 'PODCASTBTC');
+    assert.match(m.corto, /^[A-HJKMNP-Z2-9]{5}$/);
+    assert.equal(m.da.listas, 1);
+    assert.equal(m.maxUsos, 50);
+    assert.equal(m.hasta, '2099-01-07T03:00:00.000Z');
+    assert.equal(m.conLogo, false);
+    assert.equal(Number((await sql`select count(*) as n from cupon_usos`)[0]?.n), 0);
+    // Uno que no existe o mal escrito: 404 (la página muestra la oferta estándar).
+    assert.equal((await req('/api/medios/NOEXISTE')).status, 404);
+    assert.equal((await req('/api/medios/x')).status, 404);
+  });
+
   it('link corto de un cupón: /c/K7M2P muestra el cupón, con su imagen en la vista previa', async () => {
     const admin = await signUp('admin@example.com');
     assert.equal((await req('/api/admin/cupones', { codigo: 'LABC2026HODL21', descuento: 21, hasta: '2099-12-01T03:00:00.000Z', maxUsos: 50 }, admin.cookie)).status, 201);

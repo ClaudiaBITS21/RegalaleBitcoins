@@ -14,6 +14,8 @@ const PRIVATE_PATTERNS = [
   /^\/c\/[A-HJKMNP-Za-hjkmnp-z2-9]{5}$/,
   /^\/invitacion\/[A-Za-z0-9]{4,24}$/,
   /^\/de\/[a-z0-9-]{1,32}$/,
+  // Propuesta para medios (6/12/2026): para mandar por link, no para buscadores.
+  /^\/medios(\/[A-Za-z0-9]{4,20})?$/,
 ];
 
 const trim = (path: string): string => (path.length > 1 ? path.replace(/\/+$/, '') : path) || '/';

@@ -1026,6 +1026,14 @@ try {
   if ((await otraVisita.locator('meta[name="robots"]').getAttribute('content')) !== 'noindex') fail('la red de prueba no lleva noindex');
   await otraVisita.goto(`${BASE}/no-existe`);
   await otraVisita.getByRole('heading', { name: 'No encontramos esta página' }).waitFor({ timeout: 15_000 });
+  // Propuesta para medios (6/12/2026): con el cupón del medio, sus datos reales; noindex.
+  await sql`insert into cupones (codigo, da_listas, max_usos, creado_por, hasta) values ('PODCASTE2E', 1, 50, 'e2e', '2099-01-07T03:00:00Z') on conflict do nothing`.catch(async () =>
+    sql`insert into cupones (codigo, da_unidad, da_cantidad, max_usos, creado_por, hasta) values ('PODCASTE2E', 'lista_otras', 1, 50, 'e2e', '2099-01-07T03:00:00Z') on conflict do nothing`);
+  await otraVisita.goto(`${BASE}/medios/podcaste2e`);
+  await otraVisita.getByRole('heading', { name: 'Un regalo de bitcoin para tu audiencia' }).waitFor({ timeout: 15_000 });
+  await otraVisita.locator('.medios-link code').filter({ hasText: /regalalebitcoin\.com\/c\/[A-HJKMNP-Z2-9]{5}$/ }).waitFor({ timeout: 15_000 });
+  if ((await otraVisita.locator('meta[name="robots"]').getAttribute('content')) !== 'noindex') fail('la propuesta para medios se indexa');
+  await shot2(otraVisita, 'm1-medios');
   // La cuenta del exchange: sin sesión pide solo el mail (sin passkey); con sesión, sus datos y la vista previa.
   await otraVisita.goto(`${BASE}/exchange`);
   await otraVisita.getByLabel('El mail de tu empresa').waitFor({ timeout: 15_000 });
@@ -1127,6 +1135,7 @@ try {
   console.log('OK: invitación con cupón para un mail: muestra qué da y se suma a la cuenta.');
   console.log('OK: exchange que invita: franja solo en sus países y con su link aprobado; un slug desconocido no muestra nada.');
   console.log('OK: buscadores: título y descripción por página, noindex en la red de prueba, página de 404.');
+  console.log('OK: propuesta para medios: datos del cupón real, link corto, noindex.');
   console.log('OK: «Vendelos»: pregunta obligatoria antes de pagar, respuesta cifrada en la tarjeta, bloque Sí/No/«Te invita» solo con plus y en sus países; vista previa en el panel.');
   console.log(`Capturas en ${SHOTS}`);
 } finally {
