@@ -35,12 +35,14 @@ export async function redeemPendingCoupon(): Promise<boolean> {
   const code = pendingCoupon();
   if (code === null) return false;
   try {
-    await api.redeemCoupon(code);
-    clearPendingCoupon();
+    const r = await api.redeemCoupon(code);
+    // Si además trae descuento, queda guardado para la compra.
+    if (r.quedan?.descuento !== true) clearPendingCoupon();
     return true;
   } catch (e) {
-    // De descuento: se usa al comprar. Sin sesión o sin conexión: se intenta la próxima vez.
-    const keep = e instanceof ApiFailure && (e.code === 'cupon_es_de_compra' || e.status === 401 || e.status === 0);
+    // De descuento (o con los créditos ya tomados y el descuento sin usar): se usa al comprar. Sin
+    // sesión o sin conexión: se intenta la próxima vez.
+    const keep = e instanceof ApiFailure && (e.code === 'cupon_es_de_compra' || e.code === 'cupon_creditos_usados' || e.status === 401 || e.status === 0);
     if (!keep) clearPendingCoupon();
     return false;
   }

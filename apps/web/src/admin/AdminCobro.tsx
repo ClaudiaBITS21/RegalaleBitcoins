@@ -360,7 +360,7 @@ export const ORIGENES: Readonly<Record<string, string>> = { bienvenida: 'bienven
 export function AccountCard({ cuenta: c, lang }: { cuenta: AdminAccount; lang: string }) {
   const si = (v: boolean | undefined) => (v === true ? 'Sí' : 'No');
   const porOcasion = (m: Readonly<Record<string, number>> | undefined) =>
-    m === undefined || Object.keys(m).length === 0 ? '' : ` (por ocasión: ${Object.entries(m).map(([k, n]) => `${k} ${n}`).join(', ')})`;
+    m === undefined || Object.keys(m).length === 0 ? '' : ` (por ocasión: ${Object.entries(m).map(([k, n]) => `${k.split(',').join(' o ')} ${n}`).join(', ')})`;
   const plan =
     c.plan === null
       ? 'Ninguno'

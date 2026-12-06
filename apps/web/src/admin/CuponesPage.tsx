@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'preact/hooks';
 import { signIn } from '../account.ts';
-import { ApiFailure, api, type AdminCoupon, type AdminCouponBatch } from '../api.ts';
+import { ApiFailure, api, type AdminCoupon, type AdminCouponBatch, type CouponCredits } from '../api.ts';
 import { PRODUCT_NAME } from '../comprar.tsx';
 import { occasionLabel } from '../content/occasions.ts';
 import { formatSats } from '../format.ts';
 import { translate, type UiLang } from '../i18n/index.ts';
 import { browserTrato } from '../i18n/trato.ts';
 import { couponImage } from '../cuponImagen.ts';
+import { creditsParts, joinAnd } from '../cuponTexto.ts';
 import { type PreparedLogo, prepareLogo } from '../cuponLogo.ts';
 
 // Cupones (handoff 2026-10-21, «cupones»): página aparte, instalable en el celular como «Cupones»
@@ -20,7 +21,8 @@ type Filtro = 'vigentes' | 'pausados' | 'vencidos' | 'agotados' | 'todos';
 type Vista = 'cupones' | 'lista';
 
 const PLANES = ['pack10', 'pack10_lista', 'anual', 'fundador'] as const;
-const OCASIONES = ['', 'navidad', 'reyes', 'dianino', 'cumple', 'bautismo', 'casamiento', 'babyshower', 'diamadre', 'diapadre'] as const;
+const OCASIONES = ['navidad', 'reyes', 'dianino', 'cumple', 'bautismo', 'casamiento', 'babyshower', 'diamadre', 'diapadre'] as const;
+const OCASIONES_Y_CUALQUIERA = ['', ...OCASIONES] as const;
 const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const VISTA_KEY = 'cupones-vista';
 const IDIOMA_KEY = 'cupones-idioma';
@@ -80,6 +82,15 @@ export const nombrePlan = (id: string) => {
 };
 const nombreOcasion = (id: string) => occasionLabel(id, 'es');
 const listaY = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}`);
+const listaO = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} o ${xs[xs.length - 1]}`);
+/** «5 regalos gratis», «1 lista gratis para Navidad o Reyes»: las ocasiones van con la última parte. */
+const creditosEs = (da: CouponCredits): string[] => {
+  const partes: string[] = [];
+  if (da.regalos !== null) partes.push(da.regalos === 1 ? '1 regalo gratis' : `${da.regalos} regalos gratis`);
+  if (da.listas !== null) partes.push(da.listas === 1 ? '1 lista gratis' : `${da.listas} listas gratis`);
+  if (da.ocasiones.length > 0 && partes.length > 0) partes[partes.length - 1] += ` para ${listaO(da.ocasiones.map(nombreOcasion))}`;
+  return partes;
+};
 export const fechaCorta = (iso: string) => {
   const d = new Date(iso);
   return `${d.getDate()}/${d.getMonth() + 1}${d.getFullYear() !== new Date().getFullYear() ? `/${String(d.getFullYear()).slice(2)}` : ''}`;
@@ -111,7 +122,7 @@ export function estado(c: AdminCoupon): { clave: Exclude<Filtro, 'todos'>; texto
 interface Borrador {
   readonly descuento: number | null;
   readonly productos: readonly string[];
-  readonly da: { readonly unidad: 'regalo' | 'lista_otras'; readonly cantidad: number; readonly ocasion: string | null } | null;
+  readonly da: CouponCredits | null;
 }
 
 export function queDa(c: Borrador): string {
@@ -120,12 +131,8 @@ export function queDa(c: Borrador): string {
     const pl = c.productos.length > 0 ? listaY(c.productos.map(nombrePlan)) : 'todos los planes';
     partes.push(c.descuento === 100 ? `${pl} gratis` : `${c.descuento} % de descuento en ${pl}`);
   }
-  if (c.da !== null) {
-    const n = c.da.cantidad;
-    const base = c.da.unidad === 'regalo' ? (n === 1 ? '1 regalo gratis' : `${n} regalos gratis`) : n === 1 ? '1 lista gratis' : `${n} listas gratis`;
-    partes.push(c.da.ocasion === null ? base : `${base} para ${nombreOcasion(c.da.ocasion)}`);
-  }
-  const t = partes.join(' más ');
+  if (c.da !== null) partes.push(...creditosEs(c.da));
+  const t = listaY(partes);
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
@@ -136,12 +143,8 @@ function beneficio(c: Borrador): string {
     const packs = c.productos.length === 0 ? 'los packs' : c.productos.length === 1 ? `el pack ${nombrePlan(c.productos[0] as string)}` : `los packs ${listaY(c.productos.map(nombrePlan))}`;
     partes.push(c.descuento === 100 ? `gratis ${packs}` : `un ${c.descuento} % de descuento en ${packs}`);
   }
-  if (c.da !== null) {
-    const n = c.da.cantidad;
-    const base = c.da.unidad === 'regalo' ? (n === 1 ? '1 regalo gratis' : `${n} regalos gratis`) : n === 1 ? '1 lista gratis' : `${n} listas gratis`;
-    partes.push(c.da.ocasion === null ? base : `${base} para ${nombreOcasion(c.da.ocasion)}`);
-  }
-  return partes.join(' y ');
+  if (c.da !== null) partes.push(...creditosEs(c.da));
+  return listaY(partes);
 }
 
 const fechaLarga = (iso: string) => {
@@ -187,12 +190,8 @@ function textosEn(c: AdminCoupon, lang: UiLang): { que: string; hasta: string | 
   const t = (k: Parameters<typeof translate>[1], v?: Record<string, string | number>) => translate(lang, k, v);
   const partes: string[] = [];
   if (c.descuento !== null) partes.push(c.descuento === 100 ? t('invitacion.gratis') : t('invitacion.descuento', { n: c.descuento }));
-  if (c.da !== null) {
-    const n = c.da.cantidad;
-    const base = c.da.unidad === 'regalo' ? (n === 1 ? t('invitacion.unRegalo') : t('invitacion.nRegalos', { n })) : n === 1 ? t('invitacion.unaLista') : t('invitacion.nListas', { n });
-    partes.push(c.da.ocasion === null ? base : t('invitacion.ocasion', { que: base, ocasion: occasionLabel(c.da.ocasion, lang) }));
-  }
-  const que = partes.length === 2 ? t('invitacion.y', { a: partes[0] as string, b: partes[1] as string }) : (partes[0] ?? '');
+  if (c.da !== null) partes.push(...creditsParts(t, lang, c.da));
+  const que = joinAnd(t, partes);
   const empieza = new Date(c.desde).getTime() > Date.now() ? fechaEn(c.desde, lang) : null;
   const hasta = c.hasta === null ? null : fechaEn(ultimoDia(c.hasta), lang);
   const fechas = empieza !== null ? (hasta === null ? t('cupon.desde', { fecha: empieza }) : t('cupon.del', { desde: empieza, hasta })) : hasta === null ? null : t('cupon.hasta', { fecha: hasta });
@@ -219,7 +218,8 @@ export function imagenCupon(c: AdminCoupon, logo?: string | null, lang: UiLang =
   };
 }
 
-const claseTipo = (c: AdminCoupon) => (c.descuento !== null && c.da !== null ? 't-combo' : c.descuento !== null ? 't-plan' : c.da?.unidad === 'regalo' ? 't-regalo' : 't-lista');
+/** Con descuento y créditos, combo; con regalos (solos o con listas), regalo; con solo listas, lista. */
+const claseTipo = (c: Borrador) => (c.descuento !== null && c.da !== null ? 't-combo' : c.descuento !== null ? 't-plan' : c.da?.regalos != null ? 't-regalo' : 't-lista');
 
 const errorTexto = (e: unknown): string => {
   if (!(e instanceof ApiFailure)) return 'No se pudo completar.';
@@ -630,9 +630,14 @@ function Ticket(props: Acciones) {
   const { c } = props;
   const e = estado(c);
   const pct = Math.min(100, Math.round((c.usados / c.maxUsos) * 100));
-  const nombreU = c.da === null ? '' : c.da.unidad === 'regalo' ? (c.da.cantidad === 1 ? 'regalo' : 'regalos') : c.da.cantidad === 1 ? 'lista' : 'listas';
-  const valor = c.descuento !== null ? (c.descuento === 100 ? 'Gratis' : `${c.descuento}%`) : `+${c.da?.cantidad ?? 0}`;
-  const sub = c.descuento !== null ? (c.descuento === 100 ? 'plan' : 'off') : nombreU;
+  const reg = c.da?.regalos ?? null;
+  const lis = c.da?.listas ?? null;
+  const nReg = (n: number) => `+${n} ${n === 1 ? 'regalo' : 'regalos'}`;
+  const nLis = (n: number) => `+${n} ${n === 1 ? 'lista' : 'listas'}`;
+  // El valor grande: el descuento o, sin descuento, los regalos (o las listas); lo demás va como extra.
+  const valor = c.descuento !== null ? (c.descuento === 100 ? 'Gratis' : `${c.descuento}%`) : `+${reg ?? lis ?? 0}`;
+  const sub = c.descuento !== null ? (c.descuento === 100 ? 'plan' : 'off') : reg !== null ? (reg === 1 ? 'regalo' : 'regalos') : lis === 1 ? 'lista' : 'listas';
+  const extras = [c.descuento !== null && reg !== null ? nReg(reg) : null, lis !== null && (c.descuento !== null || reg !== null) ? nLis(lis) : null].filter((x) => x !== null);
   return (
     <article class={`cupones-ticket ${claseTipo(c)}${e.activo ? '' : ' apagado'}`}>
       {/* El diseño del cupón, como se ve al compartirlo (Claudia, 25/10); en la lista no va. */}
@@ -642,7 +647,7 @@ function Ticket(props: Acciones) {
           <span>{valor}</span>
           <small>{sub}</small>
         </div>
-        {c.descuento !== null && c.da !== null && <span class="ticket-extra">{`+${c.da.cantidad} ${nombreU}`}</span>}
+        {extras.length > 0 && <span class="ticket-extra">{extras.join(' · ')}</span>}
       </div>
       {/* Lo que ya dice el diseño no se repite: quedan el estado, para quién y cuántos lo usaron (Claudia, 25/10). */}
       <div class="ticket-cuerpo">
@@ -701,7 +706,7 @@ function Renglon(props: Acciones) {
 function Lote({ l, onCsv, onPausar }: { l: AdminCouponBatch; onCsv: (l: AdminCouponBatch) => void; onPausar: (l: AdminCouponBatch) => void }) {
   const e = estadoLote(l);
   const [abierto, setAbierto] = useState(false);
-  const tipo = l.descuento !== null && l.da !== null ? 't-combo' : l.descuento !== null ? 't-plan' : l.da?.unidad === 'regalo' ? 't-regalo' : 't-lista';
+  const tipo = claseTipo(l);
   return (
     <article class={`cupones-renglon ${tipo}${e.activo ? '' : ' apagado'}`}>
       <button type="button" class="renglon-cab" aria-expanded={abierto} onClick={() => setAbierto(!abierto)}>
@@ -855,9 +860,9 @@ function Hoja({
   const [conCreditos, setConCreditos] = useState(false);
   const [planes, setPlanes] = useState<string[]>([]);
   const [pct, setPct] = useState(21);
-  const [unidad, setUnidad] = useState<'regalo' | 'lista_otras'>('regalo');
-  const [cantidad, setCantidad] = useState(5);
-  const [ocasion, setOcasion] = useState('');
+  const [regalos, setRegalos] = useState(5);
+  const [listas, setListas] = useState(0);
+  const [ocasiones, setOcasiones] = useState<string[]>([]);
   const [desde, setDesde] = useState(isoDia(hoy()));
   const [hasta, setHasta] = useState(() => {
     const d = hoy();
@@ -872,7 +877,7 @@ function Hoja({
   const borrador: Borrador = {
     descuento: conDescuento ? pct : null,
     productos: PLANES.filter((p) => planes.includes(p)),
-    da: conCreditos ? { unidad, cantidad, ocasion: ocasion === '' ? null : ocasion } : null,
+    da: conCreditos && (regalos > 0 || listas > 0) ? { regalos: regalos > 0 ? regalos : null, listas: listas > 0 ? listas : null, ocasiones: OCASIONES.filter((o) => ocasiones.includes(o)) as string[] } : null,
   };
   const generar = () => {
     const a = crypto.getRandomValues(new Uint32Array(8));
@@ -905,7 +910,8 @@ function Hoja({
     }
     if (!conDescuento && !conCreditos) return 'Marcá qué da el cupón: descuento, regalos o listas, o las dos cosas.';
     if (conDescuento && !(pct >= 1 && pct <= 100)) return 'El descuento va de 1 % a 100 %.';
-    if (conCreditos && !(cantidad >= 1 && cantidad <= 100)) return 'La cantidad va de 1 a 100.';
+    if (conCreditos && !(regalos >= 0 && regalos <= 100 && listas >= 0 && listas <= 100)) return 'Regalos y listas van de 0 a 100.';
+    if (conCreditos && regalos === 0 && listas === 0) return 'Poné al menos 1 regalo o 1 lista, o sacá «Regalos o listas gratis».';
     if (desde === '' || hasta === '') return 'Completá desde y hasta.';
     if (hasta < desde) return 'La fecha de fin es anterior a la de inicio.';
     if (finDelDia(hasta) <= new Date()) return 'La fecha de fin ya pasó.';
@@ -1103,39 +1109,46 @@ function Hoja({
         {conCreditos && (
           <>
             <div class="cupones-grupo">
-              <span class="cupones-titulo">Qué regala</span>
-              <div class="cupones-segmento" role="group" aria-label="Qué regala">
-                <button type="button" aria-pressed={unidad === 'regalo'} onClick={() => setUnidad('regalo')}>
-                  Regalos
-                </button>
-                <button type="button" aria-pressed={unidad === 'lista_otras'} onClick={() => setUnidad('lista_otras')}>
-                  Listas
-                </button>
-              </div>
-            </div>
-            <div class="cupones-grupo">
-              <span class="cupones-titulo">Cada persona recibe</span>
-              <div class="cupones-contador" role="group" aria-label="Cada persona recibe">
-                <button type="button" aria-label="Uno menos" onClick={() => setCantidad(Math.max(1, cantidad - 1))}>
+              <span class="cupones-titulo">Regalos</span>
+              <div class="cupones-contador" role="group" aria-label="Regalos por persona">
+                <button type="button" aria-label="Uno menos" onClick={() => setRegalos(Math.max(0, regalos - 1))}>
                   −
                 </button>
-                <input type="number" min={1} max={100} value={cantidad} aria-label="Cantidad" onInput={(e) => setCantidad(Math.floor(Number((e.currentTarget as HTMLInputElement).value)))} />
-                <button type="button" aria-label="Uno más" onClick={() => setCantidad(Math.min(100, cantidad + 1))}>
+                <input type="number" min={0} max={100} value={regalos} aria-label="Regalos" onInput={(e) => setRegalos(Math.max(0, Math.floor(Number((e.currentTarget as HTMLInputElement).value))))} />
+                <button type="button" aria-label="Uno más" onClick={() => setRegalos(Math.min(100, regalos + 1))}>
                   +
                 </button>
               </div>
-              <span class="cupones-ayuda">Se suman como créditos a la cuenta de quien lo usa y no vencen. Si el cupón también tiene descuento, se suman cuando se confirma la compra.</span>
             </div>
+            <div class="cupones-grupo">
+              <span class="cupones-titulo">Listas</span>
+              <div class="cupones-contador" role="group" aria-label="Listas por persona">
+                <button type="button" aria-label="Uno menos" onClick={() => setListas(Math.max(0, listas - 1))}>
+                  −
+                </button>
+                <input type="number" min={0} max={100} value={listas} aria-label="Listas" onInput={(e) => setListas(Math.max(0, Math.floor(Number((e.currentTarget as HTMLInputElement).value))))} />
+                <button type="button" aria-label="Uno más" onClick={() => setListas(Math.min(100, listas + 1))}>
+                  +
+                </button>
+              </div>
+            </div>
+            <span class="cupones-ayuda">Cada persona recibe esa cantidad. Se suman como créditos al canjear el cupón y no vencen. El descuento se usa aparte, una vez, al comprar.</span>
             <div class="cupones-grupo">
               <span class="cupones-titulo">Para qué ocasión</span>
               <div class="cupones-chips" role="group" aria-label="Para qué ocasión">
-                {OCASIONES.map((o) => (
-                  <button key={o} type="button" class="cupones-chip" aria-pressed={ocasion === o} onClick={() => setOcasion(o)}>
+                {OCASIONES_Y_CUALQUIERA.map((o) => (
+                  <button
+                    key={o}
+                    type="button"
+                    class="cupones-chip"
+                    aria-pressed={o === '' ? ocasiones.length === 0 : ocasiones.includes(o)}
+                    onClick={() => setOcasiones(o === '' ? [] : ocasiones.includes(o) ? ocasiones.filter((x) => x !== o) : [...ocasiones, o])}
+                  >
                     {o === '' ? 'Cualquiera' : nombreOcasion(o)}
                   </button>
                 ))}
               </div>
-              <span class="cupones-ayuda">Con una ocasión elegida, esos créditos solo sirven para regalos o listas de esa ocasión.</span>
+              <span class="cupones-ayuda">Podés tildar varias. Con ocasiones tildadas, esos créditos solo sirven para regalos o listas de alguna de ellas.</span>
             </div>
           </>
         )}

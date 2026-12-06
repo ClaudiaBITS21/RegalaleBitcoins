@@ -2,7 +2,7 @@ import { type AccountKey, deriveListAddress, type Network, parsePaymentKey } fro
 import type postgres from 'postgres';
 import type { ChainClient, PriceClient } from './chain.ts';
 import type { Sql } from './db.ts';
-import { confirmCouponUse, couponDiscount, discounted, grantCouponCredits, usableCoupon } from './coupons.ts';
+import { confirmCouponUse, couponDiscount, discounted, takeCouponCredits, usableCoupon } from './coupons.ts';
 import { ApiError } from './errors.ts';
 
 // Pagos del costo por servicio (handoff 2026-10-19, «cobro y créditos»), solo on-chain:
@@ -166,16 +166,18 @@ export async function createPayment(
     const left = await unitsLeft(tx, product);
     if (left !== null && left <= 0) throw new ApiError(409, product === 'fundador' ? 'fundadores_agotados' : 'agotado');
     // Con cupón: el descuento (redondeado hacia abajo) y el uso reservado hasta que se confirme.
-    const coupon = couponCode === null ? null : await usableCoupon(tx, couponCode, accountId);
+    const coupon = couponCode === null ? null : await usableCoupon(tx, couponCode, accountId, 'descuento');
     const percent = coupon === null ? null : couponDiscount(coupon, product);
     const { sats, resigned } = percent === null ? { sats: original, resigned: 0n } : discounted(original, percent);
+    // Si el cupón trae regalos o listas y la cuenta todavía no los tomó, se le acreditan ahora, al
+    // crear el pago (handoff 6/12/2026): nadie los pierde por no haber tocado «Canjear».
+    if (coupon !== null) await takeCouponCredits(tx, coupon, accountId);
     if (coupon !== null && sats === 0n) {
       // 100 %: no hay pago on-chain; se acredita directo, con el cupón como origen.
       await tx`
-        insert into cupon_usos (cupon, usuario_id, producto, estado, resignado, usado)
-        values (${coupon.codigo}, ${accountId}, ${product}, 'usado', ${resigned.toString()}, now())`;
+        insert into cupon_usos (cupon, usuario_id, producto, estado, resignado, usado, tipo)
+        values (${coupon.codigo}, ${accountId}, ${product}, 'usado', ${resigned.toString()}, now(), 'descuento')`;
       await grantProduct(tx, accountId, product, 'codigo', coupon.codigo);
-      await grantCouponCredits(tx, coupon, accountId);
       return { free: true, product, coupon: coupon.codigo } as const;
     }
     const cents = usdPerBtc > 0 ? Math.round((Number(sats) * usdPerBtc) / 1_000_000) : 0;
@@ -192,8 +194,8 @@ export async function createPayment(
     const payment = fromRow(r as Row);
     if (coupon !== null) {
       await tx`
-        insert into cupon_usos (cupon, usuario_id, producto, pago_id, estado, resignado)
-        values (${coupon.codigo}, ${accountId}, ${product}, ${payment.id}, 'reservado', ${resigned.toString()})`;
+        insert into cupon_usos (cupon, usuario_id, producto, pago_id, estado, resignado, tipo)
+        values (${coupon.codigo}, ${accountId}, ${product}, ${payment.id}, 'reservado', ${resigned.toString()}, 'descuento')`;
     }
     return payment;
   });

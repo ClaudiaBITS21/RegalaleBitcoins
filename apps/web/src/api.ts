@@ -262,12 +262,24 @@ export interface AdminAccount extends Omit<Credits, 'puedeRegalar'> {
   readonly movimientos: readonly { readonly tipo: string; readonly unidad: string; readonly cantidad: number; readonly origen: string; readonly motivo: string | null; readonly fecha: string }[];
 }
 
+/** Los regalos y listas gratis de un cupón (combinados desde el 6/12/2026). */
+export interface CouponCredits {
+  readonly regalos: number | null;
+  readonly listas: number | null;
+  /** Vacío = cualquier ocasión. */
+  readonly ocasiones: readonly string[];
+}
+
 /** Lo que da un cupón (y, con un producto, su precio con el descuento). */
 export interface CouponView {
   readonly codigo: string;
   readonly descuento: number | null;
   readonly productos: readonly string[];
-  readonly da: { readonly unidad: 'regalo' | 'lista_otras'; readonly cantidad: number; readonly ocasion: string | null } | null;
+  readonly da: CouponCredits | null;
+  /** Con la cuenta abierta: qué gestiones del cupón le quedan (tomar los créditos, usar el descuento). */
+  readonly quedan?: { readonly creditos: boolean; readonly descuento: boolean };
+  /** Al canjear: hasta cuándo vale el descuento que queda para una compra. */
+  readonly hasta?: string | null;
   readonly precioOriginal?: string;
   readonly precio?: string;
 }
@@ -319,7 +331,7 @@ export interface AdminCouponBatch extends CouponView {
 export interface CouponTerms {
   readonly descuento: number | null;
   readonly productos: string[];
-  readonly da: { unidad: 'regalo' | 'lista_otras'; cantidad: number; ocasion: string | null } | null;
+  readonly da: CouponCredits | null;
   readonly desde: string;
   readonly hasta: string;
   readonly nota: string;
@@ -374,7 +386,7 @@ export const api = {
     codigo: string;
     descuento: number | null;
     productos: string[];
-    da: { unidad: 'regalo' | 'lista_otras'; cantidad: number; ocasion: string | null } | null;
+    da: CouponCredits | null;
     desde: string;
     hasta: string;
     maxUsos: number;

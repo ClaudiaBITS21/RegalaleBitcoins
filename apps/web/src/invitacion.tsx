@@ -2,8 +2,8 @@ import { useEffect, useState } from 'preact/hooks';
 import { ApiFailure, api, type CouponView } from './api.ts';
 import { couponErrorKey } from './comprar.tsx';
 import { dataUrl, svgCompacto } from './content/logo.ts';
-import { occasionLabel } from './content/occasions.ts';
 import { clearPendingCoupon, savePendingCoupon } from './cuponPendiente.ts';
+import { couponText } from './cuponTexto.ts';
 import type { Key } from './i18n/index.ts';
 import { useSignedIn } from './sesion.ts';
 import { Button, Layout, Notice, StepTitle, useI18n } from './ui.tsx';
@@ -38,7 +38,7 @@ export function InvitationPage({ testnet, code, short = false }: { testnet: bool
   const signedIn = useSignedIn();
   const [coupon, setCoupon] = useState<Shown | null>(null);
   const [problem, setProblem] = useState<Key | null>(null);
-  const [redeemed, setRedeemed] = useState(false);
+  const [redeemed, setRedeemed] = useState<boolean | { descuentoHasta: string | null }>(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -51,24 +51,16 @@ export function InvitationPage({ testnet, code, short = false }: { testnet: bool
       .catch((e) => setProblem(e instanceof ApiFailure && e.code === 'cupon_agotado' ? 'invitacion.usada' : 'invitacion.noVigente'));
   }, []);
 
-  const what = (c: CouponView): string => {
-    const parts: string[] = [];
-    if (c.descuento !== null) parts.push(c.descuento === 100 ? t('invitacion.gratis') : t('invitacion.descuento', { n: c.descuento }));
-    if (c.da !== null) {
-      const n = c.da.cantidad;
-      const base = c.da.unidad === 'regalo' ? (n === 1 ? t('invitacion.unRegalo') : t('invitacion.nRegalos', { n })) : n === 1 ? t('invitacion.unaLista') : t('invitacion.nListas', { n });
-      parts.push(c.da.ocasion === null ? base : t('invitacion.ocasion', { que: base, ocasion: occasionLabel(c.da.ocasion, lang) }));
-    }
-    return parts.length === 2 ? t('invitacion.y', { a: parts[0] as string, b: parts[1] as string }) : (parts[0] ?? '');
-  };
+  const what = (c: CouponView): string => couponText(t, lang, c);
 
   const redeem = async (c: CouponView) => {
     setBusy(true);
     setProblem(null);
     try {
-      await api.redeemCoupon(c.codigo);
-      clearPendingCoupon();
-      setRedeemed(true);
+      const r = await api.redeemCoupon(c.codigo);
+      // Si además trae descuento, el código queda guardado para la compra.
+      if (r.quedan?.descuento !== true) clearPendingCoupon();
+      setRedeemed(r.quedan?.descuento === true ? { descuentoHasta: r.hasta ?? null } : true);
     } catch (e) {
       setProblem(couponErrorKey(e));
     } finally {
@@ -113,8 +105,14 @@ export function InvitationPage({ testnet, code, short = false }: { testnet: bool
             {coupon === null && <p class="texto-suave">{t('invitacion.igual')}</p>}
           </>
         )}
-        {redeemed && <Notice kind="ok">{t('invitacion.canjeado')}</Notice>}
-        {coupon !== null && signedIn && coupon.da !== null && coupon.descuento === null && !redeemed && (
+        {redeemed !== false && (
+          <Notice kind="ok">
+            {t('invitacion.canjeado')}
+            {typeof redeemed === 'object' && ` ${redeemed.descuentoHasta === null ? t('invitacion.descuentoQuedaSinFecha') : t('invitacion.descuentoQueda', { fecha: lastDay(redeemed.descuentoHasta, lang) })}`}
+          </Notice>
+        )}
+        {/* Los regalos y listas se canjean aunque el cupón también tenga descuento (6/12/2026). */}
+        {coupon !== null && signedIn && coupon.da !== null && redeemed === false && (
           <Button kind="contorno" disabled={busy} onClick={() => void redeem(coupon)}>
             {t('invitacion.canjear')}
           </Button>

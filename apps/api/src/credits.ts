@@ -125,7 +125,10 @@ export interface Balance {
   readonly paid: number;
   readonly birthdayLists: number;
   readonly otherLists: number;
-  /** Créditos de cupón que solo sirven para una ocasión (21/10): ocasión → cantidad. */
+  /**
+   * Créditos de cupón que solo sirven para algunas ocasiones (21/10; varias desde el 6/12): el
+   * conjunto de ocasiones, ordenado y separado por comas («navidad,reyes») → cantidad.
+   */
   readonly giftsByOccasion: Readonly<Record<string, number>>;
   readonly listsByOccasion: Readonly<Record<string, number>>;
   readonly plan: Plan | null;
@@ -152,6 +155,18 @@ export async function balance(sql: Tx, accountId: string): Promise<Balance> {
     listsByOccasion: byOccasion(['lista_cumple', 'lista_otras']),
     plan: await activePlan(sql, accountId),
   };
+}
+
+/**
+ * El grupo de créditos de cupón que paga un regalo de la ocasión: uno cuyo conjunto la incluya y
+ * tenga saldo; si hay varios, el de menos ocasiones (el más restringido). null = ninguno.
+ */
+export function occasionGroup(byOccasion: Readonly<Record<string, number>>, occasion: string): string | null {
+  if (occasion === 'otra') return null;
+  const fits = Object.entries(byOccasion)
+    .filter(([key, n]) => n > 0 && key.split(',').includes(occasion))
+    .sort(([a], [b]) => a.split(',').length - b.split(',').length || a.localeCompare(b));
+  return fits[0]?.[0] ?? null;
 }
 
 /**
@@ -195,7 +210,7 @@ export async function features(sql: Tx, accountId: string, b: Balance, charging:
  */
 export function canGive(b: Balance, charging: boolean, occasion?: string, admin = false): boolean {
   if (admin || !charging || planCovers(b.plan) || b.welcome > 0 || b.paid > 0) return true;
-  return occasion !== undefined && occasion !== 'otra' && (b.giftsByOccasion[occasion] ?? 0) > 0;
+  return occasion !== undefined && occasionGroup(b.giftsByOccasion, occasion) !== null;
 }
 
 /**
@@ -231,14 +246,15 @@ export async function consumeGiftCredits(deps: { sql: Sql; chain: ChainClient; a
       const b = await balance(tx, g.usuario_id);
       // Sin saldo ni plan (no debería pasar: la web ofrece los packs antes de mostrar la
       // dirección), el consumo va a los pagos y el saldo queda en negativo hasta que compre.
-      // Orden (21/10): plan vigente → créditos de cupón de la ocasión del regalo → bienvenida → pagos.
-      const forOccasion = g.ocasion !== 'otra' && (b.giftsByOccasion[g.ocasion] ?? 0) > 0;
+      // Orden (21/10): plan vigente → créditos de cupón que sirvan para la ocasión del regalo →
+      // bienvenida → pagos. El consumo se anota con el conjunto de ocasiones del grupo que paga.
+      const group = occasionGroup(b.giftsByOccasion, g.ocasion);
       const [cantidad, origen, ocasion] = g.admin
         ? [0, 'admin', null]
         : planCovers(b.plan)
           ? [0, 'plan', null]
-          : forOccasion
-            ? [-1, 'codigo', g.ocasion]
+          : group !== null
+            ? [-1, 'codigo', group]
             : b.welcome > 0
               ? [-1, 'bienvenida', null]
               : [-1, 'pago', null];
