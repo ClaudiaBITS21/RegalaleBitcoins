@@ -1035,7 +1035,7 @@ try {
   if ((await otraVisita.locator('meta[name="robots"]').getAttribute('content')) !== 'noindex') fail('la propuesta para medios se indexa');
   await shot2(otraVisita, 'm1-medios');
   // Franja «Te invita…» (6/12/2026): con nombre y logo, quien entra por el link del cupón la ve arriba.
-  await sql`update cupones set socio = 'Podcast E2E' where codigo = 'PODCASTE2E'`;
+  await sql`update cupones set socio = 'Podcast E2E', socio_link = 'https://podcast.example/' where codigo = 'PODCASTE2E'`;
   await sql`insert into cupones_logos (codigo, datos) values ('PODCASTE2E', ${testPng(200, 80)}) on conflict do nothing`;
   const corto = (await sql<{ corto: string }[]>`select corto from cupones where codigo = 'PODCASTE2E'`)[0]!.corto;
   const oyente = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: 'es-AR', timezoneId: 'America/Argentina/Buenos_Aires' });
@@ -1043,6 +1043,7 @@ try {
   await oyente.locator('.cupon-ticket').waitFor({ timeout: 15_000 });
   await oyente.goto(`${BASE}/`);
   await oyente.getByText('Te invita Podcast E2E: tenés 1 lista gratis con el código PODCASTE2E.').waitFor({ timeout: 15_000 });
+  if ((await oyente.locator('.franja-medio a').first().getAttribute('href')) !== 'https://podcast.example/') fail('la franja del medio no lleva a su sitio');
   await shot2(oyente, 'm2-franja-medio');
   // La cuenta del exchange: sin sesión pide solo el mail (sin passkey); con sesión, sus datos y la vista previa.
   await otraVisita.goto(`${BASE}/exchange`);

@@ -767,13 +767,14 @@ function LogoHoja({ c, onCerrar, onListo }: { c: AdminCoupon; onCerrar: () => vo
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [socio, setSocio] = useState(c.socio ?? '');
+  const [socioLink, setSocioLink] = useState(c.socioLink ?? '');
 
   // El nombre de quien lo promueve: con el logo, quien entra por el link ve «Te invita {nombre}…».
   const guardarSocio = async () => {
     setBusy(true);
     setError(null);
     try {
-      await conPasskey(() => api.adminCouponSocio(c.codigo, socio.trim() === '' ? null : socio.trim()));
+      await conPasskey(() => api.adminCouponSocio(c.codigo, socio.trim() === '' ? null : socio.trim(), socioLink.trim() === '' ? null : socioLink.trim()));
       await onListo(socio.trim() === '' ? 'Nombre quitado' : 'Nombre guardado');
     } catch (e) {
       setError(errorTexto(e));
@@ -851,8 +852,11 @@ function LogoHoja({ c, onCerrar, onListo }: { c: AdminCoupon; onCerrar: () => vo
           <label for="logo-socio">Nombre de quien lo promueve</label>
           <input id="logo-socio" type="text" maxLength={60} value={socio} placeholder="Ej.: Bitcoin Podcast" onInput={(e) => setSocio((e.currentTarget as HTMLInputElement).value)} />
           <span class="cupones-ayuda">Con el nombre y el logo, quien entra por el link del cupón ve arriba de la web «Te invita {socio || 'Bitcoin Podcast'}: tenés … con el código {c.codigo}» durante 7 días.</span>
+          <label for="logo-socio-link">Link a su sitio (opcional)</label>
+          <input id="logo-socio-link" type="url" maxLength={300} value={socioLink} placeholder="https://…" onInput={(e) => setSocioLink((e.currentTarget as HTMLInputElement).value)} />
+          <span class="cupones-ayuda">El nombre y el logo de la franja llevan ahí, en otra pestaña. Solo https.</span>
         </div>
-        <button type="button" class="cupones-accion" disabled={busy || socio.trim() === (c.socio ?? '')} onClick={() => void guardarSocio()}>
+        <button type="button" class="cupones-accion" disabled={busy || (socio.trim() === (c.socio ?? '') && socioLink.trim() === (c.socioLink ?? ''))} onClick={() => void guardarSocio()}>
           {socio.trim() === '' ? 'Sacar el nombre' : 'Guardar el nombre'}
         </button>
       </section>

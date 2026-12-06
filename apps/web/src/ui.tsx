@@ -329,10 +329,24 @@ function InviteStrip() {
   if (/^\/(r|admin|cupones|medios)\//.test(`${window.location.pathname}/`)) return null;
   // La de un medio (cupón con nombre y logo, 6/12/2026), si no hay exchange: lo mismo, con lo que da el código.
   if (ex === null && medio !== null) {
+    // El nombre (y el logo) llevan al sitio del medio, si lo cargaron: en otra pestaña, sin datos nuestros.
+    const [antes, despues] = t('cupon.franja', { socio: '\u0000', que: couponText(t, lang, medio.cupon), codigo: medio.codigo }).split('\u0000');
+    const ir = (child: ComponentChildren) =>
+      medio.link === null ? (
+        child
+      ) : (
+        <a href={medio.link} target="_blank" rel="noopener noreferrer">
+          {child}
+        </a>
+      );
     return (
-      <p class="franja-exchange" role="note">
-        <img class="exchange-logo" src={medio.logo} alt="" />
-        <span>{t('cupon.franja', { socio: medio.nombre, que: couponText(t, lang, medio.cupon), codigo: medio.codigo })}</span>
+      <p class="franja-exchange franja-medio" role="note">
+        {ir(<img class="exchange-logo" src={medio.logo} alt={medio.nombre} />)}
+        <span>
+          {antes}
+          {ir(<strong>{medio.nombre}</strong>)}
+          {despues}
+        </span>
       </p>
     );
   }
