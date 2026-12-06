@@ -7,59 +7,57 @@
 @font-face { font-family: 'DM Sans'; font-weight: 700; src: url('../node_modules/@fontsource/dm-sans/files/dm-sans-latin-700-normal.woff2') format('woff2'); }
 html, body { margin: 0; }
 body { width: 1200px; height: 630px; background: #ff8a1f; color: #1a1530; position: relative; overflow: hidden; font-family: 'DM Sans', sans-serif; }
-.texto { position: absolute; left: 80px; top: 88px; width: 640px; }
-.ceja { display: inline-block; padding: 8px 18px; border-radius: 999px; background: #1a1530; color: #ffd23f; font: 700 20px 'DM Sans'; letter-spacing: 0.08em; text-transform: uppercase; }
-h1 { margin: 26px 0 0; font: 800 66px/1.02 'Bricolage Grotesque'; letter-spacing: -0.01em; }
-h1 b { color: #fff; font-weight: 800; }
-p { margin: 22px 0 0; font: 500 30px/1.3 'DM Sans'; }
-.dominio { position: absolute; left: 80px; bottom: 70px; padding: 14px 28px; border-radius: 999px; background: #1a1530; color: #ffd23f; font: 700 28px 'DM Sans'; }
+/* Columna de texto: 80 px de margen, hasta 640 px. El dibujo arranca en 700 px. */
+.texto { position: absolute; left: 80px; top: 0; bottom: 0; width: 560px; display: flex; flex-direction: column; justify-content: center; }
+.ceja { align-self: flex-start; padding: 8px 18px; border-radius: 999px; background: #1a1530; color: #ffd23f; font: 700 19px 'DM Sans'; letter-spacing: 0.08em; text-transform: uppercase; }
+h1 { margin: 26px 0 0; font: 800 54px/1.06 'Bricolage Grotesque'; letter-spacing: -0.01em; white-space: nowrap; }
+h1 span { display: block; }
+h1 .blanco { color: #fff; }
+p { margin: 22px 0 0; font: 500 27px/1.3 'DM Sans'; }
+.dominio { align-self: flex-start; margin-top: 34px; padding: 13px 26px; border-radius: 999px; background: #1a1530; color: #ffd23f; font: 700 26px 'DM Sans'; }
 .confeti { position: absolute; border-radius: 999px; }
-svg.dibujo { position: absolute; right: 34px; top: 70px; }
+svg.dibujo { position: absolute; left: 700px; top: 105px; }
 </style></head>
 <body>
-  <span class="confeti" style="left:60px;top:60px;width:20px;height:20px;background:#ffd23f"></span>
-  <span class="confeti" style="left:470px;top:38px;width:34px;height:12px;background:#ff5d8f;transform:rotate(30deg)"></span>
-  <span class="confeti" style="left:700px;top:96px;width:14px;height:14px;background:#ff5d8f"></span>
-  <span class="confeti" style="right:60px;top:70px;width:16px;height:16px;background:#4cc9f0"></span>
-  <span class="confeti" style="left:40px;top:330px;width:14px;height:14px;background:#fff"></span>
-  <span class="confeti" style="left:96px;bottom:40px;width:30px;height:11px;background:#ffd23f;transform:rotate(55deg)"></span>
-  <span class="confeti" style="right:300px;bottom:50px;width:28px;height:11px;background:#4cc9f0;transform:rotate(-30deg)"></span>
-  <span class="confeti" style="right:36px;bottom:80px;width:20px;height:20px;background:#fff"></span>
-  <span class="confeti" style="left:742px;top:300px;width:10px;height:10px;background:#1a1530"></span>
-
+  <span class="confeti" style="left:46px;top:46px;width:18px;height:18px;background:#ffd23f"></span>
+  <span class="confeti" style="left:520px;top:40px;width:34px;height:12px;background:#ff5d8f;transform:rotate(30deg)"></span>
+  <span class="confeti" style="left:660px;top:70px;width:14px;height:14px;background:#4cc9f0"></span>
+  <span class="confeti" style="right:44px;top:50px;width:16px;height:16px;background:#fff"></span>
+  <span class="confeti" style="left:40px;bottom:46px;width:30px;height:11px;background:#4cc9f0;transform:rotate(55deg)"></span>
+  <span class="confeti" style="left:600px;bottom:40px;width:28px;height:11px;background:#ffd23f;transform:rotate(-30deg)"></span>
+  <span class="confeti" style="right:56px;bottom:40px;width:18px;height:18px;background:#ff5d8f"></span>
   <div class="texto">
     <span class="ceja">Propuesta para tu programa</span>
-    <h1>Ayudá a tu audiencia <b>a regalar bitcoin</b></h1>
+    <h1><span>Ayudá a tu audiencia</span><span class="blanco">a regalar bitcoin</span></h1>
     <p>Con un código propio para tu podcast, canal o medio.</p>
+    <span class="dominio">regalalebitcoin.com</span>
   </div>
-  <span class="dominio">regalalebitcoin.com</span>
 
-  <svg class="dibujo" width="440" height="460" viewBox="0 0 440 460" fill="none" stroke="#1a1530" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
-    <!-- Pantalla con el regalo adentro -->
-    <rect x="40" y="40" width="370" height="270" rx="26" fill="#fff"/>
-    <rect x="40" y="40" width="370" height="44" rx="22" fill="#1a1530"/>
-    <rect x="40" y="62" width="370" height="22" fill="#1a1530"/>
-    <circle cx="76" cy="62" r="8" fill="#ff5d8f" stroke="none"/>
-    <circle cx="102" cy="62" r="8" fill="#ffd23f" stroke="none"/>
-    <circle cx="128" cy="62" r="8" fill="#4cc9f0" stroke="none"/>
-    <path d="M190 330h70M225 310v20" />
-    <!-- El regalo, con la moneda asomando -->
-    <g transform="translate(150 112) scale(0.6)">
-      <path d="M60 4l-14 -18M125 0v-24M190 4l14 -18" stroke-width="7"/>
-      <circle cx="125" cy="62" r="50" fill="#ffd23f"/>
-      <circle cx="125" cy="62" r="37"/>
-      <path d="M114 40v44M114 40h15a11 11 0 0 1 0 22h-15M114 62h17a11 11 0 0 1 0 22h-17M118 33v7M127 33v7M118 84v7M127 84v7" stroke-width="6"/>
-      <rect x="22" y="118" width="206" height="56" rx="12" fill="#ff5d8f" transform="rotate(-7 125 146)"/>
-      <rect x="108" y="116" width="32" height="60" fill="#ffd23f" transform="rotate(-7 125 146)"/>
-      <rect x="38" y="184" width="176" height="96" rx="12" fill="#ff5d8f"/>
-      <rect x="110" y="184" width="32" height="96" fill="#ffd23f"/>
+  <svg class="dibujo" width="440" height="400" viewBox="0 0 440 400" fill="none" stroke="#1a1530" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Pantalla (400 × 280) con su pie -->
+    <rect x="10" y="10" width="400" height="280" rx="24" fill="#fff"/>
+    <path d="M34 10h352a24 24 0 0 1 24 24v22H10V34a24 24 0 0 1 24-24z" fill="#1a1530"/>
+    <circle cx="44" cy="33" r="8" fill="#ff5d8f" stroke="none"/>
+    <circle cx="70" cy="33" r="8" fill="#ffd23f" stroke="none"/>
+    <circle cx="96" cy="33" r="8" fill="#4cc9f0" stroke="none"/>
+    <path d="M210 290v34M168 326h84"/>
+    <!-- El regalo con la moneda, centrado en la pantalla (x 210, y 173) -->
+    <g transform="translate(135 92) scale(0.6)">
+      <path d="M60 4l-14 -18M125 0v-24M190 4l14 -18" stroke-width="9"/>
+      <circle cx="125" cy="62" r="50" fill="#ffd23f" stroke-width="10"/>
+      <circle cx="125" cy="62" r="37" stroke-width="8"/>
+      <path d="M114 40v44M114 40h15a11 11 0 0 1 0 22h-15M114 62h17a11 11 0 0 1 0 22h-17M118 33v7M127 33v7M118 84v7M127 84v7" stroke-width="8"/>
+      <rect x="22" y="118" width="206" height="56" rx="12" fill="#ff5d8f" stroke-width="10" transform="rotate(-6 125 146)"/>
+      <rect x="108" y="116" width="34" height="60" fill="#ffd23f" stroke-width="10" transform="rotate(-6 125 146)"/>
+      <rect x="38" y="184" width="174" height="92" rx="12" fill="#ff5d8f" stroke-width="10"/>
+      <rect x="108" y="184" width="34" height="92" fill="#ffd23f" stroke-width="10"/>
     </g>
-    <!-- Micrófono chico -->
-    <g transform="translate(0 250) scale(0.62)">
-      <rect x="20" y="0" width="84" height="150" rx="42" fill="#fff"/>
-      <path d="M20 60h84M20 86h84M20 112h84" stroke-width="6"/>
-      <path d="M2 100c0 44 26 72 60 72s60-28 60-72" stroke-width="8"/>
-      <path d="M62 172v40M30 214h64" stroke-width="8"/>
+    <!-- Micrófono chico, apoyado en la esquina de abajo a la derecha -->
+    <g transform="translate(350 210) scale(0.55)">
+      <rect x="20" y="0" width="84" height="150" rx="42" fill="#fff" stroke-width="12"/>
+      <path d="M20 60h84M20 86h84M20 112h84" stroke-width="9"/>
+      <path d="M2 100c0 44 26 72 60 72s60-28 60-72" stroke-width="12"/>
+      <path d="M62 172v40M28 214h68" stroke-width="12"/>
     </g>
   </svg>
 </body></html>
