@@ -1082,6 +1082,131 @@ describe('Cuentas con passkey', () => {
     assert.deepEqual(await regalo(3, 'cumple'), { 'navidad,reyes': 3 });
   });
 
+  it('conector de In House: OAuth con PKCE solo para admins con passkey, herramientas de cupones con topes, revocar', async () => {
+    const admin = await signUp('admin@example.com');
+    const ana = await signUp('ana@example.com');
+    const CB = 'https://claude.ai/api/mcp/auth_callback';
+    const form = (path: string, f: Record<string, string>) =>
+      app.request(path, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(f).toString() });
+    // Descubrimiento: 401 con el puntero a los metadatos; metadatos del recurso y del servidor.
+    const sin = await app.request('/api/mcp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+    assert.equal(sin.status, 401);
+    assert.match(sin.headers.get('www-authenticate') ?? '', /resource_metadata="https:\/\/regalale\.test\/\.well-known\/oauth-protected-resource\/api\/mcp"/);
+    const prm = (await (await app.request('/.well-known/oauth-protected-resource/api/mcp')).json()) as { resource: string; authorization_servers: string[] };
+    assert.deepEqual([prm.resource, prm.authorization_servers], [`${ORIGIN}/api/mcp`, [`${ORIGIN}/api/oauth`]]);
+    const asm = (await (await app.request('/.well-known/oauth-authorization-server/api/oauth')).json()) as Record<string, unknown>;
+    assert.deepEqual([asm.issuer, asm.code_challenge_methods_supported, asm.registration_endpoint], [`${ORIGIN}/api/oauth`, ['S256'], `${ORIGIN}/api/oauth/registro`]);
+    // Registro dinámico: solo con la redirección de la lista fija.
+    const reg = async (uris: string[]) => app.request('/api/oauth/registro', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ redirect_uris: uris, client_name: 'Claude' }) });
+    assert.equal((await reg(['https://malo.example/cb'])).status, 400);
+    const client = ((await (await reg([CB])).json()) as { client_id: string }).client_id;
+    // Autorizar: sin PKCE vuelve con error; con PKCE manda a la pantalla de la web.
+    const verifier = 'v'.repeat(50);
+    const challengeS256 = createHash('sha256').update(verifier).digest('base64url');
+    const authorize = (extra: Record<string, string>) =>
+      app.request(`/api/oauth/autorizar?${new URLSearchParams({ response_type: 'code', client_id: client, redirect_uri: CB, state: 'xyz', resource: `${ORIGIN}/api/mcp`, scope: 'cupones', ...extra })}`);
+    assert.match((await authorize({})).headers.get('location') ?? '', /error=invalid_request/);
+    assert.equal((await authorize({ redirect_uri: 'https://malo.example/cb', code_challenge: challengeS256, code_challenge_method: 'S256' })).status, 400);
+    const pedido = async () => new URL((await authorize({ code_challenge: challengeS256, code_challenge_method: 'S256' })).headers.get('location') as string).searchParams.get('pedido') as string;
+    const p1 = await pedido();
+    // Una cuenta que no es admin no puede ver ni aprobar.
+    assert.equal((await req(`/api/cuenta/conector/pedido/${p1}`, undefined, ana.cookie)).status, 403);
+    assert.equal((await req(`/api/cuenta/conector/pedido/${p1}`, { aprobar: true }, ana.cookie)).status, 403);
+    // Un admin con sesión por link (sin passkey) ve el pedido pero no puede aprobar.
+    await req('/api/cuenta/link', { email: 'admin@example.com' });
+    const linkToken = /#acceso=([A-Za-z0-9_-]{43})/.exec(mails[mails.length - 1]?.text ?? '')?.[1] as string;
+    const porLink = cookieOf(await req('/api/cuenta/link/canje', { token: linkToken }));
+    const visto = (await (await req(`/api/cuenta/conector/pedido/${p1}`, undefined, porLink)).json()) as { destino: string; conPasskey: boolean };
+    assert.deepEqual([visto.destino, visto.conPasskey], ['claude.ai', false]);
+    assert.equal((await req(`/api/cuenta/conector/pedido/${p1}`, { aprobar: true }, porLink)).status, 403);
+    // Con passkey: aprueba y vuelve con el código y el state.
+    const ok = (await (await req(`/api/cuenta/conector/pedido/${p1}`, { aprobar: true }, admin.cookie)).json()) as { redirect: string };
+    const back = new URL(ok.redirect);
+    assert.deepEqual([back.origin + back.pathname, back.searchParams.get('state')], [CB, 'xyz']);
+    const code = back.searchParams.get('code') as string;
+    assert.equal((await req(`/api/cuenta/conector/pedido/${p1}`, { aprobar: true }, admin.cookie)).status, 404);
+    // Canje: el verificador tiene que coincidir; el código sirve una vez.
+    assert.equal((await form('/api/oauth/token', { grant_type: 'authorization_code', code, code_verifier: 'w'.repeat(50), client_id: client, redirect_uri: CB })).status, 400);
+    const p2 = await pedido();
+    const ok2 = (await (await req(`/api/cuenta/conector/pedido/${p2}`, { aprobar: true }, admin.cookie)).json()) as { redirect: string };
+    const code2 = new URL(ok2.redirect).searchParams.get('code') as string;
+    const tok = (await (await form('/api/oauth/token', { grant_type: 'authorization_code', code: code2, code_verifier: verifier, client_id: client, redirect_uri: CB, resource: `${ORIGIN}/api/mcp` })).json()) as { access_token: string; refresh_token: string };
+    assert.ok(tok.access_token.length > 30);
+    assert.equal((await form('/api/oauth/token', { grant_type: 'authorization_code', code: code2, code_verifier: verifier, client_id: client })).status, 400);
+    // El token del conector no sirve en el admin ni en la cuenta.
+    const bearer = { authorization: `Bearer ${tok.access_token}` };
+    assert.equal((await app.request('/api/admin/cupones', { headers: bearer })).status, 401);
+    assert.equal((await app.request('/api/cuenta', { headers: bearer })).status, 401);
+    // MCP.
+    let n = 0;
+    const rpc = async (method: string, params?: unknown, token = tok.access_token) =>
+      app.request('/api/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', authorization: `Bearer ${token}` }, body: JSON.stringify({ jsonrpc: '2.0', id: ++n, method, ...(params === undefined ? {} : { params }) }) });
+    const call = async (name: string, args: Record<string, unknown> = {}) => ((await (await rpc('tools/call', { name, arguments: args })).json()) as { result: { structuredContent: Record<string, unknown>; isError?: boolean } }).result;
+    const init = (await (await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } })).json()) as { result: { protocolVersion: string } };
+    assert.equal(init.result.protocolVersion, '2025-06-18');
+    const tools = (await (await rpc('tools/list')).json()) as { result: { tools: Array<{ name: string }> } };
+    assert.deepEqual(tools.result.tools.map((t) => t.name), ['cupones_topes', 'cupon_crear', 'cupon_ver', 'cupones_listar', 'cupon_pausar']);
+    assert.equal((await call('cupones_topes')).structuredContent.quedanHoy, 21);
+    const hasta = new Date(Date.now() + 30 * 86_400_000).toISOString();
+    const base = { codigo: 'PODCAST1', descuento: 21, productos: ['pack10'], regalos: 2, ocasiones: ['navidad'], hasta, maxUsos: 300, nota: 'Podcast X', variante: 'en' };
+    const creado = await call('cupon_crear', base);
+    assert.equal(creado.isError, undefined);
+    assert.match(String(creado.structuredContent.link), /^https:\/\/regalalebitcoin\.com\/c\/[A-HJKMNP-Z2-9]{5}\?l=en$/);
+    assert.deepEqual([creado.structuredContent.estado, creado.structuredContent.usos, creado.structuredContent.maxUsos], ['activo', 0, 300]);
+    assert.equal((await call('cupon_crear', base)).structuredContent.error, 'cupon_existente');
+    // Cada tope: el error dice cuál y el valor permitido.
+    const tope = async (extra: Record<string, unknown>) => (await call('cupon_crear', { ...base, codigo: 'OTRO1', ...extra })).structuredContent;
+    assert.deepEqual(await tope({ productos: ['fundador'] }), { error: 'tope_superado', tope: 'productos', permitido: ['pack10', 'pack10_lista', 'anual'], pedido: ['fundador'] });
+    assert.equal((await tope({ regalos: 4 })).tope, 'regalos');
+    assert.equal((await tope({ listas: 2 })).tope, 'listas');
+    assert.equal((await tope({ hasta: new Date(Date.now() + 120 * 86_400_000).toISOString() })).tope, 'dias');
+    assert.deepEqual([(await tope({ descuento: 100, maxUsos: 4 })).tope, (await tope({ descuento: 100, maxUsos: 4 })).permitido], ['usos100', 3]);
+    assert.equal((await tope({ maxUsos: 501 })).tope, 'usos');
+    assert.equal((await tope({ descuento: undefined })).campo, 'descuento');
+    // Un cupón hecho a mano no se ve ni se pausa desde el conector, y el admin ve la etiqueta.
+    assert.equal((await req('/api/admin/cupones', { codigo: 'AMANO', descuento: 10, maxUsos: 5 }, admin.cookie)).status, 201);
+    assert.equal((await call('cupon_ver', { codigo: 'AMANO' })).structuredContent.error, 'cupon_invalido');
+    assert.equal((await call('cupon_pausar', { codigo: 'AMANO' })).structuredContent.error, 'cupon_invalido');
+    const lista = (await call('cupones_listar')).structuredContent.cupones as Array<{ codigo: string }>;
+    assert.deepEqual(lista.map((k) => k.codigo), ['PODCAST1']);
+    const adminLista = (await (await req('/api/admin/cupones', undefined, admin.cookie)).json()) as { cupones: Array<{ codigo: string; origen: string }> };
+    assert.equal(adminLista.cupones.find((k) => k.codigo === 'PODCAST1')?.origen, 'conector');
+    // Solo totales: ni cuentas ni mails.
+    await req('/api/cuenta/cupon', { codigo: 'PODCAST1' }, ana.cookie);
+    const visto2 = (await call('cupon_ver', { codigo: 'PODCAST1', variante: 'es-tu' })).structuredContent;
+    assert.deepEqual([visto2.usos, String(visto2.link).endsWith('?l=es-tu')], [1, true]);
+    assert.ok(!JSON.stringify(visto2).includes('ana@'));
+    assert.equal((await call('cupon_pausar', { codigo: 'PODCAST1' })).structuredContent.estado, 'pausado');
+    // Variantes: los cinco links.
+    for (const [v, tail] of [['es-vos', ''], ['es-tu', '?l=es-tu'], ['en', '?l=en'], ['pt', '?l=pt'], ['it', '?l=it']] as const) {
+      assert.ok(String((await call('cupon_ver', { codigo: 'PODCAST1', variante: v })).structuredContent.link).endsWith(`/c/${String(creado.structuredContent.link).split('/c/')[1]?.split('?')[0]}${tail}`));
+    }
+    // Tope diario.
+    await sql`insert into ajustes (clave, valor) values ('conector_topes', ${JSON.stringify({ porDia: 1 })})`;
+    assert.equal((await call('cupon_crear', { ...base, codigo: 'OTRO2' })).structuredContent.tope, 'porDia');
+    // Renovación: rota (el viejo ya no sirve).
+    const tok2 = (await (await form('/api/oauth/token', { grant_type: 'refresh_token', refresh_token: tok.refresh_token, client_id: client })).json()) as { access_token: string };
+    assert.ok(tok2.access_token !== undefined);
+    assert.equal(((await (await form('/api/oauth/token', { grant_type: 'refresh_token', refresh_token: tok.refresh_token, client_id: client })).json()) as { error: string }).error, 'invalid_grant');
+    // Si deja de ser admin, el token deja de valer en el acto.
+    app = createApp({ sql, chain, price, network: signet, accounts: { origins: [ORIGIN], publicUrl: ORIGIN, mailer: { send: async (m) => void mails.push(m) }, cookieSecure: true }, adminEmails: [] });
+    assert.equal((await rpc('tools/list', undefined, tok2.access_token)).status, 401);
+    app = createApp({ sql, chain, price, network: signet, accounts: { origins: [ORIGIN], publicUrl: ORIGIN, mailer: { send: async (m) => void mails.push(m) }, cookieSecure: true }, adminEmails: ['admin@example.com'] });
+    assert.equal((await rpc('tools/list', undefined, tok2.access_token)).status, 200);
+    // Revocar desde el admin (con passkey): el token deja de valer.
+    const panel = (await (await req('/api/admin/conector', undefined, admin.cookie)).json()) as { conexiones: Array<{ id: string; email: string; revocada: string | null }> };
+    assert.equal(panel.conexiones.length, 2);
+    const usada = panel.conexiones.find((k) => k.revocada === null) as { id: string };
+    for (const k of panel.conexiones) assert.equal((await req(`/api/admin/conector/conexiones/${k.id}/revocar`, {}, admin.cookie)).status, 200);
+    assert.equal((await rpc('tools/list', undefined, tok2.access_token)).status, 401);
+    assert.ok(usada !== undefined);
+    // Topes desde el admin, con passkey.
+    const topes = { descuento: 50, productos: ['pack10'], regalos: 1, listas: 0, dias: 30, porDia: 50, usos100: 3, usos: 200 };
+    assert.equal((await req('/api/admin/conector/topes', topes, porLink)).status, 403);
+    assert.equal((await req('/api/admin/conector/topes', topes, admin.cookie)).status, 200);
+    assert.deepEqual(((await (await req('/api/admin/conector', undefined, admin.cookie)).json()) as { topes: unknown }).topes, topes);
+  });
+
   it('cupones para un mail y lotes: solo la cuenta de ese mail (aunque se cree después), CSV de mails, invitación pública', async () => {
     const admin = await signUp('admin@example.com');
     const ana = await signUp('ana@example.com');

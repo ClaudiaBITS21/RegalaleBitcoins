@@ -8,6 +8,7 @@ import { AdminAdminsPanel } from './AdminAdmins.tsx';
 import { AdminCobroPanel } from './AdminCobro.tsx';
 import { AdminCuentasPanel } from './AdminCuentas.tsx';
 import { AdminCuponesPanel } from './AdminCupones.tsx';
+import { AdminConectorPanel } from './AdminConector.tsx';
 import { AdminDenunciasPanel } from './AdminDenuncias.tsx';
 import { AdminEntregasPanel } from './AdminEntregas.tsx';
 import { AdminExchangesPanel } from './AdminExchanges.tsx';
@@ -23,6 +24,7 @@ const SECCIONES = [
   ['cuentas', 'Cuentas'],
   ['entregas', 'Entregas'],
   ['cupones', 'Cupones'],
+  ['conector', 'Conector In House'],
   ['cobro', 'Cobro y precios'],
   ['denuncias', 'Denuncias'],
   ['exchanges', 'Exchanges'],
@@ -346,6 +348,7 @@ export function AdminPage() {
         {seccion === 'cuentas' && <AdminCuentasPanel />}
         {seccion === 'entregas' && <AdminEntregasPanel />}
         {seccion === 'cupones' && <AdminCuponesPanel />}
+        {seccion === 'conector' && <AdminConectorPanel />}
         {seccion === 'cobro' && <AdminCobroPanel />}
         {seccion === 'denuncias' && <AdminDenunciasPanel />}
         {seccion === 'exchanges' && <AdminExchangesPanel />}

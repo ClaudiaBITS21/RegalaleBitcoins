@@ -22,6 +22,7 @@ import { registerAdminCobroRoutes } from './adminCobro.ts';
 import { registerExchangeRoutes } from './exchanges.ts';
 import { isAdmin, registerAdminUserRoutes } from './admins.ts';
 import { normalizeCode, registerCouponRoutes } from './coupons.ts';
+import { registerConnectorRoutes } from './conector.ts';
 import { registerRefundRoutes } from './refunds.ts';
 import { balance, canGive, chargingActive, consumeGiftCredits, features, refundCanceledGifts } from './credits.ts';
 import { BUYABLE, createPayment, findPayment, foundersLeft, paymentKey, paymentView, refreshPayment, watchPayments } from './payments.ts';
@@ -197,6 +198,7 @@ export function createApp(deps: AppDeps): Hono {
   registerRefundRoutes(app, { sql, network, adminEmails: deps.adminEmails ?? [], mailer: accounts.mailer });
   registerAdminUserRoutes(app, { sql, fixed: deps.adminEmails ?? [], mailer: accounts.mailer });
   registerCouponRoutes(app, { sql, adminEmails: deps.adminEmails ?? [], publicUrl: accounts.publicUrl });
+  registerConnectorRoutes(app, { sql, adminEmails: deps.adminEmails ?? [], publicUrl: accounts.publicUrl, origins: accounts.origins });
   registerExchangeRoutes(app, { sql, adminEmails: deps.adminEmails ?? [], mailer: accounts.mailer, publicUrl: accounts.publicUrl });
   registerFunnelRoutes(app, { sql, ...(deps.funnelPerHour === undefined ? {} : { perHour: deps.funnelPerHour }) });
   if (deps.indexHtml !== undefined) registerShareRoutes(app, { sql, publicUrl: accounts.publicUrl, indexHtml: deps.indexHtml });
