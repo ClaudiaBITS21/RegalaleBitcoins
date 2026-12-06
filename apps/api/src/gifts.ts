@@ -223,24 +223,26 @@ export interface PendingBroadcast {
   readonly txid: string;
   readonly hex: string;
   readonly satVb: number;
+  /** Reclamo de quien recibe o recupero de quien regaló (aj-015). */
+  readonly kind: ClaimKind;
 }
 
 export async function schedulePending(sql: Sql, p: Omit<PendingBroadcast, 'id'>): Promise<void> {
   await sql`
-    insert into difusiones (regalo_id, txid, hex, sat_vb) values (${p.giftId}, ${p.txid}, ${p.hex}, ${p.satVb})
+    insert into difusiones (regalo_id, txid, hex, sat_vb, tipo) values (${p.giftId}, ${p.txid}, ${p.hex}, ${p.satVb}, ${p.kind})
     on conflict (txid) do nothing`;
 }
 
 export async function pendingFor(sql: Sql, giftId: string): Promise<PendingBroadcast | null> {
-  const [r] = await sql<{ id: string; regalo_id: string; txid: string; hex: string; sat_vb: string }[]>`
-    select id, regalo_id, txid, hex, sat_vb from difusiones where regalo_id = ${giftId} and estado = 'esperando' order by id desc limit 1`;
-  return r === undefined ? null : { id: Number(r.id), giftId: r.regalo_id, txid: r.txid, hex: r.hex, satVb: Number(r.sat_vb) };
+  const [r] = await sql<{ id: string; regalo_id: string; txid: string; hex: string; sat_vb: string; tipo: ClaimKind }[]>`
+    select id, regalo_id, txid, hex, sat_vb, tipo from difusiones where regalo_id = ${giftId} and estado = 'esperando' order by id desc limit 1`;
+  return r === undefined ? null : { id: Number(r.id), giftId: r.regalo_id, txid: r.txid, hex: r.hex, satVb: Number(r.sat_vb), kind: r.tipo };
 }
 
 export async function allPending(sql: Sql): Promise<PendingBroadcast[]> {
-  const rows = await sql<{ id: string; regalo_id: string; txid: string; hex: string; sat_vb: string }[]>`
-    select id, regalo_id, txid, hex, sat_vb from difusiones where estado = 'esperando' order by id`;
-  return rows.map((r) => ({ id: Number(r.id), giftId: r.regalo_id, txid: r.txid, hex: r.hex, satVb: Number(r.sat_vb) }));
+  const rows = await sql<{ id: string; regalo_id: string; txid: string; hex: string; sat_vb: string; tipo: ClaimKind }[]>`
+    select id, regalo_id, txid, hex, sat_vb, tipo from difusiones where estado = 'esperando' order by id`;
+  return rows.map((r) => ({ id: Number(r.id), giftId: r.regalo_id, txid: r.txid, hex: r.hex, satVb: Number(r.sat_vb), kind: r.tipo }));
 }
 
 export async function markPending(sql: Sql, id: number, estado: 'difundida' | 'cancelada'): Promise<void> {

@@ -37,7 +37,7 @@ export async function processPending({ sql, chain, network }: BroadcasterDeps): 
     if (p.satVb < fees.minimum) continue;
     try {
       const txid = await chain.broadcast(p.hex);
-      await recordClaim(sql, gift.id, { txid, kind: 'reclamo' });
+      await recordClaim(sql, gift.id, { txid, kind: p.kind });
       await markPending(sql, p.id, 'difundida');
       difundidas++;
     } catch (error) {

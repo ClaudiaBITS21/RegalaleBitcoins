@@ -1,3 +1,4 @@
+import { editKeyHash } from '../src/desvincular.ts';
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import {
@@ -172,6 +173,35 @@ describe('API del reclamo', () => {
     assert.equal(again.status, 409);
     // La dirección a la que fue el barrido no queda atada al regalo (08/11).
     assert.equal((await sql`select reclamo_destino from regalos where id = ${giftId}`)[0]?.reclamo_destino, null);
+  });
+
+  it('aj-015: recupero de quien regaló, solo si el regalo es suyo; queda «recuperado», también programado', async () => {
+    const key = 'ab'.repeat(32);
+    await sql`update regalos set llave_edicion = ${editKeyHash(key)} where id = ${giftId}`;
+    chain.fund(50_000n);
+    const sweep = await signedSweep(3);
+    // Sin sesión ni llave, o con otra llave: no es suyo y no se difunde nada.
+    assert.equal((await post(`/api/gifts/${giftId}/claim`, { hex: sweep.hex, modo: 'ahora', recupero: true })).status, 403);
+    assert.equal((await post(`/api/gifts/${giftId}/claim`, { hex: sweep.hex, modo: 'ahora', recupero: true, llave: 'cd'.repeat(32) })).status, 403);
+    assert.equal((await post(`/api/gifts/${giftId}/claim`, { hex: sweep.hex, modo: 'ahora', recupero: 'si' })).status, 400);
+    assert.equal(chain.broadcasts.length, 0);
+    const res = await post(`/api/gifts/${giftId}/claim`, { hex: sweep.hex, modo: 'ahora', recupero: true, llave: key });
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), { txid: sweep.txid, estado: 'recuperado' });
+    assert.equal((await findGift(sql, giftId))?.claimKind, 'recupero');
+    assert.equal(((await (await app.request(`/api/gifts/${giftId}`)).json()) as { estado: string }).estado, 'recuperado');
+  });
+
+  it('aj-015: un recupero programado, al difundirse, también queda «recuperado»', async () => {
+    const key = 'ef'.repeat(32);
+    await sql`update regalos set llave_edicion = ${editKeyHash(key)} where id = ${giftId}`;
+    chain.fund(50_000n);
+    chain.feeRates = { fastest: 20, halfHour: 15, hour: 10, economy: 8, minimum: 5 };
+    const sweep = await signedSweep(2);
+    assert.equal((await post(`/api/gifts/${giftId}/claim`, { hex: sweep.hex, modo: 'esperar', recupero: true, llave: key })).status, 202);
+    chain.feeRates = { fastest: 3, halfHour: 2, hour: 2, economy: 1, minimum: 1 };
+    assert.deepEqual(await processPending({ sql, chain, network: signet }), { difundidas: 1, canceladas: 0 });
+    assert.equal(((await (await app.request(`/api/gifts/${giftId}`)).json()) as { estado: string }).estado, 'recuperado');
   });
 
   it('un reclamo que la red olvidó (expulsado de la mempool) se libera para firmar otra vez', async () => {

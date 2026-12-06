@@ -1,3 +1,4 @@
+import { BienvenidaPendiente } from '../bienvenidaPendiente.tsx';
 import { useBienvenida } from '../useBienvenida.ts';
 import { useEffect, useState } from 'preact/hooks';
 import { api, type Credits } from '../api.ts';
@@ -54,6 +55,7 @@ export function MyPlan() {
     <section class="caja mi-plan" aria-labelledby="mi-plan">
       <strong id="mi-plan">{t('plan.titulo')}</strong>
       {credits.admin === true && <Notice kind="ok">{t('plan.admin')}</Notice>}
+      {credits.bienvenidaPendiente === true && credits.email !== undefined && <BienvenidaPendiente email={credits.email} />}
       {!credits.cobroActivo && <p class="texto-suave">{t('plan.gratis')}</p>}
       <ul>
         {plan !== null && (

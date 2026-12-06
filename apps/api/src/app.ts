@@ -10,6 +10,7 @@ import { RateLimiter } from './ratelimit.ts';
 import { parsePreview, registerShareRoutes } from './share.ts';
 import { ApiError } from './errors.ts';
 import { type AccountConfig, currentAccount, registerAccountRoutes } from './accountRoutes.ts';
+import { editKeyFrom, ownsGift } from './desvincular.ts';
 import { registerAdminRoutes } from './admin.ts';
 import { registerFunnelRoutes } from './embudo.ts';
 import { registerListRoutes } from './lists.ts';
@@ -459,11 +460,18 @@ export function createApp(deps: AppDeps): Hono {
   app.get('/api/fees', async (c) => c.json(await chain.fees()));
 
   app.post('/api/gifts/:id/claim', async (c) => {
-    const body = (await c.req.json().catch(() => null)) as { hex?: unknown; modo?: unknown } | null;
-    if (body === null || typeof body.hex !== 'string' || (body.modo !== 'ahora' && body.modo !== 'esperar')) {
+    const body = (await c.req.json().catch(() => null)) as { hex?: unknown; modo?: unknown; recupero?: unknown } | null;
+    if (body === null || typeof body.hex !== 'string' || (body.modo !== 'ahora' && body.modo !== 'esperar') || (body.recupero !== undefined && body.recupero !== true)) {
       throw new ApiError(400, 'pedido_invalido');
     }
     const gift = await releaseStaleClaim(await giftOr404(sql, c.req.param('id')));
+    // aj-015: el recupero lo firma el navegador de quien regaló, igual que un reclamo (una sola
+    // salida, verifySweep). Para que quede «recuperado», el regalo tiene que ser suyo: por la sesión
+    // o, ya desvinculado, por la llave de edición. El servidor solo difunde lo ya firmado.
+    const kind = body.recupero === true ? 'recupero' : 'reclamo';
+    if (kind === 'recupero' && !(await ownsGift(sql, (await currentAccount(sql, c))?.id ?? null, gift.id, editKeyFrom(body)))) {
+      throw new ApiError(403, 'no_es_tuyo');
+    }
     if (gift.network !== network.name) throw new ApiError(404, 'regalo_no_encontrado');
     if (gift.claimTxid !== null) throw new ApiError(409, 'ya_reclamado');
     const utxos = await chain.addressUtxos(gift.address);
@@ -473,7 +481,7 @@ export function createApp(deps: AppDeps): Hono {
     if (body.modo === 'esperar') {
       const fees = await chain.fees();
       if (feeRate < fees.minimum) {
-        await schedulePending(sql, { giftId: gift.id, txid: tx.txid, hex: body.hex.toLowerCase(), satVb: feeRate });
+        await schedulePending(sql, { giftId: gift.id, txid: tx.txid, hex: body.hex.toLowerCase(), satVb: feeRate, kind });
         return c.json({ txid: tx.txid, estado: 'reclamo_programado' }, 202);
       }
     }
@@ -487,8 +495,8 @@ export function createApp(deps: AppDeps): Hono {
       throw error;
     }
     if (txid !== tx.txid) throw new ApiError(502, 'cadena_no_disponible', 'El servidor de cadena devolvió otro txid.');
-    await recordClaim(sql, gift.id, { txid, kind: 'reclamo' });
-    return c.json({ txid, estado: 'reclamado' });
+    await recordClaim(sql, gift.id, { txid, kind });
+    return c.json({ txid, estado: kind === 'recupero' ? 'recuperado' : 'reclamado' });
   });
 
   return app;

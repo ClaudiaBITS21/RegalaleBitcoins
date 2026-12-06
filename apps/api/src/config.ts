@@ -34,6 +34,8 @@ export interface Config {
   readonly adminEmails: readonly string[];
   /** Recupero avanzado (guardado y apagado): solo en redes de prueba con RECUPERO_AVANZADO=prueba. */
   readonly advancedRecovery: boolean;
+  /** aj-016: altas por conexión en 24 horas (ALTAS_POR_DIA, 20 si no se dice). */
+  readonly signupsPerDay: number;
   /** Carpeta con la web compilada (apps/web/dist), si la sirve esta misma API. */
   readonly webDist: string | null;
   /** Clave de Cloud KMS que envuelve las claves de los mails (secreto.ts). */
@@ -94,6 +96,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     listCeilingUsd: env.TOPE_LISTA_USD === undefined ? undefined : Number(env.TOPE_LISTA_USD),
     dailyAccountUsd: env.TOPE_DIARIO_USD === undefined ? undefined : Number(env.TOPE_DIARIO_USD),
     advancedRecovery: env.RECUPERO_AVANZADO === 'prueba',
+    signupsPerDay: Number.parseInt(env.ALTAS_POR_DIA ?? '', 10) > 0 ? Number.parseInt(env.ALTAS_POR_DIA as string, 10) : 20,
     webDist: env.WEB_DIST ?? null,
     mailKmsKey: env.CLAVE_MAILS_KMS !== undefined && env.CLAVE_MAILS_KMS !== '' ? env.CLAVE_MAILS_KMS : null,
   });
