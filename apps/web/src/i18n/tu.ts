@@ -408,4 +408,5 @@ export const tu: Partial<Record<Key, string>> = {
   'guardar.topeAltas': 'Se han creado demasiadas cuentas seguidas. Vuelve a intentarlo en 24 hs.',
   'bienvenida.pendiente': 'Para activar tus regalos gratis, confirma tu mail: te mandamos un link a {email}.',
   'bienvenida.reenviar': 'Mándamelo de nuevo',
+  'cupon.franja': 'Te invita {socio}: tienes {que} con el código {codigo}.',
 };

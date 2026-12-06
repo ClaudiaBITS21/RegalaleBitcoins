@@ -1222,6 +1222,7 @@ export const en: Dict = {
   'invitacion.igual': "You can still give: you start with free gifts.",
   'cupon.titulo': "Here’s a coupon for Regalale Bitcoin",
   'cupon.etiqueta': "Coupon",
+  'cupon.franja': '{socio} invites you: you get {que} with the code {codigo}.',
   'cupon.codigo': "Code",
   'cupon.hasta': "Valid until {fecha}",
   'cupon.cargado': "It’s already applied: when you buy a pack, the discount shows up on its own.",

@@ -27,6 +27,8 @@ const RESERVE_DAYS = 1;
 
 export interface Coupon {
   readonly codigo: string;
+  /** Quien lo promueve (un medio, una empresa): con el logo, la franja «Te invita…» (6/12/2026). */
+  readonly socio: string | null;
   readonly descuento: number | null;
   readonly productos: string[];
   readonly da_regalos: number | null;
@@ -310,7 +312,9 @@ export function registerCouponRoutes(app: Hono, deps: { sql: Sql; adminEmails: r
   app.get('/api/invitacion/:codigo', async (c) => {
     const k = await shownCoupon(sql, { codigo: codeOf(c.req.param('codigo')) });
     c.header('cache-control', 'no-store');
-    return c.json({ ...couponView(k), desde: k.desde.toISOString(), paraUnMail: k.email !== null });
+    const [logo] = await sql`select 1 from cupones_logos where codigo = ${k.codigo}`;
+    // corto, socio y conLogo: para la franja «Te invita…» de quien entró por este código.
+    return c.json({ ...couponView(k), corto: k.corto, desde: k.desde.toISOString(), paraUnMail: k.email !== null, socio: k.socio, conLogo: logo !== undefined });
   });
 
   /**
@@ -323,7 +327,7 @@ export function registerCouponRoutes(app: Hono, deps: { sql: Sql; adminEmails: r
     const k = await shownCoupon(sql, { corto });
     c.header('cache-control', 'no-store');
     const [logo] = await sql`select 1 from cupones_logos where codigo = ${k.codigo}`;
-    return c.json({ ...couponView(k), corto: k.corto, desde: k.desde.toISOString(), hasta: k.hasta?.toISOString() ?? null, paraUnMail: k.email !== null, conLogo: logo !== undefined });
+    return c.json({ ...couponView(k), corto: k.corto, desde: k.desde.toISOString(), hasta: k.hasta?.toISOString() ?? null, paraUnMail: k.email !== null, conLogo: logo !== undefined, socio: k.socio });
   });
 
   /**
@@ -448,6 +452,7 @@ export function registerCouponRoutes(app: Hono, deps: { sql: Sql; adminEmails: r
           // Cuándo se subió la imagen de cada idioma (las que hay).
           vistas: Object.fromEntries(Object.entries(r.vistas ?? {}).map(([l, d]) => [l, new Date(d).toISOString()])),
           conLogo: r.con_logo,
+          socio: r.socio,
           desde: r.desde.toISOString(),
           hasta: r.hasta?.toISOString() ?? null,
           maxUsos: r.max_usos,
@@ -647,6 +652,22 @@ export function registerCouponRoutes(app: Hono, deps: { sql: Sql; adminEmails: r
       await tx`insert into registro_admin (email, accion, detalle) values (${account.email}, ${data === null ? 'cupon_logo_quitado' : 'cupon_logo'}, ${code})`;
     });
     return c.body(null, 204);
+  });
+
+  /**
+   * El nombre de quien promueve el cupón (6/12/2026): con el logo, quien entra por su link ve «Te
+   * invita {nombre}…». null lo saca. Pide passkey y queda en registro_admin.
+   */
+  app.post('/api/admin/cupones/:codigo/socio', async (c) => {
+    const account = await admin(c, true);
+    const code = codeOf(c.req.param('codigo'));
+    const b = await body(c);
+    const socio = b.socio === null ? null : typeof b.socio === 'string' && b.socio.trim().length >= 1 && b.socio.trim().length <= 60 ? b.socio.trim() : undefined;
+    if (socio === undefined) throw new ApiError(400, 'pedido_invalido');
+    const rows = await sql`update cupones set socio = ${socio} where codigo = ${code} returning codigo`;
+    if (rows.length === 0) throw new ApiError(404, 'cupon_invalido');
+    await sql`insert into registro_admin (email, accion, detalle) values (${account.email}, 'cupon_socio', ${`${code}: ${socio ?? '—'}`})`;
+    return c.json({ socio });
   });
 
   /**

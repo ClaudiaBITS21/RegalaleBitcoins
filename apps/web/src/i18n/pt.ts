@@ -1223,6 +1223,7 @@ export const pt: Dict = {
   'invitacion.igual': "Mesmo assim você pode presentear: começa com presentes sem custo.",
   'cupon.titulo': "Aqui está um cupom para o Regalale Bitcoin",
   'cupon.etiqueta': "Cupom",
+  'cupon.franja': 'Quem te convida é {socio}: você tem {que} com o código {codigo}.',
   'cupon.codigo': "Código",
   'cupon.hasta': "Válido até {fecha}",
   'cupon.cargado': "Já fica aplicado: quando você comprar um pacote, o desconto aparece sozinho.",

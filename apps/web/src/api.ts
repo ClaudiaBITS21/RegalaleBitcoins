@@ -299,6 +299,8 @@ export interface AdminCoupon extends CouponView {
   readonly vistas?: Readonly<Record<string, string>>;
   /** Si tiene el logo de quien lo promueve. */
   readonly conLogo: boolean;
+  /** El nombre de quien lo promueve: con el logo, la franja «Te invita…» (6/12/2026). */
+  readonly socio?: string | null;
   readonly desde: string;
   /** Exclusivo: vence en ese instante. null = sin fecha de fin. */
   readonly hasta: string | null;
@@ -403,13 +405,15 @@ export const api = {
     post<{ lote: string; cupones: Array<{ codigo: string; email: string | null }> }>('/api/admin/cupones/lotes', b),
   adminBatch: (id: string) => call<{ nombre: string; cupones: Array<{ codigo: string; email: string | null; usado: boolean }> }>(`/api/admin/cupones/lotes/${encodeURIComponent(id)}`),
   adminBatchActive: (id: string, activo: boolean) => post<{ activo: boolean }>(`/api/admin/cupones/lotes/${encodeURIComponent(id)}/activo`, { activo }),
-  invitation: (codigo: string) => call<CouponView & { desde: string; paraUnMail: boolean }>(`/api/invitacion/${encodeURIComponent(codigo)}`),
+  invitation: (codigo: string) =>
+    call<CouponView & { desde: string; paraUnMail: boolean; corto?: string; socio?: string | null; conLogo?: boolean }>(`/api/invitacion/${encodeURIComponent(codigo)}`),
   /** La página para un medio (/medios/CODIGO): su cupón, sin contarlo como uso. 404 si no hay. */
   mediaCoupon: (code: string) =>
     call<{ codigo: string; corto: string; da: CouponCredits | null; hasta: string | null; maxUsos: number; conLogo: boolean }>(`/api/medios/${encodeURIComponent(code)}`),
-  shortCoupon: (corto: string) => call<CouponView & { corto: string; desde: string; hasta: string | null; paraUnMail: boolean; conLogo: boolean }>(`/api/c/${encodeURIComponent(corto)}`),
+  shortCoupon: (corto: string) => call<CouponView & { corto: string; desde: string; hasta: string | null; paraUnMail: boolean; conLogo: boolean; socio: string | null }>(`/api/c/${encodeURIComponent(corto)}`),
   /** Pone o cambia (PNG en base64) o saca (null) el logo de quien promueve el cupón. Pide passkey. */
   adminCouponLogo: (codigo: string, imagen: string | null) => post<null>(`/api/admin/cupones/${encodeURIComponent(codigo)}/logo`, { imagen }),
+  adminCouponSocio: (codigo: string, socio: string | null) => post<{ socio: string | null }>(`/api/admin/cupones/${encodeURIComponent(codigo)}/socio`, { socio }),
   adminCouponPreview: (codigo: string, imagen: string, idioma: 'es' | 'en' | 'pt' | 'it' = 'es') => post<null>(`/api/admin/cupones/${encodeURIComponent(codigo)}/vista`, { imagen, idioma }),
   adminCreateCoupon: (c: {
     codigo: string;
