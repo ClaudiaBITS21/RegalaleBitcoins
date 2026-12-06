@@ -68,6 +68,26 @@ if (noindex === shell) throw new Error('No encontré dónde poner el noindex de 
 writeFileSync(join(dist, 'app.html'), noindex);
 writeFileSync(join(dist, '404.html'), noindex);
 
+// La propuesta para medios (/medios/CODIGO, 6/12/2026): la web vacía (sin indexar), con su propia vista
+// previa al compartir el link: título, descripción e imagen. WhatsApp, X y Telegram no corren
+// JavaScript: tiene que estar en el HTML.
+{
+  const titulo = 'Un regalo de bitcoin para tu audiencia';
+  const desc = 'Regalale Bitcoin es la mejor forma de regalar Bitcoin. Te proponemos que la pruebes y, si te convence, la compartas con un código propio.';
+  const alt = 'Un micrófono y una caja de regalo con una moneda de bitcoin: propuesta de Regalale Bitcoin para tu programa';
+  const medios = noindex
+    .replace(/<title>[^<]*<\/title>/, '<title>Propuesta para tu programa · Regalale Bitcoin</title>')
+    .replace(/(<meta (?:property="og|name="twitter):title" content=")[^"]*"/g, `$1${titulo}"`)
+    .replace(/(<meta (?:property="og|name="twitter):description" content=")[^"]*"/g, `$1${desc}"`)
+    .replace(/(<meta (?:property="og|name="twitter):image" content="[^"]*\/)og[^"/]*\.jpg"/g, '$1og-medios.jpg"')
+    .replace(/(<meta (?:property="og|name="twitter):image:alt" content=")[^"]*"/g, `$1${alt}"`);
+  for (const p of [`og:title" content="${titulo}"`, `twitter:title" content="${titulo}"`, '/og-medios.jpg" />']) {
+    if (!medios.includes(p)) throw new Error(`medios.html: falta ${p}`);
+  }
+  if ((medios.match(/og-medios\.jpg/g) ?? []).length !== 2) throw new Error('medios.html: la imagen no quedó en og y twitter');
+  writeFileSync(join(dist, 'medios.html'), medios);
+}
+
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 for (const lang of ['es', ...PREFIXED_LANGS]) {
   for (const page of PUBLIC_PAGES) {
