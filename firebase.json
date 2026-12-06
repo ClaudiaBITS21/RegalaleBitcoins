@@ -228,11 +228,15 @@
           "destination": "/it/privacidad.html"
         },
         {
+          "regex": "^/medios(/[A-Za-z0-9]{4,20})?/?$",
+          "destination": "/medios.html"
+        },
+        {
           "regex": "^/(por-que|regalar|listas/nueva|precios|comparativa|empresas|exchange|sin-custodia|mediakit|privacidad|aporte|admin|admin/conector|panel|abrir|arrepentimiento|vincular|comprar)/?$",
           "destination": "/app.html"
         },
         {
-          "regex": "^/(l/[A-Za-z0-9_-]{22}|invitacion/[A-Za-z0-9]{4,24}|de/[a-z0-9-]{1,32}|medios(/[A-Za-z0-9]{4,20})?)/?$",
+          "regex": "^/(l/[A-Za-z0-9_-]{22}|invitacion/[A-Za-z0-9]{4,24}|de/[a-z0-9-]{1,32})/?$",
           "destination": "/app.html"
         }
       ],
@@ -513,11 +517,15 @@
           "destination": "/it/privacidad.html"
         },
         {
+          "regex": "^/medios(/[A-Za-z0-9]{4,20})?/?$",
+          "destination": "/medios.html"
+        },
+        {
           "regex": "^/(por-que|regalar|listas/nueva|precios|comparativa|empresas|exchange|sin-custodia|mediakit|privacidad|aporte|admin|admin/conector|panel|abrir|arrepentimiento|vincular|comprar)/?$",
           "destination": "/app.html"
         },
         {
-          "regex": "^/(l/[A-Za-z0-9_-]{22}|invitacion/[A-Za-z0-9]{4,24}|de/[a-z0-9-]{1,32}|medios(/[A-Za-z0-9]{4,20})?)/?$",
+          "regex": "^/(l/[A-Za-z0-9_-]{22}|invitacion/[A-Za-z0-9]{4,24}|de/[a-z0-9-]{1,32})/?$",
           "destination": "/app.html"
         },
         {
