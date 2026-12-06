@@ -8,18 +8,25 @@ import { parseLinkFragment, sealForLink } from './vinculo.ts';
 // En el celu, al escanear el QR de la compu (/vincular#<id>.<clave pública>): abre la bóveda con
 // la passkey y le pasa la clave maestra a la compu, cifrada para ella (vinculo.ts).
 
-// Se lee una vez y se borra de la barra de direcciones.
-const target = parseLinkFragment(window.location.hash);
+/**
+ * El destino del QR: se lee una vez y se borra de la barra de direcciones en el mismo momento, antes
+ * de mostrar la página (con un efecto, la clave quedaba a la vista un instante después de pintar).
+ */
+function readTargetOnce(): ReturnType<typeof parseLinkFragment> {
+  const target = parseLinkFragment(window.location.hash);
+  if (window.location.hash !== '') history.replaceState(null, '', window.location.pathname);
+  return target;
+}
 
 export function LinkPage({ testnet }: { testnet: boolean }) {
   const { t } = useI18n();
+  const [target] = useState(readTargetOnce);
   const [state, setState] = useState<'listo' | 'enviado'>('listo');
   const [error, setError] = useState<Key | null>(target === null ? 'vincular.invalido' : null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     document.title = `${t('vincular.titulo')} · Regalale Bitcoin`;
-    if (window.location.hash !== '') history.replaceState(null, '', window.location.pathname);
   }, []);
 
   const send = async () => {
