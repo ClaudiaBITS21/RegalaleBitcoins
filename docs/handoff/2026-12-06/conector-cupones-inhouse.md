@@ -1,6 +1,6 @@
 # Handoff 6/12/2026: conector MCP de cupones para In House
 
-Estado: PENDIENTE
+Estado: INTEGRADO (commit 908015d). ABIERTOS respondidos por Rodolfo el 6/12/2026 («Ok a las 3»): sin Genesis, usos 3 con 100 % y 500 con menos, 21 por día configurable.
 
 **Depende de** `docs/handoff/2026-12-06/cupones-combinados.md` (rama `cowork/cupones-combinados`):
 integrar ese primero. Este conector usa el formato nuevo del cupón (descuento + regalos + listas +
