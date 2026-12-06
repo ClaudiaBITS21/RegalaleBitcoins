@@ -4128,3 +4128,19 @@ a.chip {
 .direccion-tramos { word-break: break-all; }
 .direccion-tramos .tramo { color: var(--tinta); font-weight: 700; background: var(--crema); border-radius: 3px; padding: 0 2px; }
 .direccion-tramos .tramo-resto { opacity: 0.45; }
+
+/* Comparativa en el celular (6/12/2026): sin las bajadas de cada criterio y con la primera columna
+   angosta, para que se vean las columnas de las opciones; la tabla sigue desplazándose de costado. */
+@media (max-width: 699px) {
+  .comparativa-tabla { min-width: 0; width: max-content; }
+  .comparativa-tabla .comparativa-b { display: none; }
+  .comparativa-tabla th:first-child { min-width: 0; width: 132px; max-width: 132px; }
+  .comparativa-tabla tbody th { padding: 12px 10px 12px 14px; }
+  .comparativa-tabla thead th:first-child { padding-left: 14px; font-size: 12px; }
+  .comparativa-tabla tbody .comparativa-t { font-size: 14px; }
+  .comparativa-tabla thead th { padding: 12px 6px 14px; }
+  .comparativa-tabla thead th:not(:first-child) { min-width: 84px; max-width: 96px; }
+  .comparativa-tabla th.comparativa-nos { width: 92px; }
+  .comparativa-tabla thead .comparativa-t, .comparativa-nos-nombre { font-size: 13px; }
+  .comparativa-tabla td { padding: 10px 4px; }
+}
