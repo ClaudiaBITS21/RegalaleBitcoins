@@ -1,6 +1,6 @@
 # Handoff 4/12/2026 (v2, PARA INTEGRAR): botón de recuperar y cuentas repetidas
 
-Estado: INTEGRADO EN EL CÓDIGO, SIN PUBLICAR: los textos en castellano esperan la confirmación de la responsable (ver «Notas de la integración»).
+Estado: INTEGRADO (commit 7931dfa, #198; publicado el 6/12/2026 con los textos confirmados por la responsable)
 
 > Reemplaza a la versión anterior del mismo día (marcada REEMPLAZADO). Único cambio: en aj-016 se suma la tercera medida, la marca en el navegador.
 
@@ -126,4 +126,4 @@ La web promete el recupero en `guardar.texto`, en `precios.fila.recupero` y en `
 - El aviso «Para activar tus regalos gratis…», con «Mandármelo de nuevo», aparece en «Mi plan» y
   en «sin créditos» al regalar, antes de los packs.
 
-INTEGRADO: (completar al publicar)
+INTEGRADO: aj-015, aj-016
