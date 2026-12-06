@@ -766,6 +766,21 @@ function LogoHoja({ c, onCerrar, onListo }: { c: AdminCoupon; onCerrar: () => vo
   const [vista, setVista] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [socio, setSocio] = useState(c.socio ?? '');
+
+  // El nombre de quien lo promueve: con el logo, quien entra por el link ve «Te invita {nombre}…».
+  const guardarSocio = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await conPasskey(() => api.adminCouponSocio(c.codigo, socio.trim() === '' ? null : socio.trim()));
+      await onListo(socio.trim() === '' ? 'Nombre quitado' : 'Nombre guardado');
+    } catch (e) {
+      setError(errorTexto(e));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   // Cada vez que cambia el archivo o «Quitar el fondo»: el logo listo y la imagen del link con él.
   useEffect(() => {
@@ -804,7 +819,7 @@ function LogoHoja({ c, onCerrar, onListo }: { c: AdminCoupon; onCerrar: () => vo
     <>
       <div class="cupones-velo" onClick={onCerrar} />
       <section class="cupones-hoja" role="dialog" aria-modal="true" aria-labelledby="logo-titulo">
-        <h2 id="logo-titulo">Logo de {c.codigo}</h2>
+        <h2 id="logo-titulo">Logo y nombre de {c.codigo}</h2>
         <p class="cupones-ayuda">El de quien promueve el cupón (una empresa, un evento). Va en el cupón, al lado del de Regalale Bitcoin.</p>
         <div class="cupones-grupo">
           <label for="logo-archivo">Imagen (PNG, JPG, WebP o SVG)</label>
@@ -832,6 +847,14 @@ function LogoHoja({ c, onCerrar, onListo }: { c: AdminCoupon; onCerrar: () => vo
             Sacar el logo
           </button>
         )}
+        <div class="cupones-grupo">
+          <label for="logo-socio">Nombre de quien lo promueve</label>
+          <input id="logo-socio" type="text" maxLength={60} value={socio} placeholder="Ej.: Bitcoin Podcast" onInput={(e) => setSocio((e.currentTarget as HTMLInputElement).value)} />
+          <span class="cupones-ayuda">Con el nombre y el logo, quien entra por el link del cupón ve arriba de la web «Te invita {socio || 'Bitcoin Podcast'}: tenés … con el código {c.codigo}» durante 7 días.</span>
+        </div>
+        <button type="button" class="cupones-accion" disabled={busy || socio.trim() === (c.socio ?? '')} onClick={() => void guardarSocio()}>
+          {socio.trim() === '' ? 'Sacar el nombre' : 'Guardar el nombre'}
+        </button>
       </section>
     </>
   );

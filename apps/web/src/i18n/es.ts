@@ -1222,6 +1222,7 @@ export const es = {
   'invitacion.igual': "Igual podés regalar: empezás con regalos sin costo.",
   'cupon.titulo': "Acá tenés un cupón para Regalale Bitcoin",
   'cupon.etiqueta': "Cupón",
+  'cupon.franja': 'Te invita {socio}: tenés {que} con el código {codigo}.',
   'cupon.codigo': "Código",
   'cupon.hasta': "Válido hasta el {fecha}",
   'cupon.cargado': "Ya queda puesto: cuando compres un pack, el descuento aparece solo.",

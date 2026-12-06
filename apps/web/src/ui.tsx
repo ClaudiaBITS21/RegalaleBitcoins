@@ -3,6 +3,8 @@ import { useContext, useEffect, useRef, useState } from 'preact/hooks';
 import { type Key, LANG_NAMES, translate, type Trato, UI_LANGS, type UiLang } from './i18n/index.ts';
 import { useIsAdmin, useSignedIn } from './sesion.ts';
 import { installState, installWay, isStandalone, onInstallChange, promptInstall } from './pwa.ts';
+import { useMediaStrip } from './franjaMedio.ts';
+import { couponText } from './cuponTexto.ts';
 import { useInvitingExchange } from './exchange.ts';
 
 export interface I18n {
@@ -321,9 +323,20 @@ function AccountIcon() {
  * página de un regalo ni en el admin.
  */
 function InviteStrip() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const ex = useInvitingExchange();
-  if (ex === null || /^\/(r|admin|cupones)\//.test(`${window.location.pathname}/`)) return null;
+  const medio = useMediaStrip();
+  if (/^\/(r|admin|cupones|medios)\//.test(`${window.location.pathname}/`)) return null;
+  // La de un medio (cupón con nombre y logo, 6/12/2026), si no hay exchange: lo mismo, con lo que da el código.
+  if (ex === null && medio !== null) {
+    return (
+      <p class="franja-exchange" role="note">
+        <img class="exchange-logo" src={medio.logo} alt="" />
+        <span>{t('cupon.franja', { socio: medio.nombre, que: couponText(t, lang, medio.cupon), codigo: medio.codigo })}</span>
+      </p>
+    );
+  }
+  if (ex === null) return null;
   return (
     <p class="franja-exchange" role="note">
       <img class="exchange-logo" src={ex.logo} alt="" />

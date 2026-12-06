@@ -1034,6 +1034,16 @@ try {
   await otraVisita.locator('.medios-link code').filter({ hasText: /regalalebitcoin\.com\/c\/[A-HJKMNP-Z2-9]{5}$/ }).waitFor({ timeout: 15_000 });
   if ((await otraVisita.locator('meta[name="robots"]').getAttribute('content')) !== 'noindex') fail('la propuesta para medios se indexa');
   await shot2(otraVisita, 'm1-medios');
+  // Franja «Te invita…» (6/12/2026): con nombre y logo, quien entra por el link del cupón la ve arriba.
+  await sql`update cupones set socio = 'Podcast E2E' where codigo = 'PODCASTE2E'`;
+  await sql`insert into cupones_logos (codigo, datos) values ('PODCASTE2E', ${testPng(200, 80)}) on conflict do nothing`;
+  const corto = (await sql<{ corto: string }[]>`select corto from cupones where codigo = 'PODCASTE2E'`)[0]!.corto;
+  const oyente = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: 'es-AR', timezoneId: 'America/Argentina/Buenos_Aires' });
+  await oyente.goto(`${BASE}/c/${corto}`);
+  await oyente.locator('.cupon-ticket').waitFor({ timeout: 15_000 });
+  await oyente.goto(`${BASE}/`);
+  await oyente.getByText('Te invita Podcast E2E: tenés 1 lista gratis con el código PODCASTE2E.').waitFor({ timeout: 15_000 });
+  await shot2(oyente, 'm2-franja-medio');
   // La cuenta del exchange: sin sesión pide solo el mail (sin passkey); con sesión, sus datos y la vista previa.
   await otraVisita.goto(`${BASE}/exchange`);
   await otraVisita.getByLabel('El mail de tu empresa').waitFor({ timeout: 15_000 });
@@ -1160,7 +1170,7 @@ try {
   console.log('OK: invitación con cupón para un mail: muestra qué da y se suma a la cuenta.');
   console.log('OK: exchange que invita: franja solo en sus países y con su link aprobado; un slug desconocido no muestra nada.');
   console.log('OK: buscadores: título y descripción por página, noindex en la red de prueba, página de 404.');
-  console.log('OK: propuesta para medios: datos del cupón real, link corto, noindex.');
+  console.log('OK: propuesta para medios: datos del cupón real, link corto, noindex; franja «Te invita…» para quien entra por el link del cupón.');
   console.log('OK: aj-015: recupero de un regalo común desde «Mis regalos»: dirección con tres tramos, una sola salida, queda «recuperado».');
   console.log('OK: «Vendelos»: pregunta obligatoria antes de pagar, respuesta cifrada en la tarjeta, bloque Sí/No/«Te invita» solo con plus y en sus países; vista previa en el panel.');
   console.log(`Capturas en ${SHOTS}`);

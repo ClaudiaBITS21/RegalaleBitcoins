@@ -6,6 +6,7 @@ import { couponText } from './cuponTexto.ts';
 import type { Key } from './i18n/index.ts';
 import { useSignedIn } from './sesion.ts';
 import { CuponTicket } from './cuponTicket.tsx';
+import { rememberMediaCoupon } from './franjaMedio.ts';
 import { Button, Layout, Notice, StepTitle, useI18n } from './ui.tsx';
 
 // Invitación con un cupón (/invitacion/CODIGO, pedido de Claudia, 21/10): cada código de un lote
@@ -15,7 +16,7 @@ import { Button, Layout, Notice, StepTitle, useI18n } from './ui.tsx';
 // El link corto de un cupón (/c/K7M2P, Claudia 25/10) usa la misma página: «Acá tenés un cupón»,
 // el cupón dibujado como un ticket y el código ya puesto para cuando compre.
 
-type Shown = CouponView & { paraUnMail: boolean; desde?: string; hasta?: string | null; corto?: string; conLogo?: boolean };
+type Shown = CouponView & { paraUnMail: boolean; desde?: string; hasta?: string | null; corto?: string; conLogo?: boolean; socio?: string | null };
 
 // Las fechas de un cupón son días de la Argentina (se crean a la medianoche de acá): se muestran
 // en esa hora, para que en otro país no se corran un día.
@@ -45,6 +46,8 @@ export function InvitationPage({ testnet, code, short = false }: { testnet: bool
       .then((c) => {
         setCoupon(c);
         savePendingCoupon(c.codigo);
+        // Con el nombre y el logo de quien lo promueve: la franja «Te invita…» por 7 días (6/12/2026).
+        if (c.socio != null && c.conLogo === true) rememberMediaCoupon(c.codigo);
       })
       .catch((e) => setProblem(e instanceof ApiFailure && e.code === 'cupon_agotado' ? 'invitacion.usada' : 'invitacion.noVigente'));
   }, []);
