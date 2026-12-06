@@ -7,7 +7,7 @@ export const es = {
   'atras': 'Atrás',
   'seguir': 'Seguir',
   'medios.ceja': 'Propuesta para tu programa',
-  'medios.h1': 'Un regalo de bitcoin para tu audiencia',
+  'medios.h1': 'Ayudá a tu audiencia a regalar bitcoin',
   'medios.bajada': 'Regalale Bitcoin es la mejor forma de regalar Bitcoin. Te proponemos que la pruebes y, si te convence, la compartas con un código propio.',
   'medios.tucodigo': 'Tu código',
   'medios.q-h': 'Qué hace',

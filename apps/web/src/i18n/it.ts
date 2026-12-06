@@ -8,7 +8,7 @@ export const it: Dict = {
   'atras': 'Indietro',
   'seguir': 'Continua',
   'medios.ceja': 'Una proposta per il tuo programma',
-  'medios.h1': 'Un regalo in bitcoin per il tuo pubblico',
+  'medios.h1': 'Aiuta il tuo pubblico a regalare bitcoin',
   'medios.bajada': 'Regalale Bitcoin è il modo migliore per regalare Bitcoin. Ti proponiamo di provarlo e, se ti convince, di condividerlo con un codice tutto tuo.',
   'medios.tucodigo': 'Il tuo codice',
   'medios.q-h': 'Cosa fa',

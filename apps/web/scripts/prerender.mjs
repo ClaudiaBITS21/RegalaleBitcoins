@@ -72,9 +72,9 @@ writeFileSync(join(dist, '404.html'), noindex);
 // previa al compartir el link: título, descripción e imagen. WhatsApp, X y Telegram no corren
 // JavaScript: tiene que estar en el HTML.
 {
-  const titulo = 'Un regalo de bitcoin para tu audiencia';
+  const titulo = 'Ayudá a tu audiencia a regalar bitcoin';
   const desc = 'Regalale Bitcoin es la mejor forma de regalar Bitcoin. Te proponemos que la pruebes y, si te convence, la compartas con un código propio.';
-  const alt = 'Un micrófono y una caja de regalo con una moneda de bitcoin: propuesta de Regalale Bitcoin para tu programa';
+  const alt = 'Una pantalla con una caja de regalo y una moneda de bitcoin adentro, y un micrófono: propuesta de Regalale Bitcoin para tu programa';
   const medios = noindex
     .replace(/<title>[^<]*<\/title>/, '<title>Propuesta para tu programa · Regalale Bitcoin</title>')
     .replace(/(<meta (?:property="og|name="twitter):title" content=")[^"]*"/g, `$1${titulo}"`)

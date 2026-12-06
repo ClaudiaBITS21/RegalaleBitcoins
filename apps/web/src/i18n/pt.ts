@@ -9,7 +9,7 @@ export const pt: Dict = {
   'atras': 'Voltar',
   'seguir': 'Continuar',
   'medios.ceja': 'Proposta para o seu programa',
-  'medios.h1': 'Um presente de bitcoin para a sua audiência',
+  'medios.h1': 'Ajude a sua audiência a presentear bitcoin',
   'medios.bajada': 'Regalale Bitcoin é a melhor forma de presentear Bitcoin. Propomos que você experimente e, se gostar, compartilhe com um código próprio.',
   'medios.tucodigo': 'Seu código',
   'medios.q-h': 'O que faz',
