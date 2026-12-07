@@ -1,6 +1,6 @@
 # Handoff 7/12/2026: aviso del exchange en «Vendelos», convenio para exchanges de Argentina y textos de la propuesta a medios
 
-**Estado: INTEGRADO (PR «Aviso del exchange, convenio Argentina y textos de medios»).** Lo ABIERTO del punto 2 sigue pendiente del abogado: ningún exchange se marca con convenio hasta que exista el modelo. Textos y decisiones aprobados por Rodolfo el 7/12/2026. Revisado contra `main` en 3ec2db4. Lo marcado **ABIERTO** se consulta antes de tocarlo.
+**Estado: INTEGRADO (commit 4de162d, PR #223).** Lo ABIERTO del punto 2 sigue pendiente del abogado: ningún exchange se marca con convenio hasta que exista el modelo. Textos y decisiones aprobados por Rodolfo el 7/12/2026. Revisado contra `main` en 3ec2db4. Lo marcado **ABIERTO** se consulta antes de tocarlo.
 
 Sale de una revisión legal de los servicios para empresas, exchanges y medios, hecha contra el repo y el texto de la RG CNV 1172/2026. No es asesoramiento legal: los artículos citados los confirma el abogado.
 
