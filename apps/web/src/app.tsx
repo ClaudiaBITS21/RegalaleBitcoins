@@ -27,7 +27,7 @@ import { NewListPage } from './lists/NewListPage.tsx';
 import { PanelPage } from './panel/PanelPage.tsx';
 import { WhyPage } from './porque.tsx';
 import { NoCustodyPage } from './sincustodia.tsx';
-import { I18nContext } from './ui.tsx';
+import { InviteStrip, I18nContext } from './ui.tsx';
 import { applyHead } from './meta.ts';
 import { NotFoundPage } from './noEncontrada.tsx';
 import { localizedPath, pageKind, splitLang } from './rutas.ts';
@@ -108,6 +108,8 @@ export function App({ fixed }: { readonly fixed?: { readonly path: string; reado
   const list = /^\/l\/([A-Za-z0-9_-]{22})\/?$/.exec(path);
   return (
     <I18nContext.Provider value={i18n}>
+      {/* Franja «Te invita…» (exchange o medio): arriba de todo y a todo el ancho, como la de la red de prueba. */}
+      {fixed === undefined && <InviteStrip />}
       {fixed === undefined && kind.kind === 'publica' && kind.lang === 'es' && <AvisoIdioma page={kind.page} />}
       {claim?.[1] !== undefined ? (
         <ClaimPage id={claim[1]} />

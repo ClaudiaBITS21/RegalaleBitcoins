@@ -4035,7 +4035,8 @@ a.chip {
 .equivale-foto-acciones { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 
 /* Exchange que invita (plan de exchanges, 29/11): franja arriba y primero en «¿No tenés bitcoin?». */
-.franja-exchange { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0; padding: 8px 16px; background: var(--papel); border-bottom: 1px solid var(--borde); font-size: 14px; text-align: center; }
+.franja-exchange { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0; padding: 8px 16px; background: var(--tinta); color: var(--blanco); font-size: 13px; line-height: 1.35; text-align: center; }
+.franja-exchange .exchange-logo { height: 22px; padding: 3px 6px; border-radius: 6px; background: var(--blanco); box-sizing: content-box; flex: none; }
 .exchange-logo { height: 28px; width: auto; max-width: 120px; object-fit: contain; }
 .exchange-comprar { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
 .exchange-comprar .exchange-logo { height: 40px; max-width: 180px; }
@@ -4145,4 +4146,5 @@ a.chip {
   .comparativa-tabla td { padding: 10px 4px; }
 }
 .franja-medio a { color: inherit; }
+.franja-medio > a { display: inline-flex; flex: none; }
 .franja-medio a strong { text-decoration: underline; text-underline-offset: 2px; }

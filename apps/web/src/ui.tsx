@@ -322,7 +322,7 @@ function AccountIcon() {
  * aprobado y en un país donde opera. Logo, nombre y la leyenda; la web es la de siempre. No va en la
  * página de un regalo ni en el admin.
  */
-function InviteStrip() {
+export function InviteStrip() {
   const { t, lang } = useI18n();
   const ex = useInvitingExchange();
   const medio = useMediaStrip();
@@ -369,7 +369,6 @@ export function SiteHeader({ onOrange = false, appBack = true }: { onOrange?: bo
   const signedIn = useSignedIn();
   return (
     <>
-      <InviteStrip />
       <header class={`cabecera${onOrange ? ' cabecera-naranja' : ''}`}>
         <a class="marca" href="/">
           <Wordmark onOrange={onOrange} />
