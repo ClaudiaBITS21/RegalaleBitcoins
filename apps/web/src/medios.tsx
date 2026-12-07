@@ -213,7 +213,7 @@ export function MediaPage({ testnet, code }: { readonly testnet: boolean; readon
         <section class="seccion" aria-labelledby="medios-p">
           <h2 id="medios-p">{m('p-h')}</h2>
           <ol class="medios-pedidos">
-            {(['p-1', 'p-2', 'p-3'] as const).map((k) => (
+            {(['p-1', 'p-2', 'p-3', 'p-4'] as const).map((k) => (
               <li key={k}>{m(k)}</li>
             ))}
           </ol>

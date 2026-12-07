@@ -1056,6 +1056,11 @@ try {
   await giver.getByRole('button', { name: 'Centroamérica' }).click();
   await giver.locator('.paises-elegidos').getByText('Costa Rica').waitFor();
   await shot2(giver, 'x4-regiones');
+  // Argentina (7/12/2026): el texto del convenio aparece solo si está entre los países elegidos.
+  if ((await giver.getByText('Si operás en Argentina').count()) > 0) fail('el texto del convenio aparece sin Argentina');
+  await giver.getByRole('button', { name: 'Sudamérica' }).click();
+  await giver.getByText('Si operás en Argentina').waitFor();
+  await giver.getByText('En Argentina todavía no se muestra: falta el convenio.').waitFor();
 
   // «Vendelos» (1/12/2026): la tercera vista previa, con el componente real y las dos variantes.
   await giver.reload();
@@ -1138,6 +1143,8 @@ try {
   await recibe.goto(await opened(2, { de: 'Rodo', ex: 'exchange-e2e', recomienda: false }));
   await recibe.getByText('Este regalo se armó desde un link de Exchange E2E,').waitFor({ timeout: 15_000 });
   if ((await recibe.getByText('La recomendación es real').count()) > 0) fail('con «No» no va la aclaración');
+  // Espacio pago (7/12/2026): también con «No», «{Exchange} apoya a Regalale Bitcoin.» debajo del botón.
+  await recibe.locator('.exchange-vender').getByText(/Exchange E2E apoya a Reg[aá]lale Bitcoin\./).waitFor();
   // Sin respuesta, nada; desde un país donde no opera, nada.
   await recibe.goto(await opened(3, { de: 'Rodo', ex: 'exchange-e2e' }));
   await recibe.getByRole('heading', { name: /^V[eé]ndelos$/ }).waitFor({ timeout: 15_000 });

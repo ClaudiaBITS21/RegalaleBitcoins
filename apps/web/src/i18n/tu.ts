@@ -57,7 +57,7 @@ export const tu: Partial<Record<Key, string>> = {
   'ex.pregunta.titulo': '¿Quieres recomendarle {exchange} a quien recibe?',
   'ex.pregunta.si': 'tú recomiendas {exchange}.',
   'ex.cuenta.vistaPlus': 'Necesitas el plus para aparecer aquí.',
-  'ex.vidriera.vender': 'Tu exchange en «Véndelos», para quien recibe un regalo armado por tu link.',
+  'ex.vidriera.vender': 'Tu exchange en «Véndelos», para quien recibe un regalo armado por tu link. Se muestra con la leyenda «{exchange} apoya a Regálale Bitcoin».',
   'franja.regalador.sinAbrir': 'Este regalo lo hiciste tú. Todavía no lo abrieron.',
   'franja.regalador.abierto': 'Este regalo lo hiciste tú. Ya lo abrieron.',
   'listo.gracias.titulo': "¿Le quieres agradecer?",
@@ -409,4 +409,7 @@ export const tu: Partial<Record<Key, string>> = {
   'bienvenida.pendiente': 'Para activar tus regalos gratis, confirma tu mail: te mandamos un link a {email}.',
   'bienvenida.reenviar': 'Mándamelo de nuevo',
   'cupon.franja': 'Te invita {socio}: tienes {que} con el código {codigo}.',
+  'ex.vender.apoya': '{exchange} apoya a Regálale Bitcoin.',
+  'ex.cuenta.ar.titulo': 'Si operas en Argentina',
+  'ex.cuenta.ar.texto': 'La CNV pide que, cuando alguien le acerca clientes a un exchange inscripto, haya un convenio firmado. Es un acuerdo corto: dice que Regálale Bitcoin solo muestra tu marca y tu link, y que no recibe órdenes ni fondos ni actúa en tu nombre. Te lo mandamos antes de activarte en Argentina. Informarlo a la CNV te corresponde a ti.',
 };

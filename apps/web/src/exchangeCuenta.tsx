@@ -250,6 +250,14 @@ export function ExchangeAccountPage({ testnet }: { testnet: boolean }) {
             <input type="url" inputMode="url" maxLength={300} placeholder="https://" value={link} onInput={(e) => setLink((e.currentTarget as HTMLInputElement).value)} />
           </label>
           <PaisesPicker all={countries} value={picked} onChange={setPicked} label={t('ex.cuenta.paises')} />
+          {/* Argentina (handoff 7/12/2026): la CNV pide un convenio; hasta firmarlo, ahí no se muestra. */}
+          {picked.includes('AR') && (
+            <div class="caja exchange-convenio">
+              <strong>{t('ex.cuenta.ar.titulo')}</strong>
+              <p>{t('ex.cuenta.ar.texto')}</p>
+              {ex?.convenioAr == null && <small class="texto-suave">{t('ex.cuenta.ar.falta')}</small>}
+            </div>
+          )}
           <div class="campo">
             <span>{t('ex.cuenta.logo')}</span>
             <label class="boton boton-contorno">

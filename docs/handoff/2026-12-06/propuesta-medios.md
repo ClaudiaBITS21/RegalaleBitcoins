@@ -62,7 +62,7 @@ Si algún texto aprobado choca con el manual, no lo cambies por tu cuenta: avisa
 - Ruta: `/medios/CODIGO` (no `/propuesta/`).
 - Castellano con tú, portugués e italiano: traducidos por Code y publicados sin revisión previa.
 - «Qué hace» en castellano: va tal cual (estaba completo; la consulta salió de un error de lectura).
-- «No KYC. No Travel Rule.»: se deja.
+- «No KYC. No Travel Rule.»: se deja. **Reemplazado el 7/12** (`docs/handoff/2026-12-07/aviso-exchange-convenio-medios.md`): ahora dice «No pedimos documentos porque no custodiamos nada.»; «Qué te pido» cambia el punto 3 y suma el 4 (no prometer precio ni rendimiento).
 
 ## Lo que quedó distinto al artefacto, y por qué
 
