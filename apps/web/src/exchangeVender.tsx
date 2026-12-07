@@ -1,4 +1,4 @@
-import type { VentaVariante } from './exchange.ts';
+import { sellNoteKeys, type VentaVariante } from './exchange.ts';
 import { useI18n } from './ui.tsx';
 
 // El exchange en «Vendelos» (handoff 1/12/2026, punto 4). Se ve como la franja y el bloque de
@@ -24,7 +24,6 @@ export function VenderExchange({
   const name = (de ?? '').trim();
   const vars = { exchange: nombre, de: name };
   let texto;
-  let nota: string | null = null;
   if (variante === 'invita') {
     texto = <p>{t('exchange.franja', vars)}</p>;
   } else if (variante === 'si') {
@@ -33,7 +32,6 @@ export function VenderExchange({
         <strong>{t(name === '' ? 'ex.vender.siAnonimo' : 'ex.vender.si', vars)}</strong> {t('ex.vender.siResto', vars)}
       </p>
     );
-    nota = t(name === '' ? 'ex.vender.notaAnonimo' : 'ex.vender.nota', vars);
   } else {
     texto = (
       <p>
@@ -53,7 +51,7 @@ export function VenderExchange({
           {boton}
         </a>
       )}
-      {nota !== null && <p class="texto-suave que-nota">{nota}</p>}
+      <p class="texto-suave que-nota">{sellNoteKeys(variante, name !== '').map((k) => t(k, vars)).join(' ')}</p>
     </div>
   );
 }

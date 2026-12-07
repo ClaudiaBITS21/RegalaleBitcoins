@@ -97,7 +97,8 @@ export function AdminExchangesPanel() {
             <div class="admin-item-cabeza">
               {x.logo !== null && <img class="exchange-logo" src={x.logo} alt="" />}
               <strong>{x.nombre}</strong> · {ESTADO[x.estado] ?? x.estado}
-              {x.plus && ' · con plus'} · Análisis: <strong>{ANALISIS[x.analisis] ?? x.analisis}</strong>
+              {x.plus && ' · con plus'}
+              {x.paises.includes('AR') && (x.convenioAr == null ? ' · Argentina: falta convenio' : ` · Argentina: convenio del ${new Date(x.convenioAr).toLocaleDateString('es-AR')}`)} · Análisis: <strong>{ANALISIS[x.analisis] ?? x.analisis}</strong>
               {x.analisisFecha !== null && ` (${new Date(x.analisisFecha).toLocaleDateString('es-AR')})`}
             </div>
             <p>
@@ -152,6 +153,12 @@ export function AdminExchangesPanel() {
               <Button kind="contorno" disabled={busy} onClick={() => void act(x.id, { accion: 'plus', plus: !x.plus })}>
                 {x.plus ? 'Quitar el plus' : 'Marcar el plus'}
               </Button>
+              {/* Argentina (7/12/2026): sin el convenio firmado no se muestra ahí. */}
+              {x.paises.includes('AR') && (
+                <Button kind="contorno" disabled={busy} onClick={() => void act(x.id, { accion: 'convenio', firmado: x.convenioAr == null })}>
+                  {x.convenioAr == null ? 'Marcar convenio de Argentina firmado' : 'Quitar el convenio de Argentina'}
+                </Button>
+              )}
             </div>
             <div class="admin-acciones">
               <label class="campo">

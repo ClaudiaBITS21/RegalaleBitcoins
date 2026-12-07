@@ -94,6 +94,8 @@ export interface OwnExchange {
   readonly mailDelDominio: boolean;
   /** Con el plus aparece en «Vendelos» (lo marca la responsable desde el admin). */
   readonly plus?: boolean;
+  /** Convenio de Argentina firmado (7/12/2026): fecha, o null si falta. */
+  readonly convenioAr?: string | null;
 }
 
 export const accountApi = {

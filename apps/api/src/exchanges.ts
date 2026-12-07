@@ -42,7 +42,12 @@ interface Row {
   creado: Date;
   actualizado: Date;
   aprobado: Date | null;
+  /** Convenio de referenciamiento para Argentina firmado (7/12/2026); null = falta. */
+  convenio_ar: Date | null;
 }
+
+/** Los países donde se muestra: sin Argentina mientras falte el convenio (handoff 7/12/2026). */
+export const shownCountries = (r: Pick<Row, 'paises' | 'convenio_ar'>): string[] => (r.convenio_ar === null ? r.paises.filter((p) => p !== 'AR') : r.paises);
 
 export interface ExchangeDeps {
   readonly sql: Sql;
@@ -149,6 +154,7 @@ export function registerExchangeRoutes(app: Hono, deps: ExchangeDeps): void {
     link: r.estado === 'activo' && r.slug !== null ? `${publicUrl}/de/${r.slug}` : null,
     mailDelDominio: sameDomain(email, r.link_compra) || r.excepcion_dominio,
     plus: r.plus,
+    convenioAr: r.convenio_ar?.toISOString() ?? null,
   });
   const logoResponse = (c: Context, data: Buffer) =>
     c.body(new Uint8Array(data) as Uint8Array<ArrayBuffer>, 200, {
@@ -215,7 +221,7 @@ export function registerExchangeRoutes(app: Hono, deps: ExchangeDeps): void {
     if (r.estado !== 'borrador') throw new ApiError(409, 'ya_pedida');
     if (!(await hasLogo(sql, r.id))) throw new ApiError(409, 'falta_logo');
     await sql`update exchanges set estado = 'pendiente', actualizado = now() where id = ${r.id}`;
-    await notify(`Pedido de activación de exchange: ${r.nombre}`, `«${r.nombre}» pidió la activación (web: ${r.link_compra}; países: ${r.paises.join(', ')}). ${sameDomain(account.email, r.link_compra) ? 'El mail de la cuenta es de su dominio.' : 'Ojo: el mail de la cuenta NO es del dominio del link de compra.'} Revisalo en el admin: ${publicUrl}/admin`);
+    await notify(`Pedido de activación de exchange: ${r.nombre}`, `«${r.nombre}» pidió la activación (web: ${r.link_compra}; países: ${r.paises.join(', ')}). ${sameDomain(account.email, r.link_compra) ? 'El mail de la cuenta es de su dominio.' : 'Ojo: el mail de la cuenta NO es del dominio del link de compra.'}${r.paises.includes('AR') ? (r.convenio_ar === null ? ' Incluye Argentina: falta el convenio firmado (no se muestra ahí hasta marcarlo en el admin).' : ' Incluye Argentina, con convenio.') : ''} Revisalo en el admin: ${publicUrl}/admin`);
     return c.json({ estado: 'pendiente' });
   });
 
@@ -238,7 +244,7 @@ export function registerExchangeRoutes(app: Hono, deps: ExchangeDeps): void {
     if (r === undefined || !(await hasLogo(sql, r.id))) throw new ApiError(404, 'no_encontrado');
     c.header('cache-control', 'public, max-age=300');
     // `plus`: si aparece en «Vendelos» para quien recibe un regalo armado por su link (1/12/2026).
-    return c.json({ nombre: r.nombre, slug: r.slug, linkCompra: r.link_compra, paises: r.paises, plus: r.plus, logo: `/api/exchanges/${r.slug}/logo.png?v=${r.actualizado.getTime()}` });
+    return c.json({ nombre: r.nombre, slug: r.slug, linkCompra: r.link_compra, paises: shownCountries(r), plus: r.plus, logo: `/api/exchanges/${r.slug}/logo.png?v=${r.actualizado.getTime()}` });
   });
 
   app.get('/api/exchanges/:slug/logo.png', async (c) => {
@@ -272,6 +278,7 @@ export function registerExchangeRoutes(app: Hono, deps: ExchangeDeps): void {
           paises: r.paises,
           estado: r.estado,
           plus: r.plus,
+          convenioAr: r.convenio_ar?.toISOString() ?? null,
           conLogo: r.con_logo,
           logo: r.con_logo ? `/api/admin/exchanges/${r.id}/logo.png` : null,
           mailDelDominio: sameDomain(email, r.link_compra),
@@ -335,6 +342,13 @@ export function registerExchangeRoutes(app: Hono, deps: ExchangeDeps): void {
       await sql`update exchanges set analisis = ${nivel}, analisis_nota = ${nota}, analisis_fecha = ${nivel === 'sin_analizar' ? null : sql`now()`} where id = ${r.id}`;
       await sql`insert into registro_admin (email, accion, detalle) values (${account.email}, 'exchange_analisis', ${`${r.nombre}: ${nivel}`})`;
       return c.json({ analisis: nivel });
+    }
+    if (accion === 'convenio') {
+      // Convenio de Argentina firmado (o se saca): con él, el exchange se muestra también en Argentina.
+      if (typeof b.firmado !== 'boolean') throw new ApiError(400, 'pedido_invalido');
+      const [u] = await sql<{ convenio_ar: Date | null }[]>`update exchanges set convenio_ar = ${b.firmado ? sql`now()` : null} where id = ${r.id} returning convenio_ar`;
+      await sql`insert into registro_admin (email, accion, detalle) values (${account.email}, ${b.firmado ? 'exchange_convenio_ar' : 'exchange_sin_convenio_ar'}, ${r.nombre})`;
+      return c.json({ convenioAr: u?.convenio_ar?.toISOString() ?? null });
     }
     if (accion === 'plus') {
       if (typeof b.plus !== 'boolean') throw new ApiError(400, 'pedido_invalido');

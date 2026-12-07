@@ -122,6 +122,20 @@ describe('Exchanges: link de invitación (versión gratis)', () => {
     assert.equal((await req(`/api/admin/exchanges/${id}`, { accion: 'plus', plus: true }, adminPk)).status, 200);
     assert.equal(((await (await req('/api/exchanges/coincaex')).json()) as { plus: boolean }).plus, true);
 
+    // Argentina (7/12/2026): sin el convenio firmado no se muestra ahí; el resto de sus países, normal.
+    assert.equal((await req('/api/cuenta/exchange', { ...datos, logo: undefined, linkCompra: 'https://coincaex.com/otro', paises: ['GT', 'AR'] }, ex2)).status, 200);
+    const paisesPub = async () => ((await (await req('/api/exchanges/coincaex')).json()) as { paises: string[] }).paises;
+    assert.deepEqual(await paisesPub(), ['GT']);
+    assert.equal(((await (await req('/api/cuenta/exchange', undefined, ex2)).json()) as { exchange: { convenioAr: string | null } }).exchange.convenioAr, null);
+    assert.equal((await req(`/api/admin/exchanges/${id}`, { accion: 'convenio', firmado: true }, adminLink)).status, 403);
+    assert.equal((await req(`/api/admin/exchanges/${id}`, { accion: 'convenio', firmado: 'si' }, adminPk)).status, 400);
+    const conv = (await (await req(`/api/admin/exchanges/${id}`, { accion: 'convenio', firmado: true }, adminPk)).json()) as { convenioAr: string | null };
+    assert.ok(conv.convenioAr !== null);
+    assert.deepEqual((await paisesPub()).sort(), ['AR', 'GT']);
+    assert.equal((await sql`select count(*) as n from registro_admin where accion = 'exchange_convenio_ar'`)[0]?.n, '1');
+    assert.equal((await req(`/api/admin/exchanges/${id}`, { accion: 'convenio', firmado: false }, adminPk)).status, 200);
+    assert.deepEqual(await paisesPub(), ['GT']);
+
     // Pausar lo saca del aire.
     assert.equal(((await (await req(`/api/admin/exchanges/${id}`, { accion: 'pausar' }, adminPk)).json()) as { estado: string }).estado, 'pausado');
     assert.equal((await req('/api/exchanges/coincaex')).status, 404);

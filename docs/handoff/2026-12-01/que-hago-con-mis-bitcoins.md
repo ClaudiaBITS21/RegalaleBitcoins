@@ -85,6 +85,8 @@ Recorrido de quien recibe: abre el link → 4 palabras → «¿Tenés una billet
 - No va ningún link a esta sección desde el paso «¿Tenés una billetera de Bitcoin?».
 
 ## 4. Bloque del exchange en "Vendelos" (plus pago)
+**Cambiado el 7/12/2026** (`docs/handoff/2026-12-07/aviso-exchange-convenio-medios.md`): debajo del botón va siempre «{Exchange} apoya a Regalale Bitcoin.» (sin «patrocinado»).
+
 Es la parte visible de "Primero en «Quiero vender»" del handoff `2026-11-29/exchanges-link-de-invitacion.md`, y **cierra el ABIERTO de la leyenda** de aquel.
 
 Se muestra solo si: (1) el regalo trae el código de un exchange en la tarjeta cifrada (`ex` en `packages/core/src/card.ts`); (2) ese exchange tiene el plus activo; (3) quien recibe está en un país donde opera. Si no, "Vendelos" queda sin el bloque.

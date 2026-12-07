@@ -462,6 +462,8 @@ export const api = {
         paises: string[];
         estado: 'borrador' | 'pendiente' | 'activo' | 'pausado';
         plus: boolean;
+        /** Convenio de Argentina (7/12/2026): fecha, o null si falta. */
+        convenioAr?: string | null;
         conLogo: boolean;
         logo: string | null;
         mailDelDominio: boolean;
@@ -472,7 +474,7 @@ export const api = {
         numeros: Record<string, number>;
       }>;
     }>('/api/admin/exchanges'),
-  adminExchangeAction: (id: string, b: { accion: 'aprobar' | 'pausar' | 'reactivar' | 'plus' | 'analisis'; slug?: string; excepcionDominio?: boolean; plus?: boolean; nivel?: string; nota?: string }) =>
+  adminExchangeAction: (id: string, b: { accion: 'aprobar' | 'pausar' | 'reactivar' | 'plus' | 'analisis' | 'convenio'; slug?: string; excepcionDominio?: boolean; plus?: boolean; firmado?: boolean; nivel?: string; nota?: string }) =>
     post<{ estado?: string; link?: string }>(`/api/admin/exchanges/${encodeURIComponent(id)}`, b),
   adminAdmins: () => call<{ fijos: string[]; agregados: Array<{ email: string; agregadoPor: string; creado: string }> }>('/api/admin/admins'),
   adminAddAdmin: (email: string) => post<{ email: string }>('/api/admin/admins', { email }),

@@ -106,3 +106,13 @@ export function sellBlock(
   }
   return visitEx !== null && visitEx.plus === true && showsIn(visitEx, country) ? 'invita' : null;
 }
+
+/**
+ * La nota debajo del botón en «Vendelos» (handoff 7/12/2026): es un espacio pago y lo dice, en todos
+ * los casos, con «{Exchange} apoya a Regalale Bitcoin.». Con «Sí», antes, de quién es la
+ * recomendación. Nunca «patrocinado». Solo en «Vendelos»: la franja y «¿No tenés bitcoin?» no.
+ */
+export function sellNoteKeys(variante: VentaVariante, conNombre: boolean): readonly ('ex.vender.nota' | 'ex.vender.notaAnonimo' | 'ex.vender.apoya')[] {
+  if (variante === 'si') return [conNombre ? 'ex.vender.nota' : 'ex.vender.notaAnonimo', 'ex.vender.apoya'];
+  return ['ex.vender.apoya'];
+}
