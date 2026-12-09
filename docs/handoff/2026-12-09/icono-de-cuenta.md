@@ -1,4 +1,4 @@
-Estado: PENDIENTE
+Estado: INTEGRADO (commit 0aa5ee4)
 
 # Handoff 9/12/2026: ícono de cuenta siempre visible, cambiar de cuenta y salir
 
