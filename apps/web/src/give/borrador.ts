@@ -72,6 +72,15 @@ export function recuperarBorrador<S extends string>(): Borrador<S> | null {
   }
 }
 
+/** Si hay un regalo a medio armar guardado en esta pestaña (para avisar antes de salir de la cuenta). */
+export function hayBorrador(): boolean {
+  try {
+    return sessionStorage.getItem(KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
 export function borrarBorrador(): void {
   try {
     sessionStorage.removeItem(KEY);
