@@ -782,7 +782,7 @@ try {
   await giver.getByRole('button', { name: 'Seguir' }).click();
   await giver.getByRole('button', { name: /^Mi cold wallet/ }).click();
   await giver.getByRole('heading', { name: '¿Dónde te llegan los regalos?' }).waitFor();
-  await giver.getByLabel('Llave pública de prueba (vpub)').fill(vpub);
+  await giver.getByLabel('Llave pública de prueba (vpub o tpub)').fill(vpub);
   const shownFirst = (await giver.locator('.lista-primera .direccion-completa').innerText()).replace(/\s/g, '');
   if (shownFirst !== listAddr(0)) fail(`la primera dirección mostrada no es la de la llave: ${shownFirst}`);
   if (!(await giver.getByRole('button', { name: 'Publicar mi lista' }).isDisabled())) fail('se puede publicar sin confirmar la primera dirección');

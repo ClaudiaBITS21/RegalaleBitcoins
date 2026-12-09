@@ -75,9 +75,13 @@ export function NewListPage() {
   // La primera dirección se calcula acá, en el navegador, a partir de la llave pegada.
   let first: string | null = null;
   let xpubError: Key | null = null;
+  // Una xpub/tpub genérica se toma como segwit nativo: se avisa y la confirmación de abajo decide.
+  let generic = false;
   if (network !== null && xpub.trim() !== '') {
     try {
-      first = deriveListAddress(parseAccountKey(xpub, network), 0).address;
+      const key = parseAccountKey(xpub, network);
+      generic = key.generic;
+      first = deriveListAddress(key, 0).address;
     } catch (e) {
       const problem = isCoreError(e, 'INVALID_XPUB') ? ((e.details as { problem?: string } | undefined)?.problem ?? 'formato') : 'formato';
       xpubError = XPUB_ERRORS[problem] ?? 'lista.xpub.formato';
@@ -313,6 +317,7 @@ export function NewListPage() {
       <div class="paso">
         <StepTitle>{t('lista.semilla.listaTitulo')}</StepTitle>
         <p>{t('lista.semilla.listaTexto')}</p>
+        {generic && <Notice>{t('lista.xpub.comoNativa')}</Notice>}
         {first !== null && (
           <div class="caja lista-primera">
             <p>{t('lista.semilla.primera')}</p>
@@ -337,6 +342,7 @@ export function NewListPage() {
         <ul class="lista-ayuda">
           <li>{t('lista.llave.ayudaBlue')}</li>
           <li>{t('lista.llave.ayudaSparrow')}</li>
+          <li>{t('lista.llave.ayudaLedger')}</li>
         </ul>
         <Notice>{t('lista.llave.dedicada')}</Notice>
         <label class="campo">
@@ -347,6 +353,7 @@ export function NewListPage() {
           }} />
         </label>
         {xpubError !== null && <Notice kind="error">{t(xpubError)}</Notice>}
+        {generic && <Notice>{t('lista.xpub.comoNativa')}</Notice>}
         {first !== null && (
           <div class="caja lista-primera">
             <p>{t('lista.llave.primera')}</p>

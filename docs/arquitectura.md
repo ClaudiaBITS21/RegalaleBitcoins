@@ -152,9 +152,12 @@ cada visita sin código arma una clave maestra nueva.
 
 ## Listas de regalos (etapa 7)
 
-- Quien arma la lista (con cuenta) pega la **zpub** de su billetera (vpub en pruebas; solo
-  BIP84, se rechazan claves privadas y xpub genéricas) y confirma que su billetera muestra la
-  misma primera dirección, calculada en su navegador. La llave solo permite generar direcciones.
+- Quien arma la lista (con cuenta) pega la **zpub** de su billetera (vpub en pruebas) y confirma
+  que su billetera muestra la misma primera dirección, calculada en su navegador. También se
+  acepta una **xpub/tpub** genérica (Ledger Live y otras solo muestran esa, 09/12/2026): se toma
+  como segwit nativo (BIP84), se avisa y se guarda convertida a zpub/vpub; la confirmación de la
+  primera dirección es lo que asegura que coincide. Se rechazan claves privadas y ypub/upub
+  (segwit anidado). La llave solo permite generar direcciones.
 - Cada invitado que confirma un aporte recibe la próxima dirección `m/0/i` de esa llave; la
   plata va directo a la billetera de quien armó la lista. Tope por aporte: ninguno si la lista usa billetera propia (cold wallet); USD 100 en mainnet si se armó con "Semilla nueva".
 - El invitado ve solo su aporte, con un link privado `/aporte#<token>` (se guarda el hash).
