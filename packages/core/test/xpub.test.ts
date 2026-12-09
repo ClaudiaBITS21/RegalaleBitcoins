@@ -35,11 +35,34 @@ describe('llave pública de lista (zpub/vpub)', () => {
     for (const i of [0, 1, 7]) assert.equal(deriveListAddress(account, i).address, deriveBip84Key(root, signet, 0, i).address);
   });
 
-  it('rechaza claves privadas, xpub genéricas, otra red, otra profundidad y basura', () => {
+  it('xpub/tpub genérica: se toma como segwit nativo y se guarda como zpub/vpub', () => {
+    const root = masterRootFromMnemonic(ABANDON);
+    const xpub = root.derive("m/84'/0'/0'").publicExtendedKey;
+    assert.ok(xpub.startsWith('xpub'));
+    const key = parseAccountKey(xpub, mainnet);
+    assert.equal(key.generic, true);
+    assert.equal(key.text, ZPUB);
+    assert.equal(parseAccountKey(ZPUB, mainnet).generic, false);
+    for (const i of [0, 1, 7]) assert.equal(deriveListAddress(key, i).address, deriveBip84Key(root, mainnet, 0, i).address);
+    const tpub = new HDKey({ versions: { public: 0x043587cf, private: 0x04358394 }, ...pub(root.derive("m/84'/1'/0'")) }).publicExtendedKey;
+    assert.ok(tpub.startsWith('tpub'));
+    const test = parseAccountKey(tpub, signet);
+    assert.equal(test.text, accountKeyText(root, signet));
+    assert.equal(deriveListAddress(test, 0).address, deriveBip84Key(root, signet, 0, 0).address);
+    // xpub en red de prueba y tpub en mainnet: otra red.
+    assert.equal(problem(() => parseAccountKey(xpub, signet)), 'red');
+    assert.equal(problem(() => parseAccountKey(tpub, mainnet)), 'red');
+  });
+
+  it('rechaza claves privadas, ypub, otra red, otra profundidad y basura', () => {
     const root = masterRootFromMnemonic(ABANDON);
     const account = root.derive("m/84'/0'/0'");
     assert.equal(problem(() => parseAccountKey(account.privateExtendedKey, mainnet)), 'privada');
-    assert.equal(problem(() => parseAccountKey(account.publicExtendedKey, mainnet)), 'generica');
+    const ypub = new HDKey({ versions: { public: 0x049d7cb2, private: 0x049d7878 }, ...pub(root.derive("m/49'/0'/0'")) }).publicExtendedKey;
+    assert.ok(ypub.startsWith('ypub'));
+    assert.equal(problem(() => parseAccountKey(ypub, mainnet)), 'generica');
+    const deepXpub = root.derive("m/84'/0'/0'/0").publicExtendedKey;
+    assert.equal(problem(() => parseAccountKey(deepXpub, mainnet)), 'profundidad');
     assert.equal(problem(() => parseAccountKey(ZPUB, signet)), 'red');
     assert.equal(problem(() => parseAccountKey(accountKeyText(root, signet), mainnet)), 'red');
     assert.equal(problem(() => parseAccountKey('zpub123', mainnet)), 'formato');
@@ -84,3 +107,8 @@ describe('llave de cobro (descriptor wpkh o zpub/vpub)', () => {
     assert.equal(problem(() => parsePaymentKey(`wpkh(${xpub}/0/*)`, mainnet)), 'formato');
   });
 });
+
+/** Campos públicos de un nodo, para reserializarlo con otras versiones. */
+function pub(node: HDKey) {
+  return { depth: node.depth, index: node.index, parentFingerprint: node.parentFingerprint, chainCode: node.chainCode as Uint8Array, publicKey: node.publicKey as Uint8Array };
+}

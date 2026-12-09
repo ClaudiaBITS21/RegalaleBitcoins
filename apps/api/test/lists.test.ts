@@ -106,6 +106,19 @@ describe('listas de regalos', () => {
     assert.ok(!JSON.stringify(pub).includes(VPUB), 'la página pública no muestra la llave');
   });
 
+  it('crear con una tpub genérica: se toma como segwit nativo y se guarda como vpub', async () => {
+    const node = masterRootFromMnemonic(MASTER).derive("m/84'/1'/0'");
+    // Misma cuenta, serializada con las versiones genéricas de prueba (tpub).
+    const HD = node.constructor as new (o: object) => { publicExtendedKey: string };
+    const tpub = new HD({ versions: { public: 0x043587cf, private: 0x04358394 }, depth: node.depth, index: node.index, parentFingerprint: node.parentFingerprint, chainCode: node.chainCode, publicKey: node.publicKey }).publicExtendedKey;
+    assert.ok(tpub.startsWith('tpub'));
+    const ok = await newList({ xpub: tpub, primeraDireccion: addr(0) });
+    assert.equal(ok.status, 201);
+    const { id } = (await ok.json()) as { id: string };
+    const [row] = await sql<{ xpub: string }[]>`select xpub from listas where id = ${id}`;
+    assert.equal(row?.xpub, VPUB);
+  });
+
   it('cada invitado recibe una dirección nueva de la llave; ve solo su aporte; quien armó la lista ve todo', async () => {
     const { id } = (await (await newList()).json()) as { id: string };
     const a = (await (await aporte(id)).json()) as { direccion: string; token: string };

@@ -8,7 +8,10 @@ import { assertNetwork, type Network } from './network.ts';
 // Llave pública de cuenta (BIP84, segwit nativo) para las listas de regalos. Con ella la
 // plataforma genera una dirección por invitado, pero no puede mover nada: es solo pública.
 // Se aceptan zpub (mainnet) y vpub (redes de prueba), que dicen sin ambigüedad el tipo de
-// dirección. Una xpub/tpub genérica no dice si es segwit nativo, así que se rechaza.
+// dirección. También la xpub/tpub genérica (Ledger Live y otras solo muestran esa): no dice el
+// tipo, así que se toma como segwit nativo y se guarda convertida a zpub/vpub. Por eso la persona
+// siempre confirma que la primera dirección coincide con la de su billetera, y el servidor la
+// vuelve a calcular. La ypub/upub (segwit anidado, BIP49) se sigue rechazando.
 
 const B58 = createBase58check(sha256);
 
@@ -16,7 +19,10 @@ const B58 = createBase58check(sha256);
 const ZPUB = { public: 0x04b24746, private: 0x04b2430c } as const;
 const VPUB = { public: 0x045f1cf6, private: 0x045f18bc } as const;
 const PRIVATE_VERSIONS = new Set([0x04b2430c, 0x045f18bc, 0x0488ade4, 0x04358394, 0x049d7878, 0x044a4e28]);
-const GENERIC_PUBLIC = new Set([0x0488b21e, 0x043587cf, 0x049d7cb2, 0x044a5262]);
+/** xpub/tpub genéricas: se aceptan como segwit nativo. */
+const GENERIC = { mainnet: { public: 0x0488b21e, private: 0x0488ade4 }, test: { public: 0x043587cf, private: 0x04358394 } } as const;
+/** ypub/upub (BIP49, segwit anidado): otro tipo de dirección, se rechazan. */
+const NESTED_PUBLIC = new Set([0x049d7cb2, 0x044a5262]);
 
 /** Profundidad de una cuenta BIP84: m/84'/coin'/cuenta'. */
 const ACCOUNT_DEPTH = 3;
@@ -26,8 +32,10 @@ export type AccountKeyProblem = 'formato' | 'privada' | 'generica' | 'red' | 'pr
 
 export interface AccountKey {
   readonly network: Network;
-  /** La llave tal como se guarda (zpub… o vpub…), sin espacios. */
+  /** La llave tal como se guarda (zpub… o vpub…), sin espacios. Una xpub/tpub se guarda convertida. */
   readonly text: string;
+  /** La persona pegó una xpub/tpub genérica, tomada como segwit nativo. */
+  readonly generic: boolean;
   readonly hd: HDKey;
 }
 
@@ -55,20 +63,34 @@ export function parseAccountKey(input: string, network: Network): AccountKey {
   const version = ((raw[0] as number) << 24) | ((raw[1] as number) << 16) | ((raw[2] as number) << 8) | (raw[3] as number);
   const v = version >>> 0;
   if (PRIVATE_VERSIONS.has(v)) fail('privada', 'Es una clave PRIVADA: nunca la pegues en ninguna página.');
-  if (GENERIC_PUBLIC.has(v)) fail('generica', 'Hace falta la zpub/vpub de una cuenta de segwit nativo (BIP84).');
+  if (NESTED_PUBLIC.has(v)) fail('generica', 'Hace falta la llave de una cuenta de segwit nativo (BIP84), no de segwit anidado.');
   const expected = network.name === 'mainnet' ? ZPUB : VPUB;
-  if (v !== expected.public) {
-    fail(v === ZPUB.public || v === VPUB.public ? 'red' : 'formato', 'La llave no es de esta red.');
+  const generic = network.name === 'mainnet' ? GENERIC.mainnet : GENERIC.test;
+  const isGeneric = v === generic.public;
+  if (v !== expected.public && !isGeneric) {
+    const otherNet = v === ZPUB.public || v === VPUB.public || v === GENERIC.mainnet.public || v === GENERIC.test.public;
+    fail(otherNet ? 'red' : 'formato', 'La llave no es de esta red.');
   }
-  let hd: HDKey;
+  let parsed: HDKey;
   try {
-    hd = HDKey.fromExtendedKey(text, expected);
+    parsed = HDKey.fromExtendedKey(text, isGeneric ? generic : expected);
   } catch {
     return fail('formato', 'No es una llave pública válida.');
   }
-  if (hd.privateKey !== null) fail('privada', 'Es una clave PRIVADA: nunca la pegues en ninguna página.');
-  if (hd.depth !== ACCOUNT_DEPTH) fail('profundidad', 'Hace falta la llave pública de la cuenta (m/84\'/…/0\').');
-  return Object.freeze({ network, text, hd });
+  if (parsed.privateKey !== null) fail('privada', 'Es una clave PRIVADA: nunca la pegues en ninguna página.');
+  if (parsed.depth !== ACCOUNT_DEPTH) fail('profundidad', 'Hace falta la llave pública de la cuenta (m/84\'/…/0\').');
+  if (!isGeneric) return Object.freeze({ network, text, hd: parsed, generic: false });
+  // La xpub/tpub se reescribe como zpub/vpub: misma llave, mismas direcciones, y lo guardado
+  // queda igual que si la persona hubiera pegado la zpub.
+  const hd = new HDKey({
+    versions: expected,
+    depth: parsed.depth,
+    index: parsed.index,
+    parentFingerprint: parsed.parentFingerprint,
+    chainCode: parsed.chainCode as Uint8Array,
+    publicKey: parsed.publicKey as Uint8Array,
+  });
+  return Object.freeze({ network, text: hd.publicExtendedKey, hd, generic: true });
 }
 
 /** Dirección de recepción `index` de la cuenta (rama externa m/0/index, como cualquier billetera). */
@@ -172,5 +194,5 @@ export function parsePaymentKey(input: string, network: Network): AccountKey {
   if (hd.depth !== ACCOUNT_DEPTH) fail('profundidad', 'Hace falta la llave pública de la cuenta (m/84\'/…/0\').');
   // Se guarda sin checksum y con la rama de recepción explícita, para compararla siempre igual.
   const normalized = body.endsWith('/0/*)') ? body : `${body.slice(0, -1)}/0/*)`;
-  return Object.freeze({ network, text: `${normalized}#${descriptorChecksum(normalized)}`, hd });
+  return Object.freeze({ network, text: `${normalized}#${descriptorChecksum(normalized)}`, hd, generic: false });
 }
