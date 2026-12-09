@@ -610,8 +610,10 @@ try {
   await shot2(giver, 'p1-panel');
   // Ícono de cuenta (handoff 9/12/2026): con sesión abre un menú con «Mis regalos», «Cambiar de
   // cuenta» y «Salir», sin el mail; al salir queda en la página y el ícono vuelve a «Entrar».
-  const icono = giver.locator('.nav-movil .icono-cuenta');
-  if ((await icono.getAttribute('aria-label')) !== 'Tu cuenta') fail('el ícono de la cuenta no abre el menú con sesión');
+  // La cabecera arranca «sin sesión» hasta que responde /api/cuenta/sesion: se espera al botón.
+  const icono = giver.locator('.nav-movil button.icono-cuenta');
+  await icono.waitFor({ timeout: 15_000 }).catch(() => null);
+  if ((await icono.getAttribute('aria-label', { timeout: 1000 }).catch(() => null)) !== 'Tu cuenta') fail('el ícono de la cuenta no abre el menú con sesión');
   await icono.click();
   const menu = giver.locator('.nav-movil .panel-cuenta');
   for (const op of ['Mis regalos', 'Cambiar de cuenta', 'Salir']) if ((await menu.getByText(op, { exact: true }).count()) !== 1) fail(`falta «${op}» en el menú de la cuenta`);
@@ -619,6 +621,7 @@ try {
   await giver.locator('.cabecera').screenshot({ path: join(SHOTS, 'p1-cabecera-cuenta.png') });
   await menu.getByRole('button', { name: 'Cambiar de cuenta' }).click();
   await giver.getByRole('button', { name: 'Entrar con mi cara o huella' }).waitFor({ timeout: 15_000 });
+  await giver.locator('.nav-movil a.icono-cuenta').waitFor({ timeout: 15_000 }).catch(() => null);
   if ((await giver.locator('.nav-movil .icono-cuenta').getAttribute('href')) !== '/panel') fail('sin sesión, el ícono no lleva a entrar');
   if ((await giver.locator('.nav-movil .icono-cuenta').getAttribute('aria-label')) !== 'Entrar') fail('sin sesión, el ícono no dice «Entrar»');
   await giver.getByText('¿Todavía no tenés cuenta? Se crea cuando hacés tu primer regalo.').waitFor();
