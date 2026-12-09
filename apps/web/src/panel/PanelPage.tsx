@@ -1,6 +1,7 @@
 import { deriveGift, encodeGiftFragment, getNetwork, masterRootFromMnemonic, type Network } from '@regalale/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { numberedWords, WordsList } from '../give/WordsList.tsx';
+import { salirDeLaCuenta } from '../salir.ts';
 import { accessErrorCode, accessErrorKey, type AccountGift, accountApi, type AccountView, canRepairVault, openWithWords, RepairError, repairVault, signIn } from '../account.ts';
 import { PayStep } from '../give/PayStep.tsx';
 import { canResumePayment, paymentOf } from './retomarPago.ts';
@@ -319,6 +320,11 @@ export function PanelPage() {
         {error !== null && <Notice kind="error">{t(error)}
             {accessErrorCode(error)}
           </Notice>}
+        {/* La cuenta se crea al regalar (handoff 9/12/2026): para quien llegó desde el ícono sin tener una. */}
+        <p class="texto-suave">{t('panel.sinCuenta')}</p>
+        <a class="boton boton-contorno" href="/regalar">
+          {t('menu.regalar')}
+        </a>
       </div>
     );
   } else if (view !== null) {
@@ -699,7 +705,8 @@ export function PanelPage() {
           type="button"
           class="boton-texto enlace-centrado"
           onClick={async () => {
-            await accountApi.logout().catch(() => null);
+            // Lo mismo que el «Salir» del menú del ícono, borrador incluido (handoff 9/12/2026).
+            if (!(await salirDeLaCuenta('aca', t('menu.salirBorrador')))) return;
             setMaster(null);
             setView(null);
             setState('afuera');

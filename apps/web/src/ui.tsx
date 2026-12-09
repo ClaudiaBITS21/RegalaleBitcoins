@@ -271,46 +271,65 @@ function AppBack() {
   );
 }
 
-const PERSONITA = (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <circle cx="12" cy="8" r="4" />
-    <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
-  </svg>
-);
+/** La personita de la cuenta: en contorno sin sesión, rellena con sesión (mismo tamaño en los dos). */
+function Personita({ llena }: { llena: boolean }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill={llena ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+    </svg>
+  );
+}
 
 /**
- * Con la cuenta abierta: una personita que lleva a «Mis regalos» (Rodolfo, 21/10). A un admin le
- * abre un menú chico con «Mis regalos», el admin y los cupones (Claudia, 25/10). El admin es una
- * herramienta interna en castellano: esas dos opciones no se traducen.
+ * El ícono de cuenta va siempre (handoff 9/12/2026). Sin sesión, la personita en contorno lleva a
+ * la pantalla de entrar. Con sesión, rellena y con menú para todos: «Mis regalos», el admin y los
+ * cupones (solo admin; herramienta interna en castellano, sin traducir), «Cambiar de cuenta» y
+ * «Salir». El menú no muestra el mail: eso está en «Mis regalos».
  */
-function AccountIcon() {
+function AccountIcon({ signedIn }: { signedIn: boolean }) {
   const { t } = useI18n();
   const admin = useIsAdmin();
   const [open, setOpen] = useState(false);
   const ref = useDismiss(open, () => setOpen(false));
-  if (!admin) {
+  if (!signedIn) {
     return (
-      <a class="icono-cuenta" href="/panel" aria-label={t('menu.misRegalos')} title={t('menu.misRegalos')}>
-        {PERSONITA}
+      <a class="icono-cuenta" href="/panel" aria-label={t('menu.entrar')} title={t('menu.entrar')}>
+        <Personita llena={false} />
       </a>
     );
   }
+  const salir = (destino: 'aca' | 'entrar') => {
+    setOpen(false);
+    // Se carga al tocar: la cabecera de todas las páginas no necesita el código de la cuenta.
+    void import('./salir.ts').then((m) => m.salirDeLaCuenta(destino, t('menu.salirBorrador')));
+  };
   return (
     <div class="cuenta-menu" ref={ref}>
-      <button type="button" class="icono-cuenta" aria-expanded={open} aria-haspopup="true" aria-label={t('menu.misRegalos')} onClick={() => setOpen(!open)}>
-        {PERSONITA}
+      <button type="button" class="icono-cuenta" aria-expanded={open} aria-haspopup="true" aria-label={t('menu.cuenta')} title={t('menu.cuenta')} onClick={() => setOpen(!open)}>
+        <Personita llena />
       </button>
       {open && (
         <div class="panel-menu panel-cuenta">
           <a class="menu-link" href="/panel">
             {t('menu.misRegalos')}
           </a>
-          <a class="menu-link" href="/admin">
-            Admin
-          </a>
-          <a class="menu-link" href="/cupones">
-            Cupones
-          </a>
+          {admin && (
+            <a class="menu-link" href="/admin">
+              Admin
+            </a>
+          )}
+          {admin && (
+            <a class="menu-link" href="/cupones">
+              Cupones
+            </a>
+          )}
+          <button type="button" class="menu-link" onClick={() => salir('entrar')}>
+            {t('menu.cambiarCuenta')}
+          </button>
+          <button type="button" class="menu-link" onClick={() => salir('aca')}>
+            {t('menu.salir')}
+          </button>
         </div>
       )}
     </div>
@@ -392,14 +411,14 @@ export function SiteHeader({ onOrange = false, appBack = true }: { onOrange?: bo
           <a class="link-nav" href="/precios">
             {t('menu.precios')}
           </a>
-          {signedIn && <AccountIcon />}
+          <AccountIcon signedIn={signedIn} />
           <LangPill />
         </nav>
         <div class="nav-movil" ref={mobileRef}>
           <a class="boton-nav boton-nav-movil" href="/regalar">
             {t('menu.regalar')}
           </a>
-          {signedIn && <AccountIcon />}
+          <AccountIcon signedIn={signedIn} />
           <button type="button" class="boton-hamburguesa" aria-expanded={mobileOpen} aria-label={t(mobileOpen ? 'menu.cerrar' : 'menu.abrir')} onClick={() => setMobileOpen(!mobileOpen)}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
               <path d={mobileOpen ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h16M4 17h16'} />

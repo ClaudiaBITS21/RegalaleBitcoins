@@ -4,6 +4,7 @@ import type { Key } from './es.ts';
 // respecto de es.ts (voseo). Las demás se leen de es.ts.
 export const tu: Partial<Record<Key, string>> = {
   'home.titulo': 'Regala bitcoin en un par de toques.',
+  'menu.salirBorrador': 'Tienes un regalo a medio armar. Si sales, se borra.',
   'home.bajada': 'Para un cumpleaños, un bautismo o porque sí. Nunca tocamos tu bitcoin: va directo de tu billetera al regalo.',
   'home.pronto': 'Muy pronto vas a poder hacerlo desde aquí.',
   'reclamo.linkRoto.texto': 'Puede que se haya cortado al copiarlo. Ábrelo de nuevo desde el mensaje que te mandaron.',
@@ -187,6 +188,7 @@ export const tu: Partial<Record<Key, string>> = {
   'guardar.passkeyInvalida': "No pudimos verificar tu acceso. Prueba desde el dispositivo donde creaste tu acceso; si sigue, escríbenos a hola@regalalebitcoin.com.",
   'guardar.bovedaOtroDispositivo': "Entraste, pero desde aquí tu passkey no puede abrir tus regalos guardados: pasa a veces al usarla con el QR desde otro dispositivo. Tus regalos están bien: ábrelos desde el dispositivo donde creaste tu acceso, o con tu código de recuperación.",
   'panel.entrarTexto': 'Entra para ver cómo van los regalos que hiciste.',
+  'panel.sinCuenta': '¿Todavía no tienes cuenta? Se crea cuando haces tu primer regalo.',
   'panel.linkBoton': 'Mándame el link',
   'panel.linkVencido': 'Ese link ya se usó o venció. Pide uno nuevo.',
   'panel.mailError': 'No pudimos enviar el mail. Prueba de nuevo en un rato.',
