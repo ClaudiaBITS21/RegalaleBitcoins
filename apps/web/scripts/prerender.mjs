@@ -92,21 +92,24 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g
 for (const lang of ['es', ...PREFIXED_LANGS]) {
   for (const page of PUBLIC_PAGES) {
     const path = localizedPath(page, lang);
-    const { html: raw, head, social, marca } = renderPage(path, lang);
+    const { html: raw, head, social, marca, sinJavascript } = renderPage(path, lang);
     // Los links a páginas públicas, al mismo idioma (los componentes los escriben en castellano).
     const html = raw.replace(/href="(\/[^"]*)"/g, (_, href) => `href="${localizeHref(href.replace(/&amp;/g, '&'), lang).replace(/&/g, '&amp;')}"`);
     let out = shell.replace('<div id="app"></div>', `<div id="app">${html}</div>`).replace('<html lang="es">', `<html lang="${lang}">`);
     out = out.replace(/<title>[^<]*<\/title>/, `<title>${esc(head.title)}</title>`);
+    // El aviso para quien tiene JavaScript apagado, en el idioma de la página.
+    if (!/<noscript>[^<]*<\/noscript>/.test(out)) throw new Error(`${path}: falta el <noscript> en la plantilla`);
+    out = out.replace(/<noscript>[^<]*<\/noscript>/, `<noscript>${esc(sinJavascript)}</noscript>`);
     // La marca del idioma (src/marca.ts; en inglés «Gift’em Bitcoin», en portugués «Gift em Bitcoin»):
     // el nombre de la app instalada, su manifiesto y la imagen de la vista previa, que lleva el
     // logotipo escrito (og-en.jpg, og-navidad-pt.jpg…).
     if (marca.sufijo !== '') {
       const antes = out;
       out = out
-        .replace(/(<meta name="(?:application-name|apple-mobile-web-app-title)" content=")[^"]*"/g, (_, a) => `${a}${esc(marca.nombre)}"`)
+        .replace(/(<meta (?:name="(?:application-name|apple-mobile-web-app-title)"|property="og:site_name") content=")[^"]*"/g, (_, a) => `${a}${esc(marca.nombre)}"`)
         .replace('<link rel="manifest" href="/site.webmanifest" />', `<link rel="manifest" href="${marca.manifiesto}" />`)
         .replace(/(<meta (?:property="og|name="twitter):image" content="[^"]*\/og[^"/.]*)\.jpg"/g, (_, a) => `${a}${marca.sufijo}.jpg"`);
-      for (const p of [`<meta name="application-name" content="${esc(marca.nombre)}"`, `href="${marca.manifiesto}"`]) if (!out.includes(p)) throw new Error(`${path}: falta ${p}`);
+      for (const p of [`<meta name="application-name" content="${esc(marca.nombre)}"`, `<meta property="og:site_name" content="${esc(marca.nombre)}"`, `href="${marca.manifiesto}"`]) if (!out.includes(p)) throw new Error(`${path}: falta ${p}`);
       if ((out.match(new RegExp(`og[^"/.]*${marca.sufijo}\\.jpg"`, 'g')) ?? []).length !== 2) throw new Error(`${path}: la imagen de la marca no quedó en og y twitter`);
       if (out === antes) throw new Error(`${path}: no se aplicó la marca`);
     }

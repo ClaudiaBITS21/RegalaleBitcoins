@@ -20,12 +20,12 @@ import type { PageLang } from './rutas.ts';
 export function renderPage(
   path: string,
   lang: PageLang = 'es',
-): { html: string; head: ReturnType<typeof headFor>; social: ReturnType<typeof socialFor>; marca: { nombre: string; sufijo: string; manifiesto: string } } {
+): { html: string; head: ReturnType<typeof headFor>; social: ReturnType<typeof socialFor>; marca: { nombre: string; sufijo: string; manifiesto: string }; sinJavascript: string } {
   const loc = (globalThis as unknown as { location: { pathname: string; href: string } }).location;
   loc.pathname = path;
   loc.href = `https://regalalebitcoin.com${path}`;
   const html = renderToString(<App fixed={{ path, lang, trato: 'vos' }} />);
   const t = (k: Parameters<typeof translate>[1]) => translate(lang, k, undefined, 'vos');
   const marca = marcaDe(lang, 'vos');
-  return { html, head: headFor(path, t, ALLOW_MAINNET), social: socialFor(path, t, ALLOW_MAINNET), marca: { nombre: marca.nombre, sufijo: marca.sufijo, manifiesto: MANIFIESTO[marca.sufijo] } };
+  return { html, head: headFor(path, t, ALLOW_MAINNET), social: socialFor(path, t, ALLOW_MAINNET), marca: { nombre: marca.nombre, sufijo: marca.sufijo, manifiesto: MANIFIESTO[marca.sufijo] }, sinJavascript: t('sinJavascript') };
 }

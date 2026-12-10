@@ -42,7 +42,18 @@ Técnico: `docs/arquitectura.md` y `docs/derivacion.md`. Antes de cambiar flujos
   preguntarle. El deploy de mainnet es aparte: workflow «Deploy web mainnet» (`docs/deploy.md`).
 - Si algo de la especificación es inconsistente o inseguro, frenar y preguntar.
 - En todo texto (web, mails, PDFs, materiales) la dirección del sitio es siempre
-  `regalalebitcoin.com`, aunque hoy funcione en `regalalebitcoins.web.app`.
+  `regalalebitcoin.com`, aunque hoy funcione en `regalalebitcoins.web.app`. **En inglés y en
+  portugués (pedido de la responsable, 10/12/2026)** la dirección que se muestra es
+  `giftembitcoin.com`; los links (regalos, cupones, panel) siguen en `regalalebitcoin.com`.
+- **La marca depende del idioma (pedido de la responsable, 10/12/2026):** en castellano e italiano,
+  «Regalale Bitcoin» (con tú, «Regálale Bitcoin»); en inglés, «Gift’em Bitcoin» (con el apóstrofo
+  tipográfico); en portugués, «Gift em Bitcoin». En lo que se ve en más de un idioma, el nombre
+  nunca se escribe a mano: sale de `apps/web/src/marca.ts` (y de `apps/api/src/marca.ts` en los mails y la
+  vista previa), o de la clave `marca` de los textos. El logotipo de cada una está en
+  `content/marca-trazos.ts` y las imágenes con el nombre escrito (vista previa y mails) se generan
+  con `node apps/e2e/imagenes-marca.ts`. Un test controla que ningún idioma nombre la marca de otro.
+  En inglés se puede usar «gift’em» y «’em» en textos livianos, con criterio (no en seguridad ni en
+  lo legal).
 - Textos de la interfaz en castellano rioplatense (voseo), con traducciones pt/en/it.
   Comentarios de código en castellano.
 - **Castellano con vos y con tú (pedido de la responsable, 18/10/2026):** siempre las dos

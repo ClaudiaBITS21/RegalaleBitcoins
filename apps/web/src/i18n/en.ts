@@ -5,6 +5,8 @@ export const en: Dict = {
   // El nombre de la marca en este idioma (marca.ts): va en títulos de pestaña, mails y pie.
   'marca': 'Gift’em Bitcoin',
   'pie.delaware': 'Delaware, USA',
+  // Lo que ve quien tiene JavaScript apagado (va en el HTML de cada página: scripts/prerender.mjs).
+  'sinJavascript': 'To open your gift you need to turn on JavaScript.',
   'red.prueba': 'Test network (signet): these bitcoins have no value.',
   'idioma': 'Language',
   'inicio': 'Home',
@@ -493,7 +495,7 @@ export const en: Dict = {
   'regalar.mandar.whatsapp': 'WhatsApp',
   'regalar.mandar.mail': 'Email',
   'regalar.mandar.copiar': 'Copy',
-  'regalar.mandar.mano': 'I’ll hand ’em over in person',
+  'regalar.mandar.mano': 'I’ll give them in person',
   'regalar.mandar.mismoCanal': 'The words don’t go through the same channel as the link.',
   'regalar.mandar.mismoCanalLink': 'The link can’t go through the same channel as the words: pick another.',
   'regalar.mandar.hecho': 'You chose: {canal}.',

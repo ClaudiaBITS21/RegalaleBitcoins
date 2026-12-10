@@ -85,6 +85,31 @@ por la responsable el 18/10/2026). Registros: A `@` 199.36.158.100, TXT `@`
 El dominio viejo en plural, `regalalebitcoins.com`, sigue delegado a AWS Route 53. No es el del
 sitio.
 
+### giftembitcoin.com (marca en inglés y portugués, 10/12/2026)
+
+Registrado por la responsable el 10/12/2026. Es la puerta de entrada de «Gift’em Bitcoin» y
+«Gift em Bitcoin»: quien entra por ahí pasa a `regalalebitcoin.com` en inglés (o en portugués si
+su navegador está en portugués), con el `#` intacto (`entradaGiftem` en `apps/web/src/marca.ts`,
+que corre al cargar la web). Las passkeys y lo guardado en el navegador siguen en un solo dominio.
+
+**Antes de publicar en mainnet la versión con la marca por idioma**, porque las tarjetas, los
+cupones y la vista previa en inglés y portugués ya muestran `giftembitcoin.com`:
+
+1. En Firebase Hosting, sitio `regalalebitcoins`: agregar los dominios personalizados
+   `giftembitcoin.com` y `www.giftembitcoin.com` (los dos sirven la misma web; la redirección la
+   hace la web).
+2. En el registrador del dominio: los registros que indique Firebase (A `@` 199.36.158.100, TXT de
+   verificación y CNAME `www`), y esperar el certificado.
+3. Como no manda mails: SPF `v=spf1 -all` y DMARC `v=DMARC1; p=reject;`, para que nadie mande en su
+   nombre. Los mails siguen saliendo de `regalalebitcoin.com`, con el nombre de la marca del idioma
+   como remitente.
+4. Probar: `https://giftembitcoin.com/` lleva a `/en/` (o `/pt/`), `https://giftembitcoin.com/precios`
+   a `/en/precios`, y un link de regalo `giftembitcoin.com/r/…#…` abre el regalo.
+
+Mejora posible, sin urgencia: un sitio de Firebase aparte para `giftembitcoin.com` que solo
+redirija con 301 desde el servidor (hoy, por un instante, se ve la página en castellano antes de
+pasar a la otra dirección).
+
 ## Huella de cada versión (desde el 18/10/2026)
 
 `pnpm build:mainnet` compila el sitio, arma la herramienta sin conexión

@@ -93,6 +93,21 @@ describe('La marca según el idioma', () => {
   });
 });
 
+describe('imágenes para compartir ya hechas', () => {
+  it('las de regalos en inglés y portugués se rehacen si son de antes del logotipo nuevo; las demás, no', async () => {
+    const { DISENO_VISTA, DISENO_VISTA_GIFTEM, vistaVieja } = await import('../src/give/disenoVista.ts');
+    const needsNewPreview = (g: { idioma: string; vistaCreada: string | null | undefined }) => vistaVieja(g.idioma, g.vistaCreada);
+    const g = (idioma: string, vistaCreada: string | null | undefined) => ({ idioma, vistaCreada });
+    const entre = new Date((Date.parse(DISENO_VISTA) + Date.parse(DISENO_VISTA_GIFTEM)) / 2).toISOString();
+    assert.ok(Date.parse(DISENO_VISTA) < Date.parse(DISENO_VISTA_GIFTEM));
+    assert.deepEqual(['es', 'it', 'en', 'pt'].map((l) => needsNewPreview(g(l, entre))), [false, false, true, true]);
+    const despues = new Date(Date.parse(DISENO_VISTA_GIFTEM) + 1000).toISOString();
+    assert.deepEqual(['es', 'it', 'en', 'pt'].map((l) => needsNewPreview(g(l, despues))), [false, false, false, false]);
+    assert.equal(needsNewPreview(g('en', null)), true);
+    assert.equal(needsNewPreview(g('en', undefined)), false);
+  });
+});
+
 describe('giftembitcoin.com: la puerta de entrada', () => {
   const loc = (hostname: string, pathname: string, search = '', hash = '') => ({ hostname, pathname, search, hash });
 

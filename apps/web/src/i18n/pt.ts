@@ -6,6 +6,8 @@ export const pt: Dict = {
   // El nombre de la marca en este idioma (marca.ts): va en títulos de pestaña, mails y pie.
   'marca': 'Gift em Bitcoin',
   'pie.delaware': 'Delaware, EUA',
+  // Lo que ve quien tiene JavaScript apagado (va en el HTML de cada página: scripts/prerender.mjs).
+  'sinJavascript': 'Para abrir seu presente é preciso ativar o JavaScript.',
   'red.prueba': 'Rede de teste (signet): estes bitcoins não têm valor.',
   'idioma': 'Idioma',
   'inicio': 'Início',
