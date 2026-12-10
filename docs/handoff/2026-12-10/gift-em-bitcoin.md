@@ -1,10 +1,10 @@
-Estado: PENDIENTE (hecho en la rama `cowork/giftem-bitcoin`; falta integrarla a `main`. Antes de publicar en mainnet: el dominio, punto 6)
+Estado: INTEGRADO en la rama `cowork/giftem-bitcoin` (commit 7638096 y siguientes). La rama no se pasa a `main` hasta que Rodolfo dé el OK y el dominio esté conectado (punto 6).
 
 # Handoff 10/12/2026: marca por idioma — «Gift’em Bitcoin» (inglés) y «Gift em Bitcoin» (portugués)
 
 Pedido de Rodolfo del 10/12/2026, de madrugada: registró `giftembitcoin.com` y pidió armar la versión en inglés con ese nombre, usarlo también en portugués, hacer el logo acorde a la identidad y avanzar solo. Revisado contra `main` en 1ac324d. Destino en el repo: `docs/handoff/2026-12-10/gift-em-bitcoin.md`.
 
-A diferencia de otros handoffs, **esto ya está implementado y probado en la rama `cowork/giftem-bitcoin`**. Este documento dice qué se decidió, qué cambió y qué queda abierto.
+A diferencia de otros handoffs, **esto ya está implementado y probado en la rama `cowork/giftem-bitcoin`**. Este documento dice qué se decidió, qué cambió y qué queda abierto. No hay nada para implementar: lo que falta es el OK de Rodolfo, conectar el dominio y pasar la rama a `main`.
 
 ## Decisiones de Rodolfo
 
