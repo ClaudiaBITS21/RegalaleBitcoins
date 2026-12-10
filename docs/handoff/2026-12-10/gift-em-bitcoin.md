@@ -80,7 +80,25 @@ Pasos completos y prueba en `docs/deploy.md`, sección «giftembitcoin.com».
 
 - `pnpm typecheck`, `pnpm test` (web, API y núcleo) y `pnpm e2e:simulado`: todo en verde.
 - Tests nuevos: `apps/web/test/marca.test.ts` (nombre por idioma, ningún idioma nombra la marca de otro, geometría de los logotipos, manifiestos e imágenes, la entrada por giftembitcoin.com, imágenes a rehacer) y, en la API, mails y vista previa por idioma.
-- Tablero de QA: puntos nuevos en el grupo «Gift’em Bitcoin».
+- Tablero de QA: las comprobaciones están redactadas más abajo y **entran al tablero cuando esto se publique** (hoy Matías no tendría qué probar: marcaría fallas que no son).
+
+## Comprobaciones para el tablero de QA (agregar al publicar, en `extras/`)
+
+| Id | Recorrido | Texto |
+|---|---|---|
+| `giftem-01` | r1 | Elegí EN en el selector de idioma: la cabecera y el pie dicen GIFT’EM BITCOIN, la pestaña del navegador dice «Gift’em Bitcoin» y el título del inicio es «This Christmas, gift’em bitcoin.» |
+| `giftem-02` | r1 | Elegí PT en el selector de idioma: la cabecera y el pie dicen GIFT EM BITCOIN (tres palabras separadas) y la pestaña del navegador dice «Gift em Bitcoin» |
+| `giftem-03` | r1 | Elegí ES y después IT en el selector de idioma: en los dos la cabecera sigue diciendo REGALALE BITCOIN |
+| `giftem-04` | cruzadas | Escribí giftembitcoin.com en el navegador: abre la web en inglés (en portugués si tu navegador está en portugués); giftembitcoin.com/precios abre la página de precios en ese idioma |
+| `giftem-05` | cruzadas | Pegá regalalebitcoin.com/en/ en un mensaje de WhatsApp sin enviarlo: la vista previa trae la imagen con GIFT’EM BITCOIN y giftembitcoin.com; con regalalebitcoin.com/pt/, GIFT EM BITCOIN |
+| `giftem-06` | r9 | Armá un regalo eligiendo inglés como idioma de quien lo recibe y bajá la tarjeta para imprimir: al pie de la contratapa dice «Made with ₿ giftembitcoin.com»; con castellano dice regalalebitcoin.com |
+| `giftem-07` | r2 | Mandá por WhatsApp el link de un regalo armado en inglés: la imagen de la vista previa trae el logotipo GIFT’EM BITCOIN |
+| `giftem-08` | r8 | Con la web en inglés, pedí el link para entrar por mail: llega de «Gift'em Bitcoin», con el asunto «Your Gift’em Bitcoin access» y el logotipo GIFT’EM BITCOIN arriba |
+| `giftem-09` | r13 | Abrí el link corto de un cupón agregándole ?l=en al final: el cupón muestra el logotipo de Gift’em Bitcoin al lado del código |
+| `giftem-10` | r1 | Entrá a regalalebitcoin.com/mediakit y bajá al capítulo 11: están los logotipos de Gift’em Bitcoin y Gift em Bitcoin, y en Descargas se pueden bajar en SVG y PNG |
+| `giftem-11` | cruzadas | Con la web en inglés en el celular, tocá «Add to my home screen» y seguí los pasos: el ícono queda con el nombre «Gift’em Bitcoin» |
+
+`desde`: el día en que se publique. `origen`: «Marca por idioma (Gift’em Bitcoin y Gift em Bitcoin), publicado el …».
 
 ## ABIERTO (lo decide Rodolfo)
 
