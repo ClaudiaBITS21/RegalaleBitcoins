@@ -4,6 +4,7 @@ import type { Sql } from './db.ts';
 import { ApiError } from './errors.ts';
 import { type Coupon, type CouponLang, couponLang, findCouponPreview, normalizeShortCode, shownCoupon } from './coupons.ts';
 import { findGift } from './gifts.ts';
+import { MARCAS } from './marca.ts';
 import { securityHeaders } from './security.ts';
 
 // Vista previa del link de un regalo (Rodolfo, 21/10): WhatsApp y las redes leen la página del
@@ -59,8 +60,15 @@ function dropMeta(html: string, key: string): string {
 }
 
 /** Título, imagen y link de la vista previa. Sin `description`, la vista previa va sin copete. */
-export function withGiftMeta(html: string, m: { title: string; description: string | null; image: string; url: string; alt: string }): string {
+export function withGiftMeta(html: string, m: { title: string; description: string | null; image: string; url: string; alt: string; site?: string }): string {
   let out = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(m.title)}</title>`);
+  // El nombre del sitio, el de la marca del idioma del link (marca.ts).
+  if (m.site !== undefined) {
+    out = setMeta(out, 'og:site_name', m.site);
+    for (const k of ['application-name', 'apple-mobile-web-app-title']) {
+      out = out.replace(new RegExp(`(<meta\\s+name="${k}"\\s+content=")[^"]*(")`), `$1${esc(m.site)}$2`);
+    }
+  }
   for (const [k, v] of [
     ['og:title', m.title],
     ['og:description', m.description],
@@ -117,9 +125,10 @@ export function registerShareRoutes(app: Hono, deps: { sql: Sql; publicUrl: stri
       withGiftMeta(html, {
         title,
         description: null,
-        image: version !== null ? `${publicUrl}/api/gifts/${id}/vista.jpg?v=${version}` : `${publicUrl}/og.jpg`,
+        image: version !== null ? `${publicUrl}/api/gifts/${id}/vista.jpg?v=${version}` : `${publicUrl}/og${MARCAS[lang].sufijo}.jpg`,
         url: `${publicUrl}/r/${id}`,
         alt: title,
+        site: MARCAS[lang].nombre,
       }),
     );
   });
@@ -161,9 +170,10 @@ export function registerShareRoutes(app: Hono, deps: { sql: Sql; publicUrl: stri
       withGiftMeta(html, {
         title,
         description: couponPreviewText(k, lang),
-        image: preview !== null ? `${publicUrl}/api/c/${k.corto}/vista.jpg?${q}v=${preview.version}` : `${publicUrl}/og.jpg`,
+        image: preview !== null ? `${publicUrl}/api/c/${k.corto}/vista.jpg?${q}v=${preview.version}` : `${publicUrl}/og${MARCAS[lang].sufijo}.jpg`,
         url: `${publicUrl}/c/${k.corto}${pedido !== undefined && /^(es|es-tu|en|pt|it)$/.test(pedido) ? `?l=${pedido}` : ''}`,
         alt: title,
+        site: MARCAS[lang].nombre,
       }),
     );
   });
@@ -171,15 +181,15 @@ export function registerShareRoutes(app: Hono, deps: { sql: Sql; publicUrl: stri
 
 const COUPON_TITLE: Readonly<Record<CouponLang, string>> = {
   es: 'Un cupón para Regalale Bitcoin',
-  en: 'A coupon for Regalale Bitcoin',
-  pt: 'Um cupom para o Regalale Bitcoin',
+  en: 'A coupon for Gift’em Bitcoin',
+  pt: 'Um cupom para o Gift em Bitcoin',
   it: 'Un coupon per Regalale Bitcoin',
 };
 
 const COUPON_WORDS: Readonly<Record<CouponLang, { off: (n: number) => string; gifts: (n: number) => string; lists: (n: number) => string; and: string; none: string; tail: string }>> = {
   es: { off: (n) => `${n} % de descuento en los packs`, gifts: (n) => (n === 1 ? '1 regalo gratis' : `${n} regalos gratis`), lists: (n) => (n === 1 ? '1 lista gratis' : `${n} listas gratis`), and: ' y ', none: 'Un cupón', tail: 'para regalar bitcoin en regalalebitcoin.com.' },
-  en: { off: (n) => `${n}% off plans`, gifts: (n) => (n === 1 ? '1 free gift' : `${n} free gifts`), lists: (n) => (n === 1 ? '1 free list' : `${n} free lists`), and: ' and ', none: 'A coupon', tail: 'to give bitcoin at regalalebitcoin.com.' },
-  pt: { off: (n) => `${n}% de desconto nos planos`, gifts: (n) => (n === 1 ? '1 presente grátis' : `${n} presentes grátis`), lists: (n) => (n === 1 ? '1 lista grátis' : `${n} listas grátis`), and: ' e ', none: 'Um cupom', tail: 'para presentear bitcoin em regalalebitcoin.com.' },
+  en: { off: (n) => `${n}% off plans`, gifts: (n) => (n === 1 ? '1 free gift' : `${n} free gifts`), lists: (n) => (n === 1 ? '1 free list' : `${n} free lists`), and: ' and ', none: 'A coupon', tail: 'to give bitcoin at giftembitcoin.com.' },
+  pt: { off: (n) => `${n}% de desconto nos planos`, gifts: (n) => (n === 1 ? '1 presente grátis' : `${n} presentes grátis`), lists: (n) => (n === 1 ? '1 lista grátis' : `${n} listas grátis`), and: ' e ', none: 'Um cupom', tail: 'para presentear bitcoin em giftembitcoin.com.' },
   it: { off: (n) => `${n}% di sconto sui piani`, gifts: (n) => (n === 1 ? '1 regalo gratis' : `${n} regali gratis`), lists: (n) => (n === 1 ? '1 lista gratis' : `${n} liste gratis`), and: ' e ', none: 'Un coupon', tail: 'per regalare bitcoin su regalalebitcoin.com.' },
 };
 

@@ -2,6 +2,9 @@ import type { Dict } from './es.ts';
 
 export const it: Dict = {
   'pie': 'Non ti chiederemo mai le 12 o 24 parole del tuo portafoglio.',
+  // El nombre de la marca en este idioma (marca.ts): va en títulos de pestaña, mails y pie.
+  'marca': 'Regalale Bitcoin',
+  'pie.delaware': 'Delaware, USA',
   'red.prueba': 'Rete di prova (signet): questi bitcoin non hanno valore.',
   'idioma': 'Lingua',
   'inicio': 'Home',

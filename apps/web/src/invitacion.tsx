@@ -41,7 +41,7 @@ export function InvitationPage({ testnet, code, short = false }: { testnet: bool
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    document.title = `${t(short ? 'cupon.titulo' : 'invitacion.titulo')} · Regalale Bitcoin`;
+    document.title = `${t(short ? 'cupon.titulo' : 'invitacion.titulo')} · ${t('marca')}`;
     (short ? api.shortCoupon(code) : api.invitation(code))
       .then((c) => {
         setCoupon(c);

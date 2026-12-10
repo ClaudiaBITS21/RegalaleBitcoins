@@ -28,7 +28,8 @@ import { PanelPage } from './panel/PanelPage.tsx';
 import { WhyPage } from './porque.tsx';
 import { NoCustodyPage } from './sincustodia.tsx';
 import { InviteStrip, I18nContext } from './ui.tsx';
-import { applyHead } from './meta.ts';
+import { marcaDe } from './marca.ts';
+import { applyHead, applyManifest } from './meta.ts';
 import { NotFoundPage } from './noEncontrada.tsx';
 import { localizedPath, pageKind, splitLang } from './rutas.ts';
 import { AvisoIdioma } from './avisoIdioma.tsx';
@@ -103,6 +104,10 @@ export function App({ fixed }: { readonly fixed?: { readonly path: string; reado
   const path = kind.kind === 'publica' ? splitLang(fullPath).rest : fullPath;
   // Título, descripción, canonical, hreflang e indexación de la página, en el idioma de quien lee.
   useEffect(() => applyHead(fullPath, (k) => translate(lang, k, undefined, trato), ALLOW_MAINNET), [fullPath, lang, trato]);
+  // La app instalable lleva el nombre de la marca del idioma (cupones.html tiene su propio manifiesto).
+  useEffect(() => {
+    if (!/^\/cupones/.test(fullPath)) applyManifest(marcaDe(lang, trato).sufijo);
+  }, [fullPath, lang, trato]);
   const claim = /^\/r\/([A-Za-z0-9_-]{22})\/?$/.exec(path);
   const queHago = /^\/r\/([A-Za-z0-9_-]{22})\/que-hago\/?$/.exec(path);
   const list = /^\/l\/([A-Za-z0-9_-]{22})\/?$/.exec(path);

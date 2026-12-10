@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { confirmMail, loginMail, readyMail, reminderMail } from '../src/mail.ts';
+import { confirmMail, genericReminderMail, loginMail, readyMail, reminderMail, reportMail, resendMailer } from '../src/mail.ts';
+import { MARCAS, remitenteDe } from '../src/marca.ts';
 import { OCCASION_NAMES, occasionName } from '../src/ocasiones.ts';
 import { OCCASION_LABELS } from '../../web/src/content/occasions.ts';
+import { marcaDe } from '../../web/src/marca.ts';
 
 const LINK = 'https://regalalebitcoin.com/panel#acceso=' + 'a'.repeat(43);
 
@@ -41,11 +43,60 @@ describe('Mails con el diseño de la marca', () => {
   });
 
   it('todos los mails llevan HTML con el logotipo, el botón y el pie', () => {
-    for (const m of [loginMail('a@b.co', 'pt', LINK), confirmMail('a@b.co', 'es', LINK), reminderMail('a@b.co', 'es', 'Tomi', LINK)]) {
+    for (const m of [loginMail('a@b.co', 'it', LINK), confirmMail('a@b.co', 'es', LINK), reminderMail('a@b.co', 'es', 'Tomi', LINK)]) {
       assert.ok(m.html?.includes('https://regalalebitcoin.com/mail/logo-naranja.png'), m.subject);
       assert.ok(m.html?.includes(`href="${LINK}"`), m.subject);
       assert.ok(m.html?.includes('regalalebitcoin.com</a>'), m.subject);
       assert.ok(m.text.includes(LINK), m.subject);
+    }
+  });
+
+  it('en inglés y portugués, la marca de ese idioma: asunto, logotipo, pie y remitente (10/12/2026)', () => {
+    const en = loginMail('a@b.co', 'en', LINK);
+    assert.equal(en.subject, 'Your Gift’em Bitcoin access');
+    assert.ok(en.html?.includes('https://regalalebitcoin.com/mail/logo-naranja-en.png') && en.html.includes('alt="Gift’em Bitcoin"'));
+    // El pie va al mismo sitio y dice el nombre, no otro dominio.
+    assert.ok(en.html?.includes('href="https://regalalebitcoin.com" style="color:#B85300;font-weight:700;text-decoration:none">Gift’em Bitcoin</a>'));
+    assert.ok(!en.html?.includes('Regalale') && !en.text.includes('Regalale') && !en.html?.includes('giftembitcoin.com'));
+    assert.equal(en.fromName, "Gift'em Bitcoin");
+
+    const pt = confirmMail('a@b.co', 'pt', LINK);
+    assert.equal(pt.subject, 'Confirme seu e-mail no Gift em Bitcoin');
+    assert.ok(pt.html?.includes('/mail/logo-naranja-pt.png') && pt.html.includes('alt="Gift em Bitcoin"') && pt.html.includes('>Gift em Bitcoin</a>'));
+    assert.equal(pt.fromName, 'Gift em Bitcoin');
+    assert.ok(readyMail('a@b.co', 'en', { ocasion: null, first: true, verified: true, link: LINK }).text.includes('Thanks for using Gift’em Bitcoin!'));
+    assert.ok(readyMail('a@b.co', 'pt', { ocasion: null, first: true, verified: true, link: LINK }).text.includes('Obrigado por usar o Gift em Bitcoin!'));
+    for (const m of [readyMail('a@b.co', 'en', { ocasion: null, first: false, verified: true, link: LINK }), reminderMail('a@b.co', 'pt', null, LINK), genericReminderMail('a@b.co', 'en', LINK), reportMail('a@b.co', 'pt', { titulo: 'x', motivo: 'y', review: false, link: LINK })]) {
+      assert.ok(m.fromName !== undefined && m.html?.includes('/mail/logo-naranja-'), m.subject);
+    }
+    // En castellano e italiano no cambia nada: el remitente es el configurado.
+    for (const m of [loginMail('a@b.co', 'es', LINK), confirmMail('a@b.co', 'it', LINK), reminderMail('a@b.co', 'es', 'Tomi', LINK)]) {
+      assert.equal(m.fromName, undefined);
+      assert.ok(m.html?.includes('alt="Regalale Bitcoin"'));
+    }
+  });
+
+  it('el remitente cambia el nombre y conserva la dirección configurada', async () => {
+    assert.equal(remitenteDe('Regalale Bitcoin <hola@regalalebitcoin.com>', "Gift'em Bitcoin"), "Gift'em Bitcoin <hola@regalalebitcoin.com>");
+    assert.equal(remitenteDe('Regalale Bitcoin <hola@regalalebitcoin.com>', undefined), 'Regalale Bitcoin <hola@regalalebitcoin.com>');
+    assert.equal(remitenteDe('hola@regalalebitcoin.com', 'Gift em Bitcoin'), 'Gift em Bitcoin <hola@regalalebitcoin.com>');
+    // Solo ASCII en el nombre del remitente.
+    for (const m of Object.values(MARCAS)) assert.match(m.remitente, /^[\x20-\x7e]+$/);
+    const sent: Array<{ from: string }> = [];
+    const fake = (async (_url: unknown, init?: { body?: unknown }) => {
+      sent.push(JSON.parse(String(init?.body)) as { from: string });
+      return new Response('{}', { status: 200 });
+    }) as typeof fetch;
+    const mailer = resendMailer('clave', 'Regalale Bitcoin <hola@regalalebitcoin.com>', fake);
+    await mailer.send(loginMail('a@b.co', 'en', LINK));
+    await mailer.send(loginMail('a@b.co', 'es', LINK));
+    assert.deepEqual(sent.map((m) => m.from), ["Gift'em Bitcoin <hola@regalalebitcoin.com>", 'Regalale Bitcoin <hola@regalalebitcoin.com>']);
+  });
+
+  it('la marca de cada idioma es la misma que la de la web', () => {
+    for (const lang of ['es', 'pt', 'en', 'it'] as const) {
+      const web = marcaDe(lang);
+      assert.deepEqual([MARCAS[lang].nombre, MARCAS[lang].dominio, MARCAS[lang].sufijo], [web.nombre, web.dominio, web.sufijo], lang);
     }
   });
 });

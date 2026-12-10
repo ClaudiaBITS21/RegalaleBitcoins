@@ -66,7 +66,7 @@ export function WhyPage({ testnet }: { testnet: boolean }) {
   const reasons = reasonsFor(lang, trato);
 
   useEffect(() => {
-    document.title = `${t('porque.titulo')} · Regalale Bitcoin`;
+    document.title = `${t('porque.titulo')} · ${t('marca')}`;
   }, [lang]);
 
   // «Nuestra historia» en el menú lleva a /por-que#historia: la página se arma con JS, así que el

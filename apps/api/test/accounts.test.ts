@@ -747,7 +747,7 @@ describe('Cuentas con passkey', () => {
     // No abre sesión: hay que confirmar el mail con el link.
     assert.equal(res.headers.get('set-cookie'), null);
     assert.equal(mails.length, 1);
-    assert.equal(mails[0]?.subject, 'Confirme seu e-mail no Regalale Bitcoin');
+    assert.equal(mails[0]?.subject, 'Confirme seu e-mail no Gift em Bitcoin');
     const token = /#acceso=([A-Za-z0-9_-]{43})/.exec(mails[0]?.text ?? '')?.[1] as string;
     const ok = await req('/api/cuenta/link/canje', { token });
     assert.equal(ok.status, 200);
@@ -1315,7 +1315,9 @@ describe('Cuentas con passkey', () => {
     assert.ok(html.includes('21 % de descuento en los packs'), html);
     // En otro idioma (?l=en, 04/11): título y texto en inglés; sin imagen en inglés, la de castellano.
     const en = await (await req(`/c/${corto}?l=en`)).text();
-    assert.ok(en.includes('<title>A coupon for Regalale Bitcoin</title>') && en.includes('21% off plans'), en);
+    assert.ok(en.includes('<title>A coupon for Gift’em Bitcoin</title>') && en.includes('21% off plans to give bitcoin at giftembitcoin.com.'), en);
+    // El nombre del sitio en la vista previa es el de la marca del idioma (10/12/2026).
+    assert.ok(en.includes('<meta property="og:site_name" content="Gift’em Bitcoin" />') && html.includes('<meta property="og:site_name" content="Regalale Bitcoin" />'), en);
     assert.ok(Buffer.from(await (await req(`/api/c/${corto}/vista.jpg?l=en`)).arrayBuffer()).equals(jpeg));
     const jpegEn = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(3000, 8)]);
     assert.equal((await req('/api/admin/cupones/LABC2026HODL21/vista', { imagen: jpegEn.toString('base64'), idioma: 'fr' }, admin.cookie)).status, 400);

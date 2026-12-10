@@ -155,13 +155,14 @@ const fechaLarga = (iso: string) => {
 /**
  * El texto para copiar o compartir (Claudia, 25/10): una línea y el link corto, que muestra el
  * cupón (con su imagen en la vista previa) y lo deja puesto para la compra. Con vos o con tú,
- * o en el idioma elegido arriba (con tú la marca lleva acento, como en el sitio).
+ * o en el idioma elegido arriba (con tú la marca lleva acento, como en el sitio; en inglés y en
+ * portugués, la marca de ese idioma: marca.ts).
  */
 const FRASES: Readonly<Record<IdiomaCupon, string>> = {
   'es-vos': 'Acá tenés un cupón para Regalale Bitcoin',
   'es-tu': 'Aquí tienes un cupón para Regálale Bitcoin',
-  en: 'Here is a coupon for Regalale Bitcoin',
-  pt: 'Aqui está um cupom para o Regalale Bitcoin',
+  en: 'Here is a coupon for Gift’em Bitcoin',
+  pt: 'Aqui está um cupom para o Gift em Bitcoin',
   it: 'Ecco un coupon per Regalale Bitcoin',
 };
 
@@ -177,9 +178,11 @@ export function textoCupon(c: AdminCoupon, idioma: IdiomaCupon): { plano: string
  * rehacen solas al abrir la página.
  */
 const VISTA_DESDE = Date.parse('2026-10-25T16:00:00Z');
+// En inglés y portugués cambió el logotipo de la imagen (Gift’em Bitcoin, 10/12/2026).
+const VISTA_DESDE_GIFTEM = Date.parse('2026-12-10T12:00:00Z');
 const vistaAlDia = (c: AdminCoupon, lang: UiLang = 'es') => {
   const creada = lang === 'es' ? (c.conVista ? c.vistaCreada : null) : c.vistas?.[lang];
-  return creada != null && Date.parse(creada) >= VISTA_DESDE;
+  return creada != null && Date.parse(creada) >= (lang === 'en' || lang === 'pt' ? VISTA_DESDE_GIFTEM : VISTA_DESDE);
 };
 
 // Las fechas de un cupón son días de la Argentina: se dicen en esa hora (como en la página del cupón).
@@ -204,7 +207,7 @@ function textosEn(c: AdminCoupon, lang: UiLang): { que: string; hasta: string | 
  */
 export function imagenCupon(c: AdminCoupon, logo?: string | null, lang: UiLang = 'es') {
   const logoUrl = logo !== undefined ? logo : c.conLogo ? `/api/c/${c.corto}/logo.png?v=${Date.now()}` : null;
-  if (lang !== 'es') return { codigo: c.codigo, ...textosEn(c, lang), logo: logoUrl };
+  if (lang !== 'es') return { codigo: c.codigo, ...textosEn(c, lang), logo: logoUrl, lang };
   const que = beneficio(c).replace(/^un /, '');
   // Si todavía no empezó (el de un evento se comparte antes), las dos fechas.
   const empieza = new Date(c.desde).getTime() > Date.now() ? fechaLarga(c.desde) : null;

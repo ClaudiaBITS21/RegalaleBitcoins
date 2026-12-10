@@ -212,7 +212,7 @@ export function NoCustodyPage({ testnet }: { testnet: boolean }) {
   const { t, lang } = useI18n();
 
   useEffect(() => {
-    document.title = `${t('custodia.titulo')} · Regalale Bitcoin`;
+    document.title = `${t('custodia.titulo')} · ${t('marca')}`;
   }, [lang]);
 
   return (

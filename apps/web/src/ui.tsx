@@ -6,6 +6,7 @@ import { installState, installWay, isStandalone, onInstallChange, promptInstall 
 import { useMediaStrip } from './franjaMedio.ts';
 import { couponText } from './cuponTexto.ts';
 import { useInvitingExchange } from './exchange.ts';
+import { marcaDe, NOMBRE_EN_TEXTO } from './marca.ts';
 
 export interface I18n {
   readonly lang: UiLang;
@@ -52,16 +53,25 @@ export function GiftMark({ fondo = 'claro' }: { fondo?: Fondo }) {
 }
 
 /**
- * La marca: la caja y "REGALALE" (600) "BITCOIN" (800). En mayúsculas el acento no se escribe,
- * así se lee igual como regalale, regálale, regalá o regala. Los lectores de pantalla oyen el nombre, no las letras.
+ * La marca: la caja y el nombre en mayúsculas, lo liviano en 600 y BITCOIN en 800. En castellano e
+ * italiano, "REGALALE" (sin acento, así se lee igual como regalale, regálale, regalá o regala); en
+ * inglés, "GIFT’EM"; en portugués, "GIFT EM", con un espacio fino entre las palabras (marca.ts).
+ * Los lectores de pantalla oyen el nombre, no las letras.
  */
 export function Wordmark({ onOrange = false }: { onOrange?: boolean }) {
+  const { lang, trato } = useI18n();
+  const m = marcaDe(lang, trato);
   return (
     <span class={`marca-texto${onOrange ? ' sobre-naranja' : ''}`}>
-      <span class="solo-lector">Regalale Bitcoin</span>
+      <span class="solo-lector">{m.nombre}</span>
       <GiftMark fondo={onOrange ? 'naranja' : 'claro'} />
-      <span class="marca-palabras" aria-hidden="true">
-        REGALALE<span class="marca-bitcoin">BITCOIN</span>
+      <span class={`marca-palabras${m.logo.a.length > 1 ? ' marca-separada' : ''}`} aria-hidden="true">
+        {m.logo.a.map((p) => (
+          <span class="marca-parte" key={p}>
+            {p}
+          </span>
+        ))}
+        <span class="marca-bitcoin">{m.logo.b}</span>
       </span>
     </span>
   );
@@ -139,10 +149,11 @@ function useDismiss(open: boolean, close: () => void) {
  * 19/10). Sin itálica ni negrita: un solo énfasis, el color.
  */
 export function ConMarca({ text }: { text: string }) {
-  // Con vos «Regalale Bitcoin», con tú «Regálale Bitcoin» (el acento sigue al trato).
+  // Con vos «Regalale Bitcoin», con tú «Regálale Bitcoin» (el acento sigue al trato); en inglés
+  // «Gift’em Bitcoin» y en portugués «Gift em Bitcoin».
   return (
     <>
-      {text.split(/(Reg[aá]lale Bitcoin)/).map((p, i) =>
+      {text.split(NOMBRE_EN_TEXTO).map((p, i) =>
         i % 2 === 1 ? (
           <span class="nombre-marca" key={i}>
             {p}
@@ -452,7 +463,7 @@ export function SiteHeader({ onOrange = false, appBack = true }: { onOrange?: bo
 }
 
 export function SiteFooter() {
-  const { t } = useI18n();
+  const { t, lang, trato } = useI18n();
   return (
     <footer class="pie">
       <Wordmark />
@@ -471,7 +482,9 @@ export function SiteFooter() {
       <InstallButton />
       {/* Pie legal: la leyenda de Defensa del Consumidor es la de la Res. 38/2017. */}
       <small class="pie-legal">
-        <span>© {new Date().getFullYear()} Regalale Bitcoin · Bull&amp;Bear International, LLC (Delaware, EE.UU.)</span>
+        <span>
+          © {new Date().getFullYear()} {marcaDe(lang, trato).nombre} · Bull&amp;Bear International, LLC ({t('pie.delaware')})
+        </span>
         <a href="https://www.argentina.gob.ar/produccion/defensadelconsumidor/formulario" target="_blank" rel="noopener noreferrer">
           {t('pie.consumidor')}
         </a>

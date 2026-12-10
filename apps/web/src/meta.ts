@@ -4,7 +4,6 @@ import { localizedPath, pageKind, PREFIXED_LANGS, SEO_KEY, SITE } from './rutas.
 // Título, descripción, URL canónica e indexación de cada página (handoff SEO, 2/12/2026). En la
 // red de prueba no se indexa nada; en mainnet, solo las páginas públicas.
 
-const BRAND = 'Regalale Bitcoin';
 
 function setMeta(attr: 'name' | 'property', key: string, content: string | null): void {
   let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
@@ -45,6 +44,8 @@ export interface Head {
 
 /** Lo que va en el <head> para esta dirección (también lo usa el prerender). */
 export function headFor(pathname: string, t: (k: Key) => string, mainnet: boolean): Head {
+  // El nombre de la marca en el idioma de la página: «Regalale Bitcoin», «Gift’em Bitcoin»…
+  const BRAND = t('marca');
   const kind = pageKind(pathname);
   if (kind.kind === 'no_existe') return { title: `${t('noEncontrada.titulo')} · ${BRAND}`, description: null, canonical: null, robots: 'noindex', alternates: [] };
   if (kind.kind === 'privada' && /^\/medios(\/|$)/.test(pathname)) return { title: `${t('medios.ceja' as Key)} · ${BRAND}`, description: null, canonical: null, robots: 'noindex', alternates: [] };
@@ -75,6 +76,9 @@ function setAlternates(list: Head['alternates']): void {
 export function applyHead(pathname: string, t: (k: Key) => string, mainnet: boolean): void {
   const h = headFor(pathname, t, mainnet);
   document.title = h.title;
+  // El nombre con que queda en la pantalla de inicio, el de la marca en este idioma.
+  setMeta('name', 'application-name', t('marca'));
+  setMeta('name', 'apple-mobile-web-app-title', t('marca'));
   if (h.description !== null) setMeta('name', 'description', h.description);
   setMeta('name', 'robots', h.robots);
   setCanonical(h.canonical);
@@ -104,6 +108,7 @@ export function socialFor(pathname: string, t: (k: Key) => string, mainnet: bool
   const url = h.canonical ?? `${SITE}${localizedPath(kind.page, kind.lang)}`;
   const lang = kind.lang;
   const og = [
+    { property: 'og:site_name', content: t('marca') },
     { property: 'og:title', content: h.title },
     { property: 'og:description', content: h.description ?? '' },
     { property: 'og:url', content: url },
@@ -126,10 +131,18 @@ export function socialFor(pathname: string, t: (k: Key) => string, mainnet: bool
     graph.push({
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: BRAND, item: `${SITE}${localizedPath('/', lang)}` },
+        { '@type': 'ListItem', position: 1, name: t('marca'), item: `${SITE}${localizedPath('/', lang)}` },
         { '@type': 'ListItem', position: 2, name: t(`seo.${SEO_KEY[kind.page]}.titulo` as Key), item: url },
       ],
     });
   }
   return { og, jsonLd: { '@context': 'https://schema.org', '@graph': graph } };
+}
+
+/** El manifiesto de la app instalable de cada marca (marca.ts): cambia el nombre y dónde arranca. */
+export const MANIFIESTO: Readonly<Record<'' | '-en' | '-pt', string>> = { '': '/site.webmanifest', '-en': '/site-en.webmanifest', '-pt': '/site-pt.webmanifest' };
+
+/** Apunta el <link rel="manifest"> al de la marca del idioma de quien lee. */
+export function applyManifest(sufijo: '' | '-en' | '-pt'): void {
+  document.head.querySelector<HTMLLinkElement>('link[rel="manifest"]')?.setAttribute('href', MANIFIESTO[sufijo]);
 }

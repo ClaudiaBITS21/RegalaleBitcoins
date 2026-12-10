@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
-import { caja, type Caja, dataUrl, LOGO, NS, svgCompacto, type Version } from './content/logo.ts';
+import { caja, type Caja, dataUrl, NS, svgCompacto, svgLogo, type Version } from './content/logo.ts';
 import { B_PATH, WM } from './content/marca-trazos.ts';
+import { DOMINIO_GIFTEM, MARCAS } from './marca.ts';
 import { SiteFooter, SiteHeader, useI18n } from './ui.tsx';
 
 // Mediakit (regalalebitcoin.com/mediakit): el manual de identidad v1 (19/10/2026) y las
@@ -34,11 +35,6 @@ const CAJA_ABIERTA =
   '<rect x="92" y="100" width="16" height="26" fill="#FFD23F" stroke="#1A1530" stroke-width="3"/></g></svg>';
 
 
-function svgLogo(v: Version, colores?: readonly [string, string, Caja]): string {
-  const [a, b, f] = colores ?? LOGO[v];
-  return `<svg ${NS} viewBox="0 0 ${WM.w} ${WM.h}" width="${WM.w}" height="${WM.h}"><svg x="0" y="0" width="145" height="157" viewBox="38 34 148 160">${caja(f)}</svg><path d="${WM.p1}" fill="${a}"/><path d="${WM.p2}" fill="${b}"/></svg>`;
-}
-
 function Img({ svg, alt, class: cls }: { svg: string; alt: string; class?: string }) {
   return <img class={cls} src={dataUrl(svg)} alt={alt} />;
 }
@@ -66,6 +62,18 @@ const DESCARGAS: readonly Descarga[] = [
   { t: 'Isotipo · sobre negro', d: 'Caja naranja, ₿ blanca.', bg: 'negro', svg: () => svgIso('negro'), f: 'regalale-bitcoin-isotipo-negro', png: 1024 },
   { t: 'Moneda ₿', d: 'Elemento de apoyo para ilustraciones.', bg: 'claro', svg: () => svgMoneda(), f: 'regalale-bitcoin-moneda', png: 1024 },
 ];
+
+// Los logotipos de la marca en inglés y en portugués (10/12/2026): el isotipo, el ícono y la moneda
+// son los mismos de arriba.
+const VERSIONES = [
+  ['claro', 'sobre claro', 'Para fondos blancos o claros.'],
+  ['naranja', 'sobre naranja', 'Caja blanca; BITCOIN en blanco.'],
+  ['oscuro', 'sobre oscuro', 'Para tinta o negro.'],
+] as const;
+const DESCARGAS_IDIOMAS: readonly Descarga[] = MARCAS.filter((m) => m.id !== 'regalale').flatMap((m) => [
+  ...VERSIONES.map(([v, donde, d]): Descarga => ({ t: `${m.nombre} · horizontal · ${donde}`, d, bg: v, svg: () => svgLogo(v, m.id), f: `${m.archivo}-logotipo-${v}`, png: 2400 })),
+  ...VERSIONES.map(([v, donde, d]): Descarga => ({ t: `${m.nombre} · compacto · ${donde}`, d, bg: v, svg: () => svgCompacto(v, false, m.id), f: `${m.archivo}-logotipo-compacto-${v}`, png: 2000 })),
+]);
 
 function guardar(nombre: string, blob: Blob): void {
   const url = URL.createObjectURL(blob);
@@ -152,11 +160,11 @@ function Muestra({ fondo, titulo, texto, children }: { fondo: 'claro' | 'naranja
 }
 
 export function MediakitPage() {
-  const { lang } = useI18n();
+  const { t, lang, trato } = useI18n();
   const [estado, setEstado] = useState('');
   useEffect(() => {
-    document.title = 'Mediakit · Regalale Bitcoin';
-  }, [lang]);
+    document.title = `Mediakit · ${t('marca')}`;
+  }, [lang, trato]);
 
   const bajar = async (it: Descarga, tipo: 'svg' | 'png') => {
     setEstado('');
@@ -171,7 +179,7 @@ export function MediakitPage() {
 
   const reglas: readonly { bien: boolean; fondo: 'claro' | 'naranja'; muestra: preact.ComponentChildren; t: string; d: string }[] = [
     { bien: false, fondo: 'claro', muestra: <Img svg={svgLogo('claro')} alt="" class="mk-regla-logo mk-estirado" />, t: 'No deformar', d: 'Ni estirar ni comprimir. Se escala siempre en proporción.' },
-    { bien: false, fondo: 'claro', muestra: <Img svg={svgLogo('claro', ['#1A1530', '#4CC9F0', 'rosa'])} alt="" class="mk-regla-logo" />, t: 'No cambiar los colores', d: 'Solo las tres versiones: claro, naranja y negro.' },
+    { bien: false, fondo: 'claro', muestra: <Img svg={svgLogo('claro', 'regalale', ['#1A1530', '#4CC9F0', 'rosa'])} alt="" class="mk-regla-logo" />, t: 'No cambiar los colores', d: 'Solo las tres versiones: claro, naranja y negro.' },
     {
       bien: false,
       fondo: 'claro',
@@ -339,8 +347,8 @@ export function MediakitPage() {
           </p>
           <p>
             <strong>El acento sigue al trato.</strong> Con vos: <span class="mk-nombre">Regalale Bitcoin</span> (regalá + le). Con tú: <span class="mk-nombre">Regálale Bitcoin</span> (regala + le). En
-            mayúsculas, como en el logotipo, nunca lleva acento. Si no se sabe el trato de quien lee (metadatos, imagen para compartir), va sin acento, que es la versión con vos. En inglés, portugués e
-            italiano, «Regalale Bitcoin».
+            mayúsculas, como en el logotipo, nunca lleva acento. Si no se sabe el trato de quien lee (metadatos, imagen para compartir), va sin acento, que es la versión con vos. En italiano,
+            «Regalale Bitcoin». En inglés y en portugués la marca tiene otro nombre: está en el capítulo <a href="#idiomas">11</a>.
           </p>
           <div class="mk-grilla-2">
             <div class="mk-frase">
@@ -536,10 +544,99 @@ export function MediakitPage() {
           </div>
         </Capitulo>
 
-        <Capitulo n="11" id="descargas" titulo="Descargas">
+        <Capitulo n="11" id="idiomas" titulo="En inglés y en portugués">
+          <p>
+            En inglés y en portugués la marca se llama distinto. Es la misma web, la misma cuenta y la misma identidad: cambian <strong>el nombre</strong>, <strong>las palabras del logotipo</strong> y{' '}
+            <strong>el dominio</strong>. El isotipo, el ícono, los colores, las tipografías y las reglas de uso son los de este manual.
+          </p>
+          <div class="mk-grilla-2">
+            <div class="mk-frase">
+              <span class="mk-etiqueta">Inglés</span>
+              <span class="mk-nombre mk-nombre-titulo" lang="en">
+                Gift’em Bitcoin
+              </span>
+              <p>
+                De <em lang="en">gift ’em bitcoin</em>, «regalales bitcoin»: lo mismo que dice el nombre en castellano. Se escribe con el apóstrofo tipográfico (’) y sin espacio antes de «em». En el
+                logotipo, <strong>GIFT’EM</strong> en peso 600 y <strong>BITCOIN</strong> en 800, pegadas.
+              </p>
+            </div>
+            <div class="mk-frase">
+              <span class="mk-etiqueta">Portugués</span>
+              <span class="mk-nombre mk-nombre-titulo" lang="pt">
+                Gift em Bitcoin
+              </span>
+              <p>
+                Se lee «gift en bitcoin» («em» es «en»). Tres palabras, sin apóstrofo. En el logotipo, <strong>GIFT EM</strong> en 600 y <strong>BITCOIN</strong> en 800, separadas por un espacio fino
+                (0,2 em).
+              </p>
+            </div>
+          </div>
+          {MARCAS.filter((m) => m.id !== 'regalale').map((m) => (
+            <div class="mk-grilla" key={m.id}>
+              <Muestra fondo="claro" titulo={m.nombre} texto="Sobre claro.">
+                <Img svg={svgLogo('claro', m.id)} alt={`Logotipo de ${m.nombre} sobre fondo claro`} class="mk-logo" />
+              </Muestra>
+              <Muestra fondo="naranja" titulo={m.nombre} texto="Sobre naranja.">
+                <Img svg={svgLogo('naranja', m.id)} alt={`Logotipo de ${m.nombre} sobre naranja`} class="mk-logo" />
+              </Muestra>
+              <Muestra fondo="tinta" titulo={m.nombre} texto="Sobre oscuro.">
+                <Img svg={svgLogo('oscuro', m.id)} alt={`Logotipo de ${m.nombre} sobre tinta`} class="mk-logo" />
+              </Muestra>
+            </div>
+          ))}
+          <div class="mk-grilla-2">
+            {MARCAS.filter((m) => m.id !== 'regalale').map((m) => (
+              <Muestra fondo="claro" titulo={`${m.nombre} · compacto`} texto="Caja y nombre en dos líneas." key={m.id}>
+                <Img svg={svgCompacto('claro', false, m.id)} alt={`Logotipo compacto de ${m.nombre}`} class="mk-compacto" />
+              </Muestra>
+            ))}
+          </div>
+          <div class="mk-tabla">
+            <table>
+              <thead>
+                <tr>
+                  <th>Así</th>
+                  <th>Así no</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mk-si">Gift’em Bitcoin (inglés)</td>
+                  <td>
+                    <s>Giftem Bitcoin</s> · <s>Gift ’em Bitcoin</s> · <s>Gift’Em Bitcoin</s> · <s>Gift’em Bitcoins</s>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="mk-si">Gift em Bitcoin (portugués)</td>
+                  <td>
+                    <s>Gift’em Bitcoin</s> en una página en portugués · <s>Giftem Bitcoin</s> · <s>Gift Em Bitcoin</s>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="mk-si">{DOMINIO_GIFTEM}</td>
+                  <td>
+                    <s>GiftEmBitcoin.com</s> · <s>gift-em-bitcoin.com</s>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="mk-si">GIFT’EMBITCOIN · GIFT EM BITCOIN (en el logotipo)</td>
+                  <td>
+                    <s>GIFT’EM BITCOIN</s> con espacio en inglés, o el logotipo en minúsculas
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mk-suave">
+            Donde el medio no admite el apóstrofo tipográfico (el nombre del remitente de un mail), va el recto: Gift'em Bitcoin. En un texto en inglés, el verbo puede hacer eco de la marca, con criterio
+            y sin abusar: <em lang="en">«Gift’em bitcoin in a couple of taps»</em>. {DOMINIO_GIFTEM} lleva a la misma web, en inglés o en portugués.
+          </p>
+        </Capitulo>
+
+        <Capitulo n="12" id="descargas" titulo="Descargas">
           <p>SVG para imprenta, diseño y web (las letras están convertidas a curvas, no hace falta tener la tipografía). PNG con fondo transparente para usar rápido; el ícono va con su fondo naranja.</p>
           <div class="mk-descargas">
-            {DESCARGAS.map((it) => (
+            {[...DESCARGAS, ...DESCARGAS_IDIOMAS].map((it) => (
               <div class="mk-descarga" key={it.f}>
                 <div class={`mk-vista mk-vista-${it.bg}`}>
                   <Img svg={it.svg()} alt="" />

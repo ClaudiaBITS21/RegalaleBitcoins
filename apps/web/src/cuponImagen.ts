@@ -4,6 +4,8 @@
 // general del sitio. Sin vos ni tú: vale para los dos tratos.
 
 import { dataUrl, svgCompacto } from './content/logo.ts';
+import type { UiLang } from './i18n/index.ts';
+import { marcaDe } from './marca.ts';
 
 const W = 1200;
 const H = 630;
@@ -34,6 +36,8 @@ export interface CouponImageInput {
   readonly logo?: string | null;
   /** La etiqueta de arriba, en el idioma de la imagen (de entrada, «CUPÓN»). */
   readonly etiqueta?: string;
+  /** El idioma de la imagen: de él salen el logotipo y la dirección (marca.ts). De entrada, castellano. */
+  readonly lang?: UiLang;
 }
 
 /** Corta un texto en renglones que entren en `width` con la fuente actual (como mucho `max`). */
@@ -142,7 +146,8 @@ export async function couponImage(c: CouponImageInput): Promise<string | null> {
     // Abajo, el logotipo en dos líneas (caja y nombre) y, con el logo de quien lo promueve, ese logo del otro lado
     // de una línea; sin él, la dirección del sitio.
     const logo = new Image();
-    logo.src = dataUrl(svgCompacto('claro'));
+    const marca = marcaDe(c.lang ?? 'es');
+    logo.src = dataUrl(svgCompacto('claro', false, marca.id));
     await logo.decode();
     const lh = 76;
     const nh = lh;
@@ -164,7 +169,7 @@ export async function couponImage(c: CouponImageInput): Promise<string | null> {
     } else {
       ctx.font = `700 26px ${TEXTO}`;
       ctx.textAlign = 'right';
-      ctx.fillText('regalalebitcoin.com', tx + cut - 44, ty + th - 48);
+      ctx.fillText(marca.dominio, tx + cut - 44, ty + th - 48);
       ctx.textAlign = 'left';
     }
 

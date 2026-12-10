@@ -2,6 +2,7 @@ import type { Lang } from '@regalale/core';
 import { h, render } from 'preact';
 import { type CardStyle, GiftCardArt } from '../content/GiftCardArt.tsx';
 import { dataUrl, svgCompacto } from '../content/logo.ts';
+import { marcaDe } from '../marca.ts';
 import { translate } from '../i18n/index.ts';
 import { artImage } from './tarjetaPdf.ts';
 
@@ -120,7 +121,7 @@ export async function sharePreview(g: PreviewInput): Promise<string | null> {
       lineas = partir(ctx, frase, width, size);
     }
     const logo = new Image();
-    logo.src = dataUrl(svgCompacto('oscuro'));
+    logo.src = dataUrl(svgCompacto('oscuro', false, marcaDe(g.lang).id));
     await logo.decode();
     const lw = Math.min(width, 320);
     const lh = (logo.naturalHeight / logo.naturalWidth) * lw;

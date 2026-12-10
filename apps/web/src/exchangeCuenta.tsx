@@ -31,7 +31,7 @@ function Check() {
 function ExchangeShell({ testnet, children }: { testnet: boolean; children: ComponentChildren }) {
   const { t, lang } = useI18n();
   useEffect(() => {
-    document.title = `${t('ex.landing.kicker')} · Regalale Bitcoin`;
+    document.title = `${t('ex.landing.kicker')} · ${t('marca')}`;
   }, [lang]);
   return (
     <div class="pagina pagina-home pagina-porque pagina-custodia">

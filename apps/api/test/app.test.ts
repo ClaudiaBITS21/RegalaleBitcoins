@@ -455,7 +455,9 @@ describe('API para regalar', () => {
     assert.ok(page.headers.get('content-security-policy')?.includes("default-src 'self'"));
     // Sin imagen propia para compartir, la general; un id que no existe, la web tal cual.
     const sin = (await (await req(nuevo(8))).json()) as { id: string };
-    assert.ok((await (await share.request(`/r/${sin.id}`)).text()).includes('content="https://ejemplo.test/og.jpg"'));
+    // El regalo es en portugués: la imagen general de esa marca (Gift em Bitcoin, 10/12/2026) y su nombre.
+    const sinHtml = await (await share.request(`/r/${sin.id}`)).text();
+    assert.ok(sinHtml.includes('content="https://ejemplo.test/og-pt.jpg"') && sinHtml.includes('<meta property="og:site_name" content="Gift em Bitcoin" />'), sinHtml);
     assert.equal((await share.request(`/api/gifts/${sin.id}/vista.jpg`)).headers.get('location'), 'https://ejemplo.test/og.jpg');
     assert.equal(await (await share.request('/r/AAAAAAAAAAAAAAAAAAAAAA')).text(), INDEX);
     // «¿Qué hago con mis bitcoin?» (30/11/2026): la web tal cual, con las mismas cabeceras.

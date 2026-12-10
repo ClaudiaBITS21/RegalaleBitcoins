@@ -8,6 +8,7 @@ import { occasionLabel } from '../content/occasions.ts';
 import { type Key, translate } from '../i18n/index.ts';
 import { Button, useI18n } from '../ui.tsx';
 import { giftValueText } from '../valorRegalo.ts';
+import { marcaDe } from '../marca.ts';
 import { artImage, type CardTexts, canvasJpeg, drawCard, jpegToPdf, previewUrl } from './tarjetaPdf.ts';
 import { seedFromLink, useOpenedView } from '../tarjeta.ts';
 
@@ -65,6 +66,7 @@ export function PrintCard({ link, view: raw, conPlan }: { link: string; view: Gi
     adentro: valor === null ? r('tarjeta.adentro') : r('tarjeta.adentroValor', { valor }),
     remate: ok ? remate.trim() : '',
     hecho: r('tarjeta.hecho'),
+    dominio: marcaDe(lang).dominio,
     mensaje: view.mensaje,
     de: view.de ?? '',
     abrir: r('tarjeta.abrir'),

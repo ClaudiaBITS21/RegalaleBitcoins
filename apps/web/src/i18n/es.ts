@@ -1,6 +1,9 @@
 // Textos en castellano rioplatense: es la fuente; pt, en e it traducen estas claves.
 export const es = {
   'pie': 'Nunca te vamos a pedir las 12 o 24 palabras de tu billetera.',
+  // El nombre de la marca en este idioma (marca.ts): va en títulos de pestaña, mails y pie.
+  'marca': 'Regalale Bitcoin',
+  'pie.delaware': 'Delaware, EE.UU.',
   'red.prueba': 'Red de prueba (signet): estos bitcoins no tienen valor.',
   'idioma': 'Idioma',
   'inicio': 'Inicio',
