@@ -364,9 +364,26 @@ button.menu-link {
   color: var(--tinta);
 }
 
+/*
+ * «← Atrás» (Rodolfo, 10/12/2026: «se ve horrible super espaciado»). Compacto y alineado con el
+ * borde del contenido: sin sangría propia, y con márgenes negativos que se comen el aire de la
+ * cabecera y del contenido. El botón conserva sus 44 px de alto para el dedo; solo se pisa el aire.
+ */
 .barra-volver {
-  padding: 0 12px;
-  margin-top: -8px;
+  padding: 0 20px;
+  margin: -14px 0 -6px;
+}
+
+.barra-volver .boton-texto {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+}
+
+/* En las páginas con portada naranja va dentro de .hero-contenido (flex con gap): ya tiene el borde. */
+.hero-contenido > .barra-volver {
+  padding: 0;
+  margin: -10px 0 -14px;
 }
 
 .contenido {
@@ -1703,12 +1720,27 @@ textarea {
     max-width: none;
   }
 
-  .pagina:not(.pagina-home) > .cabecera,
-  .pagina:not(.pagina-home) > .barra-volver {
+  .pagina:not(.pagina-home) > .cabecera {
     width: 100%;
     max-width: 1180px;
     margin-left: auto;
     margin-right: auto;
+  }
+
+  /* Mismo ancho que la columna del contenido, para que el Atrás quede sobre su borde izquierdo. */
+  .pagina:not(.pagina-home) > .barra-volver {
+    width: 100%;
+    max-width: 560px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .pagina.pagina-ancha:not(.pagina-home) > .barra-volver {
+    max-width: 1180px;
+  }
+
+  .hero-contenido > .barra-volver {
+    margin: -28px 0 -42px;
   }
 
   .pagina:not(.pagina-home) .contenido {
