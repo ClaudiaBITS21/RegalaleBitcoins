@@ -36,6 +36,7 @@ export function ConfirmStep({
   wallet,
   destination,
   onDone,
+  onSending,
   recupero,
 }: {
   gift: GiftView;
@@ -43,6 +44,8 @@ export function ConfirmStep({
   wallet: GiftWallet;
   destination: Destination;
   onDone: (result: { txid: string; modo: Mode }) => void;
+  /** Avisa cuándo empieza y termina el envío (aj-033: mientras tanto el atrás no cambia nada). */
+  readonly onSending?: (sending: boolean) => void;
   /** aj-015: quien regaló lo recupera (con la llave si el regalo ya no está en su cuenta). */
   readonly recupero?: { readonly llave?: string };
 }) {
@@ -50,7 +53,11 @@ export function ConfirmStep({
   const [plans, setPlans] = useState<Plans | null>(null);
   const [error, setError] = useState<Key | null>(null);
   const [mode, setMode] = useState<Mode>('ahora');
-  const [sending, setSending] = useState(false);
+  const [sending, setSendingState] = useState(false);
+  const setSending = (b: boolean) => {
+    setSendingState(b);
+    onSending?.(b);
+  };
   const [feeAccepted, setFeeAccepted] = useState(false);
 
   const load = async () => {
