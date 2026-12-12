@@ -1727,7 +1727,9 @@ textarea {
     margin-right: auto;
   }
 
-  /* Mismo ancho que la columna del contenido, para que el Atrás quede sobre su borde izquierdo. */
+  /* Mismo ancho que la columna del contenido, para que el Atrás quede sobre su borde izquierdo.
+     Desde aj-033 el Atrás solo aparece en la app instalada, pero estas reglas siguen haciendo falta:
+     en la compu también se instala (Chrome, Edge) y ahí la ventana es ancha. */
   .pagina:not(.pagina-home) > .barra-volver {
     width: 100%;
     max-width: 560px;

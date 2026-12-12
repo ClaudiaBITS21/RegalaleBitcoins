@@ -597,7 +597,9 @@ export function Layout({ children, testnet, onBack, wide = false }: { children: 
       )}
       {/* Con su propio «Atrás» (los pasos de regalar), el de la app instalada no se repite. */}
       <SiteHeader appBack={onBack === undefined} />
-      {onBack !== undefined && (
+      {/* aj-033 (12/12/2026): el «← Atrás» de los pasos, solo en la app instalada, donde no hay
+          otro atrás a la vista. En el navegador alcanza con el atrás del sistema, que vuelve un paso. */}
+      {onBack !== undefined && isStandalone() && (
         <div class="barra-volver">
           <button type="button" class="boton-texto" onClick={onBack}>
             ← {t('atras')}
