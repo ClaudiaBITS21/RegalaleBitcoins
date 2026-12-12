@@ -134,6 +134,8 @@ try {
   await page.getByRole('button', { name: 'Recibir mi regalo' }).click();
 
   await page.getByRole('heading', { name: 'Escribí las 4 palabras' }).waitFor();
+  // aj-033: en el navegador (no instalado) los pasos no traen «← Atrás»: vuelve el del sistema.
+  if ((await page.locator('.barra-volver').count()) > 0) fail('abrir un regalo muestra «← Atrás» en el navegador');
   // Primero palabras equivocadas: tiene que avisar sin romper nada.
   const wrong = [...secrets.passphraseWords].reverse();
   for (let i = 0; i < 4; i++) await page.getByLabel(`Palabra ${i + 1}`).fill(wrong[i] as string);
@@ -154,6 +156,11 @@ try {
   await shot('4-billetera');
   await page.getByRole('button', { name: 'No, todavía no' }).click();
   await page.getByRole('heading', { name: 'Creá tu billetera' }).waitFor();
+  // aj-033: el atrás del navegador vuelve un paso al abrir un regalo, y el «adelante» lo retoma.
+  await page.goBack();
+  await page.getByRole('heading', { name: '¿Tenés una billetera de Bitcoin?' }).waitFor();
+  await page.goForward();
+  await page.getByRole('heading', { name: 'Creá tu billetera' }).waitFor();
   await shot('5-guia');
   // Guía del 25/10: las dos tiendas, el aviso de que las 12 no son las 4 del regalo y el texto nuevo.
   if ((await page.getByRole('link', { name: 'App Store' }).getAttribute('href')) !== 'https://apps.apple.com/app/bluewallet-bitcoin-wallet/id1376878040') fail('la guía no lleva a BlueWallet en App Store');
@@ -168,6 +175,13 @@ try {
   await page.getByLabel('Anoté mis 12 palabras en papel').check();
   await page.getByRole('button', { name: 'Ya tengo mi dirección' }).click();
 
+  await page.getByRole('heading', { name: 'Pegá tu dirección' }).waitFor();
+  // Dos pasos después, atrás: vuelve a la guía con lo marcado.
+  await page.goBack();
+  await page.getByRole('heading', { name: 'Creá tu billetera' }).waitFor();
+  if (!(await page.getByLabel('Anoté mis 12 palabras en papel').isChecked())) fail('el atrás del navegador perdió lo marcado en la guía');
+  if ((await page.locator('.barra-volver').count()) > 0) fail('la guía muestra «← Atrás» en el navegador');
+  await page.getByRole('button', { name: 'Ya tengo mi dirección' }).click();
   await page.getByRole('heading', { name: 'Pegá tu dirección' }).waitFor();
   await page.getByLabel('Dirección de tu billetera').fill('bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu');
   await page.getByText('Esa dirección es de otra red de Bitcoin').waitFor();
@@ -185,6 +199,17 @@ try {
 
   await page.getByRole('heading', { name: '¡Listo!' }).waitFor();
   await shot('8-listo');
+  const queHago = page.getByRole('link', { name: /Ver qué más podés hacer/ });
+  const queHagoHref = (await queHago.getAttribute('href')) ?? '';
+  if (!queHagoHref.startsWith(`/r/${gift.id}/que-hago`)) fail('«¡Listo!» no lleva a «¿Qué hago con mis bitcoins?»');
+  // aj-033: después de «¡Listo!» el atrás no muestra de nuevo los pasos ni las palabras: sale de la
+  // pantalla (acá, a la página en blanco del principio).
+  await page.goBack();
+  await page.waitForTimeout(800);
+  for (const paso of ['Escribí las 4 palabras', 'Confirmá', 'Pegá tu dirección']) {
+    if ((await page.getByRole('heading', { name: paso }).count()) > 0) fail(`después de «¡Listo!» el atrás volvió a «${paso}»`);
+  }
+  if (page.url().startsWith(`${BASE}/r/`) && (await page.getByRole('heading', { name: '¡Listo!' }).count()) === 0) fail('después de «¡Listo!» el atrás dejó la pantalla vacía');
 
   // Verificaciones del lado de la "red" y del servidor.
   if (chain.rejected.length > 0) fail('la cadena simulada rechazó una firma');
@@ -197,8 +222,7 @@ try {
   if (state.estado !== 'reclamado' || state.reclamo.txid !== tx.txid) fail(`estado del regalo: ${state.estado}`);
 
   // «¿Qué hago con mis bitcoin?» (30/11/2026): desde «¡Listo!», atesorar primero y tres caminos abajo.
-  await page.getByRole('link', { name: /Ver qué más podés hacer/ }).click();
-  await page.waitForURL(`**/r/${gift.id}/que-hago`);
+  await page.goto(`${BASE}${queHagoHref}`);
   await page.getByRole('heading', { name: '¿Qué hago con mis bitcoins?' }).waitFor();
   await page.getByRole('heading', { name: 'Atesoralos' }).waitFor();
   await page.getByRole('link', { name: 'Ver el mapa' }).waitFor();
@@ -824,6 +848,18 @@ try {
   const guestExample = await guest.getByLabel('Tu mensaje (opcional)').inputValue();
   if (!guestExample.includes('Lupe y Tomi')) fail(`el invitado no recibió un ejemplo del mazo con los nombres: ${guestExample}`);
   await guest.getByLabel('Tu mensaje (opcional)').fill('¡Que sean muy felices!');
+  // aj-033: sin «← Atrás» en el navegador; el atrás del sistema vuelve un paso y el adelante lo retoma.
+  if ((await guest.locator('.barra-volver').count()) > 0) fail('la lista muestra «← Atrás» en el navegador');
+  await guest.goBack();
+  await guest.getByRole('button', { name: 'Seguir' }).waitFor();
+  if ((await guest.getByLabel('Tu nombre (opcional)').count()) > 0) fail('el atrás de la lista no volvió al monto');
+  await guest.goBack();
+  await guest.getByRole('button', { name: 'Regalar bitcoin' }).waitFor();
+  await guest.goForward();
+  await guest.getByRole('button', { name: 'Seguir' }).waitFor();
+  await guest.goForward();
+  if ((await guest.getByLabel('Tu nombre (opcional)').inputValue()) !== 'Tía Marta') fail('el atrás de la lista perdió el nombre');
+  if ((await guest.getByLabel('Tu mensaje (opcional)').inputValue()) !== '¡Que sean muy felices!') fail('el atrás de la lista perdió el mensaje');
   await guest.getByRole('button', { name: /^Confirmar y pagar/ }).click();
   await guest.getByRole('heading', { name: 'Pagá 150.000 sats' }).waitFor({ timeout: 15_000 });
   // Tocar el QR copia el link de pago (dirección y monto), que las billeteras completan solas.
@@ -839,6 +875,42 @@ try {
   chain.pay(guestAddr, 150_000n, true);
   await guest.getByRole('heading', { name: '¡Gracias por tu regalo!' }).waitFor({ timeout: 15_000 });
   const mineLink = await guest.locator('.caja .enlace-regalo').innerText();
+
+  // aj-033: en la app instalada sí está el «← Atrás» de los pasos, y vuelve un paso.
+  const instalada = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: 'es-AR' });
+  instalada.on('pageerror', (e) => problems.push(`app instalada: ${e.message}`));
+  await instalada.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
+  await instalada.goto(listLink);
+  await instalada.getByRole('button', { name: 'Regalar bitcoin' }).click();
+  await instalada.getByRole('button', { name: 'Seguir' }).waitFor();
+  await instalada.locator('.barra-volver:not(.barra-app) button').click();
+  await instalada.getByRole('button', { name: 'Regalar bitcoin' }).waitFor();
+  await instalada.goto(`${BASE}/regalar`);
+  await instalada.getByRole('heading', { name: '¿Qué ocasión es?' }).waitFor();
+  await instalada.getByRole('button', { name: /^Navidad( Se viene)?$/ }).click();
+  await instalada.getByRole('button', { name: 'Seguir' }).click();
+  await instalada.getByRole('heading', { name: '¿Para quién es?' }).waitFor();
+  if ((await instalada.locator('.barra-volver').count()) !== 1) fail('en la app instalada el «← Atrás» no aparece una sola vez');
+  await instalada.locator('.barra-volver button').click();
+  await instalada.getByRole('heading', { name: '¿Qué ocasión es?' }).waitFor();
+  await instalada.close();
+
+  // aj-033: en la compu tampoco hay «← Atrás»; la flecha del navegador vuelve un paso.
+  const compu = await browser.newPage({ viewport: { width: 1280, height: 800 }, locale: 'es-AR' });
+  compu.on('pageerror', (e) => problems.push(`compu: ${e.message}`));
+  await compu.goto(`${BASE}/regalar`);
+  await compu.getByRole('button', { name: /^Navidad( Se viene)?$/ }).click();
+  await compu.getByRole('button', { name: 'Seguir' }).click();
+  await compu.getByLabel('Su nombre').fill('Bruno');
+  await compu.getByRole('button', { name: 'Seguir' }).click();
+  await compu.getByRole('heading', { name: '¿Cuánto querés regalar?' }).waitFor();
+  if ((await compu.locator('.barra-volver').count()) > 0) fail('en la compu (navegador) se muestra «← Atrás»');
+  await compu.goBack();
+  await compu.getByRole('heading', { name: '¿Para quién es?' }).waitFor();
+  if ((await compu.getByLabel('Su nombre').inputValue()) !== 'Bruno') fail('en la compu el atrás perdió el nombre');
+  await compu.goBack();
+  await compu.getByRole('heading', { name: '¿Qué ocasión es?' }).waitFor();
+  await compu.close();
   await guest.goto(mineLink);
   await guest.getByRole('heading', { name: 'Tu regalo' }).waitFor();
   await guest.getByText(/Llegó y está confirmado/).waitFor();

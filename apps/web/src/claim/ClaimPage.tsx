@@ -17,6 +17,7 @@ import { openedByRecipient } from './abierto.ts';
 import { AtesorarCorto } from './QueHago.tsx';
 import { FranjaRegalador, ResendStep, useOwnGift } from './FranjaRegalador.tsx';
 import type { MadeGift } from '../give/GivePage.tsx';
+import { usePasosHistorial } from '../pasosHistorial.ts';
 import { RecuperarComun } from '../recupero/RecuperarComun.tsx';
 import { openGiftCard } from '../tarjeta.ts';
 import { ofTheObject } from '../equivale.ts';
@@ -46,7 +47,11 @@ export function ClaimPage({ id }: { id: string }) {
   const [gift, setGift] = useState<GiftView | null>(null);
   const [network, setNetwork] = useState<Network | null>(null);
   const [error, setError] = useState<LoadError | null>(entropy === null ? 'link' : null);
-  const [steps, setSteps] = useState<Step[]>(['regalo']);
+  // Mientras se manda el regalo a su billetera, el atrás del sistema no cambia nada.
+  const [sending, setSending] = useState(false);
+  // Cada paso entra al historial (aj-033): el atrás del sistema vuelve un paso.
+  const pasos = usePasosHistorial<Step>('reclamoPaso', ['regalo'], sending);
+  const steps = pasos.steps;
   const [destination, setDestination] = useState<Destination | null>(null);
   const [done, setDone] = useState<{ txid: string; modo: 'ahora' | 'esperar' } | null>(null);
   const [wrote, setWrote] = useState(false);
@@ -90,8 +95,9 @@ export function ClaimPage({ id }: { id: string }) {
     return () => wallet.current?.wipe();
   }, []);
 
-  const go = (s: Step) => setSteps((prev) => [...prev, s]);
-  const back = steps.length > 1 && step !== 'listo' ? () => setSteps((prev) => prev.slice(0, -1)) : undefined;
+  const go = pasos.go;
+  // En el primer paso el atrás sale de la pantalla; después de «¡Listo!» no vuelve a los pasos.
+  const back = steps.length > 1 && step !== 'listo' && !sending ? pasos.back : undefined;
 
   const checkWords = async (words: string[]): Promise<string | null> => {
     if (entropy === null || gift === null || network === null) return t('reclamo.linkRoto.titulo');
@@ -206,12 +212,14 @@ export function ClaimPage({ id }: { id: string }) {
         network={network}
         wallet={wallet.current}
         destination={destination}
+        onSending={setSending}
         onDone={(r) => {
           wallet.current?.wipe();
           wallet.current = null;
           setDone(r);
           countEvent('regalo_abierto', id);
-          setSteps(['listo']);
+          setSending(false);
+          pasos.finish('listo');
         }}
       />
     );

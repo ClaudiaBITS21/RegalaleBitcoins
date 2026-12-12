@@ -302,7 +302,12 @@ export function GivePage() {
       const n = paso?.regalarPaso ?? 1;
       setSteps((prev) => {
         if (n === prev.length) return prev;
-        if (n > prev.length) return [...prev, ...undone.current.slice(0, n - prev.length)];
+        if (n > prev.length) {
+          // «Adelante»: retoma los pasos que había dejado el atrás (y los saca de la reserva).
+          const retomados = undone.current.slice(0, n - prev.length);
+          undone.current = undone.current.slice(retomados.length);
+          return [...prev, ...retomados];
+        }
         undone.current = [...prev.slice(n), ...undone.current];
         return prev.slice(0, n);
       });

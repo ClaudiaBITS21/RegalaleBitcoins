@@ -14,6 +14,7 @@ import { type Cobro, LIST_KEY, openCobro } from './cobro.ts';
 import { type Announced, contributionUrl, listApi, type PublicList } from './listApi.ts';
 import { decimales, mostrarDato } from './medios.ts';
 import { useNetwork } from './useNetwork.ts';
+import { usePasosHistorial } from '../pasosHistorial.ts';
 
 // La lista vista por un invitado (/l/<id>): la tarjeta de la lista, cuánto regalar, nombre y
 // mensaje opcionales, y la dirección propia para pagar. Nunca ve los aportes de los demás.
@@ -81,11 +82,14 @@ export function ListPage({ id }: { id: string }) {
   const { network } = useNetwork();
   const [list, setList] = useState<PublicList | null>(null);
   const [missing, setMissing] = useState(false);
-  const [step, setStep] = useState<Step>('lista');
   const [amount, setAmount] = useState<Amount | null>(null);
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  // Cada paso entra al historial (aj-033): el atrás del sistema vuelve un paso. Pagar y transferir
+  // no tienen vuelta atrás (el aporte ya está creado): desde ahí el atrás sale de la pantalla.
+  const pasos = usePasosHistorial<Step>('listaPaso', ['lista'], busy);
+  const step = pasos.steps[pasos.steps.length - 1] ?? 'lista';
   const [error, setError] = useState<Key | null>(null);
   const [pay, setPay] = useState<{ direccion: string; sats: bigint; token: string } | null>(null);
   const [state, setState] = useState<'esperando' | 'en_la_red' | 'recibido'>('esperando');
@@ -155,7 +159,7 @@ export function ListPage({ id }: { id: string }) {
         sats: amount.sats.toString(),
       });
       setPay({ direccion: r.direccion, sats: BigInt(r.sats), token: r.token });
-      setStep('pagar');
+      pasos.finish('pagar');
     } catch (e) {
       const code = e instanceof ApiFailure ? e.code : '';
       setError(code === 'monto_invalido' ? 'regalar.errorMonto' : code === 'demasiados_pedidos' ? 'regalar.demasiados' : code === 'lista_cerrada' ? 'lista.cerrada' : code === 'lista_pausada' ? 'lista.revision' : 'regalar.error');
@@ -184,7 +188,7 @@ export function ListPage({ id }: { id: string }) {
       setAnnounced(r);
       // Listas nuevas: el dato llega cifrado y se abre con la clave del link. Viejas: alias en claro.
       setCobro(r.cobro !== null ? (key === null ? null : await openCobro(key, id, r.cobro)) : r.alias !== null ? { medio: 'alias', dato: r.alias, titular: r.titular ?? '' } : null);
-      setStep('transferir');
+      pasos.finish('transferir');
     } catch (e) {
       const code = e instanceof ApiFailure ? e.code : '';
       setError(code === 'monto_invalido' ? 'regalar.errorMonto' : code === 'demasiados_pedidos' ? 'regalar.demasiados' : code === 'lista_cerrada' ? 'lista.cerrada' : code === 'lista_pausada' ? 'lista.revision' : 'regalar.error');
@@ -245,14 +249,14 @@ export function ListPage({ id }: { id: string }) {
           <Notice>{t('lista.cerrada')}</Notice>
         ) : list.aceptaTransferencias ? (
           <div class="lista-metodos">
-            <Button onClick={() => setStep('cuanto')}>{t('lista.metodo.bitcoin')}</Button>
-            <Button kind="contorno" onClick={() => setStep('pesos')}>
+            <Button onClick={() => pasos.go('cuanto')}>{t('lista.metodo.bitcoin')}</Button>
+            <Button kind="contorno" onClick={() => pasos.go('pesos')}>
               {t('lista.metodo.pesos')}
             </Button>
             <small class="texto-suave">{t('lista.metodo.pesosTexto')}</small>
           </div>
         ) : (
-          <Button onClick={() => setStep('cuanto')}>{t('lista.invitado.cta')}</Button>
+          <Button onClick={() => pasos.go('cuanto')}>{t('lista.invitado.cta')}</Button>
         )}
         {list.estado === 'activa' && <ReportList id={id} nombre={list.para ?? list.titulo} onDone={() => void listApi.get(id).then(setList)} />}
       </div>
@@ -269,7 +273,7 @@ export function ListPage({ id }: { id: string }) {
         onNext={(a) => {
           setAmount(a);
           setError(null);
-          setStep('firma');
+          pasos.go('firma');
         }}
       />
     );
@@ -382,7 +386,7 @@ export function ListPage({ id }: { id: string }) {
   return (
     <Layout
       testnet={network === null ? !ALLOW_MAINNET : network.name !== 'mainnet'}
-      onBack={step === 'cuanto' || step === 'pesos' ? () => setStep('lista') : step === 'firma' ? () => setStep('cuanto') : undefined}
+      onBack={(step === 'cuanto' || step === 'pesos' || step === 'firma') && !busy ? pasos.back : undefined}
     >
       {body}
     </Layout>
