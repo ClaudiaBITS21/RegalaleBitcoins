@@ -1,4 +1,4 @@
-Estado: PENDIENTE
+Estado: INTEGRADO (commit 740ad80, aj-033). Punto 3 (Android instalada) pendiente de confirmar: por ahora se muestra en toda app instalada.
 
 # Handoff 12/12/2026: el atrás del sistema vuelve un paso, y el «← Atrás» de la web queda solo para la app instalada (aj-033)
 
