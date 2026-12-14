@@ -557,7 +557,7 @@ export const en: Dict = {
   'razones.aviso': 'The price of bitcoin goes up and down, and the past doesn’t guarantee the future. Give what makes sense to you, like any other gift.',
   'menu.abrir': 'Menu',
   'menu.cerrar': 'Close menu',
-  'menu.regalar': 'Give',
+  'menu.regalar': 'Gift’em',
   'menu.abrirRegalo': 'Open a gift',
   'menu.abrirRegalo.d': 'Someone sent you a link: start here.',
   'menu.lista': 'Make my list',
