@@ -7,15 +7,15 @@ import type { Lang } from '@regalale/core';
 import type { AccountGift } from '../account.ts';
 import { accountApi } from '../account.ts';
 import type { CardStyle } from '../content/GiftCardArt.tsx';
-import { DISENO_VISTA, sharePreview } from '../give/vistaCompartir.ts';
+import { vistaVieja } from '../give/disenoVista.ts';
+import { sharePreview } from '../give/vistaCompartir.ts';
 
 /** Los que ya se intentaron en esta visita: si falla, no se reintenta en cada recarga del panel. */
 const intentados = new Set<string>();
 
 /** Si la imagen del regalo es de un diseño anterior (o no tiene) y conviene rehacerla. */
 export function needsNewPreview(g: AccountGift): boolean {
-  if (g.vistaCreada === undefined) return false;
-  return g.vistaCreada === null || Date.parse(g.vistaCreada) < Date.parse(DISENO_VISTA);
+  return vistaVieja(g.idioma, g.vistaCreada);
 }
 
 /** Rehace, de a uno, las imágenes viejas. Devuelve cuántas subió. */

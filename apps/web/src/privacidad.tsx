@@ -6,15 +6,16 @@ import { SiteFooter, SiteHeader, useI18n } from './ui.tsx';
 // en castellano y escrita sin vos ni tú, para que valga con los dos tratos. Si cambia lo que se
 // guarda o con quién se comparte, esta página cambia con el mismo PR.
 
-// Versión del «equivale a…» cifrado en la tarjeta (29/11/2026; antes, embudo por campaña del 24/11).
-const VERSION = '29 de noviembre de 2026';
+// Versión con el nombre en inglés y en portugués y su dominio (10/12/2026): no cambia qué se guarda.
+// Antes: «equivale a…» cifrado en la tarjeta (29/11/2026) y embudo por campaña (24/11).
+const VERSION = '10 de diciembre de 2026';
 const CONTACTO = 'hola@regalalebitcoin.com';
 
 export function PrivacyPage() {
-  const { lang } = useI18n();
+  const { t, lang, trato } = useI18n();
   useEffect(() => {
-    document.title = 'Política de privacidad · Regalale Bitcoin';
-  }, [lang]);
+    document.title = `Política de privacidad · ${t('marca')}`;
+  }, [lang, trato]);
 
   return (
     <div class="pagina pagina-home pagina-legal" lang="es">
@@ -55,7 +56,7 @@ export function PrivacyPage() {
         <section class="seccion">
           <h2>Quién es responsable</h2>
           <p>
-            Regalale Bitcoin (regalalebitcoin.com) es un servicio de Bull&amp;Bear International, LLC, una sociedad constituida en el Estado de Delaware, Estados Unidos
+            Regalale Bitcoin (regalalebitcoin.com), que en inglés se llama Gift’em Bitcoin y en portugués Gift em Bitcoin (giftembitcoin.com, que lleva al mismo sitio), es un servicio de Bull&amp;Bear International, LLC, una sociedad constituida en el Estado de Delaware, Estados Unidos
             (registro n.º 6687084), con domicilio registrado en 1013 Centre Road, Suite 403-B, Wilmington, Delaware 19805, Estados Unidos, responsable de
             los datos que se describen acá. Para cualquier consulta o pedido sobre datos personales:{' '}
             <a href={`mailto:${CONTACTO}`}>{CONTACTO}</a>.

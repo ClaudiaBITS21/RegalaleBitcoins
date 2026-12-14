@@ -21,7 +21,7 @@ function Check() {
 export function BusinessPage({ testnet }: { testnet: boolean }) {
   const { t, lang } = useI18n();
   useEffect(() => {
-    document.title = `${t('empresas.kicker')} · Regalale Bitcoin`;
+    document.title = `${t('empresas.kicker')} · ${t('marca')}`;
   }, [lang]);
   const mail = `mailto:${CONTACTO}?subject=${encodeURIComponent(t('empresas.asunto'))}`;
 

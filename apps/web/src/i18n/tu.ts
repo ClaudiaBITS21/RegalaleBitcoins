@@ -3,6 +3,7 @@ import type { Key } from './es.ts';
 // El castellano con tú (México, España, Colombia, Chile…): solo las claves que cambian
 // respecto de es.ts (voseo). Las demás se leen de es.ts.
 export const tu: Partial<Record<Key, string>> = {
+  'marca': 'Regálale Bitcoin',
   'home.titulo': 'Regala bitcoin en un par de toques.',
   'menu.salirBorrador': 'Tienes un regalo a medio armar. Si sales, se borra.',
   'home.bajada': 'Para un cumpleaños, un bautismo o porque sí. Nunca tocamos tu bitcoin: va directo de tu billetera al regalo.',

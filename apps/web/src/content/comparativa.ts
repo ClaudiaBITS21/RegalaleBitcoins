@@ -148,8 +148,8 @@ const esTu: TextosComparativa = {
 
 const pt: TextosComparativa = {
   kicker: 'Comparativo',
-  titulo: 'O que diferencia o *Regalale Bitcoin*?',
-  bajada: 'Há muitas formas de presentear bitcoin, mas nenhuma tão prática e humana quanto o *Regalale Bitcoin*.',
+  titulo: 'O que diferencia o *Gift em Bitcoin*?',
+  bajada: 'Há muitas formas de presentear bitcoin, mas nenhuma tão prática e humana quanto o *Gift em Bitcoin*.',
   criterios: 'O ideal em um presente',
   valores: { si: 'Sim', no: 'Não', parcial: 'Parcial ou varia conforme o serviço' },
   columnas: {
@@ -182,7 +182,7 @@ const pt: TextosComparativa = {
   parrafos: [
     'Claro que sim, e é o que todos fazíamos até hoje: pedimos para baixar uma carteira, damos em um papel ou mandamos quando a pessoa ainda não está pronta para receber.',
     'Mas todos sabemos como termina: quem recebe esquece, ou não era o momento de prestar atenção, e a verdade é que não parece um presente, e sim uma transferência e um peso.',
-    '**O _Regalale Bitcoin_ propõe algo diferente, mais parecido com um presente de verdade.**',
+    '**O _Gift em Bitcoin_ propõe algo diferente, mais parecido com um presente de verdade.**',
     'Se ainda não tem carteira ou não está pronto, tudo bem: o presente chega com um cartão e uma mensagem sua, com um guia para acompanhar quando quiser abrir e com lembretes para você se ainda não tiver sido aberto.',
     'E quando decidir abrir, vai ser porque está pronto, e vai pensar por conta própria em como guardar. Se não, continua lá para sempre, ou até você decidir o contrário.',
   ],
@@ -192,8 +192,8 @@ const pt: TextosComparativa = {
 
 const en: TextosComparativa = {
   kicker: 'Comparison',
-  titulo: 'What makes *Regalale Bitcoin* different?',
-  bajada: 'There are many ways to give bitcoin, but none as easy and human as *Regalale Bitcoin*.',
+  titulo: 'What makes *Gift’em Bitcoin* different?',
+  bajada: 'There are many ways to give bitcoin, but none as easy and human as *Gift’em Bitcoin*.',
   criterios: 'What a gift should have',
   valores: { si: 'Yes', no: 'No', parcial: 'Partly, or depends on the service' },
   columnas: {
@@ -223,7 +223,7 @@ const en: TextosComparativa = {
   parrafos: [
     'Of course you can, and it’s what we all did until now: we get them to download a wallet, give it to them on paper, or send it before they’re ready to receive it.',
     'But we all know how it ends: the recipient forgets, or it wasn’t the moment to pay attention, and honestly it doesn’t feel like a gift but like a transfer and a chore.',
-    '**_Regalale Bitcoin_ offers something different, closer to a real gift.**',
+    '**_Gift’em Bitcoin_ offers something different, closer to a real gift.**',
     'If they don’t have a wallet yet or aren’t ready, no problem: the gift arrives with a card and a message from you, with a guide to help them whenever they want to open it, and with reminders for you if it hasn’t been opened yet.',
     'And when they decide to open it, it’ll be because they’re ready, and they’ll take the time to understand how to keep it. If not, it stays there forever, or until you decide otherwise.',
   ],

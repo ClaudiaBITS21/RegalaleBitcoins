@@ -143,6 +143,16 @@ h3 {
   color: var(--naranja-texto);
 }
 
+/* «GIFT EM BITCOIN» (portugués): las tres palabras, con un espacio fino entre una y otra. */
+.marca-separada .marca-parte,
+.marca-separada .marca-bitcoin {
+  margin-left: 0.2em;
+}
+
+.marca-separada .marca-parte:first-child {
+  margin-left: 0;
+}
+
 .marca-texto.sobre-naranja .marca-bitcoin {
   color: var(--blanco);
 }

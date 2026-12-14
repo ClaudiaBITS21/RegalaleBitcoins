@@ -17,6 +17,8 @@ export interface CardTexts {
   readonly adentro: string;
   readonly remate: string;
   readonly hecho: string;
+  /** La dirección al pie de la contratapa: la de la marca en el idioma de quien recibe (marca.ts). */
+  readonly dominio: string;
   readonly mensaje: string;
   readonly de: string;
   readonly abrir: string;
@@ -177,13 +179,13 @@ function contratapa(ctx: Ctx, t: CardTexts, x: number, y: number, w: number, h: 
   const cx = x + w / 2;
   const d = 25.4 * MM;
   coin(ctx, cx, y + 16 * MM + d / 2, d);
-  // Al pie, «Hecho con ₿ regalalebitcoin.com».
+  // Al pie, «Hecho con ₿ regalalebitcoin.com» (en inglés y portugués, giftembitcoin.com).
   const foot = y + h - 11 * MM;
   font(ctx, 400, 9, TEXTO);
   const a = `${t.hecho} `;
   const aw = ctx.measureText(a).width;
   font(ctx, 700, 9, TEXTO);
-  const b = 'regalalebitcoin.com';
+  const b = t.dominio;
   const bw = ctx.measureText(b).width;
   const cd = 4.8 * MM;
   const total = cd + 2 * MM + aw + bw;
