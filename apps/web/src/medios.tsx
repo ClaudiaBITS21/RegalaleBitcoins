@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { api, type CouponCredits } from './api.ts';
 import { CuponTicket } from './cuponTicket.tsx';
 import type { Key } from './i18n/index.ts';
+import { marcaDe } from './marca.ts';
 import { localizeHref } from './rutas.ts';
 import { Button, SiteFooter, SiteHeader, useI18n } from './ui.tsx';
 
@@ -274,7 +275,7 @@ export function MediaPage({ testnet, code }: { readonly testnet: boolean; readon
           <h2>{m('c-h')}</h2>
           <p>{m('c-p')}</p>
           <p>
-            {m('c-f')} · <a href={href('/')}>{SITIO}</a>
+            {m('c-f')} · <a href={href('/')}>{marcaDe(lang).dominio}</a>
           </p>
         </section>
       </main>
