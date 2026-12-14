@@ -218,6 +218,48 @@ export async function shownCoupon(sql: Sql, by: { codigo: string } | { corto: st
 export const LOGO_MAX_BYTES = 300_000;
 
 /** El logo de quien promueve un cupón: solo PNG (lo arma el navegador del admin), hasta 300 KB. */
+/**
+ * El link al sitio de quien promueve un cupón: opcional, solo https y una dirección válida (sin
+ * usuario ni clave). null si no vino; 400 si vino mal.
+ */
+export function partnerLinkOf(value: unknown): string | null {
+  if (value === undefined || value === null || value === '') return null;
+  if (typeof value !== 'string') throw new ApiError(400, 'pedido_invalido');
+  if (value.trim() === '') return null;
+  try {
+    const u = new URL(value.trim());
+    if (u.protocol !== 'https:' || u.href.length > 300 || u.username !== '' || u.password !== '') throw new Error('link');
+    return u.href;
+  } catch {
+    throw new ApiError(400, 'pedido_invalido');
+  }
+}
+
+/**
+ * La oferta estándar para medios (handoff 14/12/2026): qué da el cupón de un medio, para cuántas
+ * cuentas y cuántos días desde que se crea. La edita un admin en /cupones; la usan la página de
+ * propuesta (/medios) mientras el medio no tiene cupón y la hoja «Cupón para un medio».
+ */
+export interface MediaOffer {
+  readonly descuento: number | null;
+  readonly productos: readonly string[];
+  readonly da: { readonly regalos: number | null; readonly listas: number | null; readonly ocasiones: readonly string[] } | null;
+  readonly maxUsos: number;
+  readonly dias: number;
+}
+/** De entrada (Rodolfo, 14/12/2026): 1 Lista, 50 cuentas, 30 días. */
+export const MEDIA_OFFER_DEFAULT: MediaOffer = { descuento: null, productos: [], da: { regalos: null, listas: 1, ocasiones: [] }, maxUsos: 50, dias: 30 };
+
+export async function mediaOffer(sql: Sql): Promise<MediaOffer> {
+  const [r] = await sql<{ valor: string }[]>`select valor from ajustes where clave = 'oferta_medios'`;
+  if (r === undefined) return MEDIA_OFFER_DEFAULT;
+  try {
+    return { ...MEDIA_OFFER_DEFAULT, ...(JSON.parse(r.valor) as Partial<MediaOffer>) };
+  } catch {
+    return MEDIA_OFFER_DEFAULT;
+  }
+}
+
 export function parseLogo(value: unknown): Uint8Array {
   if (typeof value !== 'string' || value.length > Math.ceil(LOGO_MAX_BYTES / 3) * 4 + 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(value)) {
     throw new ApiError(400, 'pedido_invalido');
@@ -338,6 +380,12 @@ export function registerCouponRoutes(app: Hono, deps: { sql: Sql; adminEmails: r
    * Un código que no existe, que no está activo o que es para un mail: 404 (la página muestra la
    * oferta estándar).
    */
+  /** La oferta estándar para medios: la página de propuesta la muestra mientras el medio no tiene cupón. */
+  app.get('/api/medios-oferta', async (c) => {
+    c.header('cache-control', 'public, max-age=300');
+    return c.json(await mediaOffer(sql));
+  });
+
   app.get('/api/medios/:codigo', async (c) => {
     const code = normalizeCode(c.req.param('codigo'));
     const [k] = code === null ? [] : await sql<Coupon[]>`select * from cupones where codigo = ${code}`;
@@ -543,6 +591,73 @@ export function registerCouponRoutes(app: Hono, deps: { sql: Sql; adminEmails: r
     return c.json({ codigo: code }, 201);
   });
 
+  /** Validar un tope de usos de un cupón abierto. */
+  const usesOf1 = (v: unknown, max = 1_000_000): number => {
+    if (typeof v !== 'number' || !Number.isInteger(v) || v < 1 || v > max) throw new ApiError(400, 'pedido_invalido');
+    return v;
+  };
+
+  /**
+   * El cupón de un medio, de una sola vez (handoff 14/12/2026): crea el cupón abierto, le pone el
+   * nombre y el link de quien lo promueve y su logo, todo en una transacción y con una sola
+   * passkey (no puede quedar un cupón sin su nombre). Con `conductor`, también el del conductor
+   * (podcasts y canales): mismo medio y mismas condiciones, con su propio código y pocos usos.
+   * No pasa por los topes del conector: es del admin.
+   */
+  app.post('/api/admin/cupones/medio', async (c) => {
+    const account = await admin(c, true);
+    const b = await body(c);
+    const code = normalizeCode(b.codigo);
+    // El mismo formato que /medios/CODIGO: 4 a 20 letras y números.
+    if (code === null || code.length > 20) throw new ApiError(400, 'pedido_invalido');
+    const socio = typeof b.socio === 'string' && b.socio.trim().length >= 1 && b.socio.trim().length <= 60 ? b.socio.trim() : null;
+    if (socio === null) throw new ApiError(400, 'pedido_invalido');
+    const link = partnerLinkOf(b.link);
+    const logo = b.logo === undefined || b.logo === null ? null : parseLogo(b.logo);
+    const terms = { ...termsOf(b), nota: `Medio: ${socio}${typeof b.nota === 'string' && b.nota.trim() !== '' ? ` · ${b.nota.trim()}` : ''}`.slice(0, 300) };
+    const maxUsos = usesOf1(b.maxUsos);
+    let conductor: { codigo: string; maxUsos: number } | null = null;
+    if (b.conductor !== undefined && b.conductor !== null) {
+      const k = b.conductor as Record<string, unknown>;
+      const cc = normalizeCode(k.codigo);
+      if (cc === null || cc.length > 20 || cc === code) throw new ApiError(400, 'pedido_invalido');
+      conductor = { codigo: cc, maxUsos: usesOf1(k.maxUsos, 1000) };
+    }
+    const creados = await sql.begin(async (tx) => {
+      const todos = [{ codigo: code, maxUsos, nota: terms.nota }, ...(conductor === null ? [] : [{ ...conductor, nota: `${terms.nota} (conductor)`.slice(0, 300) }])];
+      for (const k of todos) {
+        if ((await insertCoupon(tx, k.codigo, { ...terms, nota: k.nota }, k.maxUsos, null, null, account.email)).length === 0) throw new ApiError(409, 'cupon_existente');
+        await tx`update cupones set socio = ${socio}, socio_link = ${link} where codigo = ${k.codigo}`;
+        if (logo !== null) await tx`insert into cupones_logos (codigo, datos) values (${k.codigo}, ${Buffer.from(logo)})`;
+      }
+      const detalle = `${code}: ${socio}${link === null ? '' : ` (${link})`}${logo === null ? '' : ', con logo'}${conductor === null ? '' : `; conductor ${conductor.codigo}`}`;
+      await tx`insert into registro_admin (email, accion, detalle) values (${account.email}, 'cupon_medio', ${detalle})`;
+      return tx<{ codigo: string; corto: string }[]>`select codigo, corto from cupones where codigo in ${tx(todos.map((k) => k.codigo))}`;
+    });
+    const corto = (k: string) => creados.find((r) => r.codigo === k)?.corto ?? '';
+    return c.json({ codigo: code, corto: corto(code), conductor: conductor === null ? null : { codigo: conductor.codigo, corto: corto(conductor.codigo) } }, 201);
+  });
+
+  /** Cambiar la oferta estándar para medios. Pide passkey y queda en registro_admin. */
+  app.post('/api/admin/medios/oferta', async (c) => {
+    const account = await admin(c, true);
+    const b = await body(c);
+    const t = termsOf({ descuento: b.descuento, productos: b.productos, da: b.da });
+    const dias = usesOf1(b.dias, 366);
+    const offer: MediaOffer = {
+      descuento: t.descuento,
+      productos: t.productos,
+      da: t.daRegalos === null && t.daListas === null ? null : { regalos: t.daRegalos, listas: t.daListas, ocasiones: t.ocasiones },
+      maxUsos: usesOf1(b.maxUsos),
+      dias,
+    };
+    await sql`
+      insert into ajustes (clave, valor) values ('oferta_medios', ${JSON.stringify(offer)})
+      on conflict (clave) do update set valor = excluded.valor, actualizado = now()`;
+    await sql`insert into registro_admin (email, accion, detalle) values (${account.email}, 'oferta_medios', ${JSON.stringify(offer)})`;
+    return c.json(offer);
+  });
+
   /**
    * Un lote: `cantidad` códigos sueltos o uno por cada mail de `emails` (por ejemplo, de un CSV;
    * pueden ser de personas que todavía no tienen cuenta). Todos de un solo uso, con prefijo y 8
@@ -668,18 +783,7 @@ export function registerCouponRoutes(app: Hono, deps: { sql: Sql; adminEmails: r
     const socio = b.socio === null ? null : typeof b.socio === 'string' && b.socio.trim().length >= 1 && b.socio.trim().length <= 60 ? b.socio.trim() : undefined;
     if (socio === undefined) throw new ApiError(400, 'pedido_invalido');
     // El link a su sitio: opcional, solo https y una dirección válida.
-    let link: string | null = null;
-    if (typeof b.link === 'string' && b.link.trim() !== '') {
-      try {
-        const u = new URL(b.link.trim());
-        if (u.protocol !== 'https:' || u.href.length > 300 || u.username !== '' || u.password !== '') throw new Error('link');
-        link = u.href;
-      } catch {
-        throw new ApiError(400, 'pedido_invalido');
-      }
-    } else if (b.link !== undefined && b.link !== null && b.link !== '') {
-      throw new ApiError(400, 'pedido_invalido');
-    }
+    const link = partnerLinkOf(b.link);
     const rows = await sql`update cupones set socio = ${socio}, socio_link = ${socio === null ? null : link} where codigo = ${code} returning codigo`;
     if (rows.length === 0) throw new ApiError(404, 'cupon_invalido');
     await sql`insert into registro_admin (email, accion, detalle) values (${account.email}, 'cupon_socio', ${`${code}: ${socio ?? '—'}${link === null ? '' : ` (${link})`}`})`;

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { signIn } from '../account.ts';
-import { ApiFailure, api, type AdminCoupon, type AdminCouponBatch, type CouponCredits } from '../api.ts';
+import { ApiFailure, api, type AdminCoupon, type AdminCouponBatch, type CouponCredits, type MediaOffer } from '../api.ts';
 import { PRODUCT_NAME } from '../comprar.tsx';
 import { occasionLabel } from '../content/occasions.ts';
 import { formatSats } from '../format.ts';
@@ -9,6 +9,7 @@ import { browserTrato } from '../i18n/trato.ts';
 import { couponImage } from '../cuponImagen.ts';
 import { creditsParts, joinAnd } from '../cuponTexto.ts';
 import { type PreparedLogo, prepareLogo } from '../cuponLogo.ts';
+import { codigoDeNombre } from './medioCodigo.ts';
 
 // Cupones (handoff 2026-10-21, «cupones»): página aparte, instalable en el celular como «Cupones»
 // (cupones.html con su propio manifest). Solo admins. Herramienta interna: solo en castellano. El
@@ -17,7 +18,9 @@ import { type PreparedLogo, prepareLogo } from '../cuponLogo.ts';
 // Además (Claudia, 21/10): cupones para un mail y lotes (N códigos sueltos o uno por cada mail de
 // un CSV), cada código con su link de invitación; el lote se baja como CSV para mandarlo.
 
-type Filtro = 'vigentes' | 'pausados' | 'vencidos' | 'agotados' | 'todos';
+type Clave = 'vigentes' | 'pausados' | 'vencidos' | 'agotados';
+/** «Medios» (14/12/2026): los cupones que tienen el nombre de quien los promueve. */
+type Filtro = Clave | 'todos' | 'medios';
 type Vista = 'cupones' | 'lista';
 
 const PLANES = ['pack10', 'pack10_lista', 'anual', 'fundador'] as const;
@@ -42,6 +45,9 @@ const langDe = (i: IdiomaCupon): UiLang => (i === 'es-vos' || i === 'es-tu' ? 'e
 /** En todo texto, la dirección del sitio es siempre esta (CLAUDE.md). */
 const SITIO = 'https://regalalebitcoin.com';
 export const linkInvitacion = (codigo: string) => `${SITIO}/invitacion/${codigo}`;
+const sufijoIdioma = (idioma: IdiomaCupon) => (idioma === 'es-vos' ? '' : `?l=${idioma}`);
+/** La propuesta para un medio (/medios/CODIGO), en el idioma elegido. */
+export const linkPropuesta = (codigo: string, idioma: IdiomaCupon = 'es-vos') => `${SITIO}/medios/${codigo}${sufijoIdioma(idioma)}`;
 export const linkCorto = (corto: string, idioma: IdiomaCupon = 'es-vos') => `${SITIO}/c/${corto}${idioma === 'es-vos' ? '' : `?l=${idioma === 'es-tu' ? 'es-tu' : idioma}`}`;
 
 /** Celda de CSV: entre comillas si hace falta y sin fórmulas (una celda que empieza con = + - @). */
@@ -67,7 +73,7 @@ export function mailsDe(texto: string): string[] {
   return [...new Set(encontrados)];
 }
 
-export function estadoLote(l: AdminCouponBatch): { clave: Exclude<Filtro, 'todos'>; texto: string; activo?: true } {
+export function estadoLote(l: AdminCouponBatch): { clave: Clave; texto: string; activo?: true } {
   const now = Date.now();
   if (l.hasta !== null && new Date(l.hasta).getTime() <= now) return { clave: 'vencidos', texto: 'Vencido' };
   if (l.usados >= l.total) return { clave: 'agotados', texto: 'Agotado' };
@@ -110,7 +116,7 @@ const finDelDia = (dia: string) => {
 /** «Hasta» se guarda exclusivo (el día siguiente a las 0): se muestra el día anterior. */
 export const ultimoDia = (iso: string) => new Date(new Date(iso).getTime() - 1).toISOString();
 
-export function estado(c: AdminCoupon): { clave: Exclude<Filtro, 'todos'>; texto: string; activo?: true } {
+export function estado(c: AdminCoupon): { clave: Clave; texto: string; activo?: true } {
   const now = Date.now();
   if (c.hasta !== null && new Date(c.hasta).getTime() <= now) return { clave: 'vencidos', texto: 'Vencido' };
   if (c.usados >= c.maxUsos) return { clave: 'agotados', texto: 'Agotado' };
@@ -266,6 +272,7 @@ export function CuponesPage() {
   });
   const [conImagen] = useState(() => new Set<string>());
   const [hoja, setHoja] = useState(false);
+  const [hojaMedio, setHojaMedio] = useState(false);
   const [logoDe, setLogoDe] = useState<AdminCoupon | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -341,6 +348,7 @@ export function CuponesPage() {
     else void copiar(text, 'Texto copiado para compartir');
     void subirImagen(c);
   };
+  const propuesta = (c: AdminCoupon) => void copiar(linkPropuesta(c.codigo, idioma), 'Link de la propuesta copiado');
   const cambiarIdioma = (i: IdiomaCupon) => {
     setIdioma(i);
     try {
@@ -429,14 +437,15 @@ export function CuponesPage() {
   // resto, del que vence antes al que vence después, y al final los que no vencen.
   const venceEn = (hasta: string | null) => (hasta === null ? Number.POSITIVE_INFINITY : Date.parse(hasta));
   // En «Todos», separados: primero los vigentes, después pausados, agotados y vencidos.
-  const GRUPO: Readonly<Record<Exclude<Filtro, 'todos'>, number>> = { vigentes: 0, pausados: 1, agotados: 2, vencidos: 3 };
-  const orden = (ga: Exclude<Filtro, 'todos'>, a: string | null, gb: Exclude<Filtro, 'todos'>, b: string | null) =>
+  const GRUPO: Readonly<Record<Clave, number>> = { vigentes: 0, pausados: 1, agotados: 2, vencidos: 3 };
+  const orden = (ga: Clave, a: string | null, gb: Clave, b: string | null) =>
     GRUPO[ga] - GRUPO[gb] || (ga === 'vencidos' ? venceEn(b) - venceEn(a) : venceEn(a) - venceEn(b)) || 0;
-  const visibles = (cupones ?? []).filter((c) => filtro === 'todos' || estado(c).clave === filtro).sort((a, b) => orden(estado(a).clave, a.hasta, estado(b).clave, b.hasta));
-  const lotesVisibles = lotes.filter((l) => filtro === 'todos' || estadoLote(l).clave === filtro).sort((a, b) => orden(estadoLote(a).clave, a.hasta, estadoLote(b).clave, b.hasta));
+  const esMedio = (c: AdminCoupon) => (c.socio ?? null) !== null;
+  const visibles = (cupones ?? []).filter((c) => filtro === 'todos' || (filtro === 'medios' ? esMedio(c) : estado(c).clave === filtro)).sort((a, b) => orden(estado(a).clave, a.hasta, estado(b).clave, b.hasta));
+  const lotesVisibles = lotes.filter((l) => filtro === 'todos' || (filtro !== 'medios' && estadoLote(l).clave === filtro)).sort((a, b) => orden(estadoLote(a).clave, a.hasta, estadoLote(b).clave, b.hasta));
   return (
     <div class="cupones-app">
-      <Cabecera onNuevo={() => setHoja(true)} />
+      <Cabecera onNuevo={() => setHoja(true)} onMedio={() => setHojaMedio(true)} />
       <main class="cupones-main">
         {error !== null && <p class="cupones-error">{error}</p>}
         <div class="cupones-filtros" role="group" aria-label="Filtrar cupones">
@@ -446,6 +455,7 @@ export function CuponesPage() {
               ['pausados', 'Pausados'],
               ['vencidos', 'Vencidos'],
               ['agotados', 'Agotados'],
+              ['medios', 'Medios'],
               ['todos', 'Todos'],
             ] as const
           ).map(([f, nombre]) => (
@@ -476,14 +486,14 @@ export function CuponesPage() {
           </div>
         </div>
         {visibles.length === 0 && lotesVisibles.length > 0 ? null : visibles.length === 0 ? (
-          <p class="cupones-vacio">{filtro === 'vigentes' ? 'No hay cupones vigentes. Creá uno con «Nuevo cupón».' : 'No hay cupones en esta lista.'}</p>
+          <p class="cupones-vacio">{filtro === 'vigentes' ? 'No hay cupones vigentes. Creá uno con «Nuevo cupón».' : filtro === 'medios' ? 'Todavía no hay cupones de medios. Creá uno con «Cupón para un medio».' : 'No hay cupones en esta lista.'}</p>
         ) : (
           <div class={`cupones-lista ${vista === 'lista' ? 'renglones' : 'grilla'}`}>
             {visibles.map((c) =>
               vista === 'lista' ? (
-                <Renglon key={c.codigo} c={c} onCompartir={compartir} onCopiar={() => void copiarCupon(c)} onPausar={pausar} onLogo={setLogoDe} onUsos={cambiarUsos} />
+                <Renglon key={c.codigo} c={c} onCompartir={compartir} onCopiar={() => void copiarCupon(c)} onPausar={pausar} onLogo={setLogoDe} onUsos={cambiarUsos} onPropuesta={propuesta} />
               ) : (
-                <Ticket key={c.codigo} c={c} onCompartir={compartir} onCopiar={() => void copiarCupon(c)} onPausar={pausar} onLogo={setLogoDe} onUsos={cambiarUsos} />
+                <Ticket key={c.codigo} c={c} onCompartir={compartir} onCopiar={() => void copiarCupon(c)} onPausar={pausar} onLogo={setLogoDe} onUsos={cambiarUsos} onPropuesta={propuesta} />
               ),
             )}
           </div>
@@ -529,6 +539,20 @@ export function CuponesPage() {
           }}
         />
       )}
+      {hojaMedio && (
+        <MedioHoja
+          existentes={(cupones ?? []).map((c) => c.codigo)}
+          idioma={idioma}
+          onCerrar={() => setHojaMedio(false)}
+          onCreado={async (codigo, i) => {
+            // Las imágenes del link se suben solas al recargar, en castellano y en el idioma elegido.
+            cambiarIdioma(i);
+            await cargar();
+            setFiltro('medios');
+            avisar(`Cupón ${codigo} creado`);
+          }}
+        />
+      )}
       {aviso !== null && (
         <div class="cupones-toast" role="status">
           {aviso}
@@ -538,16 +562,23 @@ export function CuponesPage() {
   );
 }
 
-function Cabecera({ onNuevo }: { onNuevo?: () => void }) {
+function Cabecera({ onNuevo, onMedio }: { onNuevo?: () => void; onMedio?: () => void }) {
   return (
     <header class="cupones-cabecera">
       <h1>
         Cupones<small>Regalale Bitcoin</small>
       </h1>
       {onNuevo !== undefined && (
-        <button type="button" class="cupones-nuevo" onClick={onNuevo}>
-          Nuevo cupón
-        </button>
+        <div class="cupones-cabecera-botones">
+          {onMedio !== undefined && (
+            <button type="button" class="cupones-nuevo cupones-nuevo-medio" onClick={onMedio}>
+              Cupón para un medio
+            </button>
+          )}
+          <button type="button" class="cupones-nuevo" onClick={onNuevo}>
+            Nuevo cupón
+          </button>
+        </div>
       )}
     </header>
   );
@@ -560,9 +591,10 @@ interface Acciones {
   readonly onPausar: (c: AdminCoupon) => void;
   readonly onLogo: (c: AdminCoupon) => void;
   readonly onUsos: (c: AdminCoupon) => void;
+  readonly onPropuesta: (c: AdminCoupon) => void;
 }
 
-function BotonesAcciones({ c, onCompartir, onCopiar, onPausar, onLogo, onUsos, corto }: Acciones & { corto: boolean }) {
+function BotonesAcciones({ c, onCompartir, onCopiar, onPausar, onLogo, onUsos, onPropuesta, corto }: Acciones & { corto: boolean }) {
   const e = estado(c);
   return (
     <div class="cupones-acciones">
@@ -580,6 +612,11 @@ function BotonesAcciones({ c, onCompartir, onCopiar, onPausar, onLogo, onUsos, c
       <button type="button" class="cupones-accion" onClick={() => onLogo(c)}>
         {c.conLogo ? 'Logo ✓' : 'Logo'}
       </button>
+      {(c.socio ?? null) !== null && (
+        <button type="button" class="cupones-accion" title="Copia el link de la propuesta para el medio" onClick={() => onPropuesta(c)}>
+          Propuesta
+        </button>
+      )}
       {e.clave !== 'vencidos' && e.clave !== 'agotados' && (
         <button type="button" class="cupones-accion" onClick={() => onPausar(c)}>
           {c.activo ? 'Pausar' : 'Reactivar'}
@@ -864,6 +901,519 @@ function LogoHoja({ c, onCerrar, onListo }: { c: AdminCoupon; onCerrar: () => vo
   );
 }
 
+/** Qué da un cupón: los controles de «Nuevo cupón», también en «Cupón para un medio». */
+interface Condiciones {
+  readonly conDescuento: boolean;
+  readonly conCreditos: boolean;
+  readonly planes: readonly string[];
+  readonly pct: number;
+  readonly regalos: number;
+  readonly listas: number;
+  readonly ocasiones: readonly string[];
+}
+const borradorDe = (k: Condiciones): Borrador => ({
+  descuento: k.conDescuento ? k.pct : null,
+  productos: PLANES.filter((p) => k.planes.includes(p)),
+  da:
+    k.conCreditos && (k.regalos > 0 || k.listas > 0)
+      ? { regalos: k.regalos > 0 ? k.regalos : null, listas: k.listas > 0 ? k.listas : null, ocasiones: OCASIONES.filter((o) => k.ocasiones.includes(o)) as string[] }
+      : null,
+});
+/** Las condiciones de un borrador (o de la oferta estándar), para cargarlas en los controles. */
+const condicionesDe = (o: { descuento: number | null; productos: readonly string[]; da: CouponCredits | null }): Condiciones => ({
+  conDescuento: o.descuento !== null,
+  conCreditos: o.da !== null,
+  planes: [...o.productos],
+  pct: o.descuento ?? 21,
+  regalos: o.da?.regalos ?? 0,
+  listas: o.da?.listas ?? 0,
+  ocasiones: [...(o.da?.ocasiones ?? [])],
+});
+const errorCondiciones = ({ conDescuento, conCreditos, pct, regalos, listas }: Condiciones): string => {
+  if (!conDescuento && !conCreditos) return 'Marcá qué da el cupón: descuento, regalos o listas, o las dos cosas.';
+  if (conDescuento && !(pct >= 1 && pct <= 100)) return 'El descuento va de 1 % a 100 %.';
+  if (conCreditos && !(regalos >= 0 && regalos <= 100 && listas >= 0 && listas <= 100)) return 'Regalos y listas van de 0 a 100.';
+  if (conCreditos && regalos === 0 && listas === 0) return 'Poné al menos 1 regalo o 1 lista, o sacá «Regalos o listas gratis».';
+  return '';
+};
+const errorVigencia = (desde: string, hasta: string): string => {
+  if (desde === '' || hasta === '') return 'Completá desde y hasta.';
+  if (hasta < desde) return 'La fecha de fin es anterior a la de inicio.';
+  if (finDelDia(hasta) <= new Date()) return 'La fecha de fin ya pasó.';
+  return '';
+};
+
+function CamposCondiciones({ k, set }: { k: Condiciones; set: (k: Condiciones) => void }) {
+  const { conDescuento, conCreditos, planes, pct, regalos, listas, ocasiones } = k;
+  const setConDescuento = (conDescuento: boolean) => set({ ...k, conDescuento });
+  const setConCreditos = (conCreditos: boolean) => set({ ...k, conCreditos });
+  const setPlanes = (planes: readonly string[]) => set({ ...k, planes });
+  const setPct = (pct: number) => set({ ...k, pct });
+  const setRegalos = (regalos: number) => set({ ...k, regalos });
+  const setListas = (listas: number) => set({ ...k, listas });
+  const setOcasiones = (ocasiones: readonly string[]) => set({ ...k, ocasiones });
+  return (
+    <>
+        <div class="cupones-grupo">
+          <span class="cupones-titulo">¿Qué da?</span>
+          <div class="cupones-segmento" role="group" aria-label="¿Qué da?">
+            <button type="button" aria-pressed={conDescuento} onClick={() => setConDescuento(!conDescuento)}>
+              Descuento en planes
+            </button>
+            <button type="button" aria-pressed={conCreditos} onClick={() => setConCreditos(!conCreditos)}>
+              Regalos o listas gratis
+            </button>
+          </div>
+          <span class="cupones-ayuda">Podés marcar uno o los dos.</span>
+        </div>
+        {conDescuento && (
+          <>
+            <div class="cupones-grupo">
+              <span class="cupones-titulo">Planes</span>
+              <div class="cupones-chips" role="group" aria-label="Planes">
+                {PLANES.map((p) => (
+                  <button key={p} type="button" class="cupones-chip" aria-pressed={planes.includes(p)} onClick={() => setPlanes(planes.includes(p) ? planes.filter((x) => x !== p) : [...planes, p])}>
+                    {nombrePlan(p)}
+                  </button>
+                ))}
+              </div>
+              <span class="cupones-ayuda">Si no marcás ninguno, vale para todos.</span>
+            </div>
+            <div class="cupones-grupo">
+              <label for="cupon-pct">Descuento</label>
+              <div class="cupones-porcentaje">
+                <input id="cupon-pct" type="range" min={1} max={100} value={pct} onInput={(e) => setPct(Number((e.currentTarget as HTMLInputElement).value))} />
+                <output for="cupon-pct">{pct}%</output>
+              </div>
+              <div class="cupones-chips">
+                {[10, 21, 50, 100].map((n) => (
+                  <button key={n} type="button" class="cupones-chip" aria-pressed={pct === n} onClick={() => setPct(n)}>
+                    {n}%
+                  </button>
+                ))}
+              </div>
+              <span class="cupones-ayuda">Con 100 % el plan sale gratis y se acredita sin pago.</span>
+            </div>
+          </>
+        )}
+        {conCreditos && (
+          <>
+            <div class="cupones-grupo">
+              <span class="cupones-titulo">Regalos</span>
+              <div class="cupones-contador" role="group" aria-label="Regalos por persona">
+                <button type="button" aria-label="Uno menos" onClick={() => setRegalos(Math.max(0, regalos - 1))}>
+                  −
+                </button>
+                <input type="number" min={0} max={100} value={regalos} aria-label="Regalos" onInput={(e) => setRegalos(Math.max(0, Math.floor(Number((e.currentTarget as HTMLInputElement).value))))} />
+                <button type="button" aria-label="Uno más" onClick={() => setRegalos(Math.min(100, regalos + 1))}>
+                  +
+                </button>
+              </div>
+            </div>
+            <div class="cupones-grupo">
+              <span class="cupones-titulo">Listas</span>
+              <div class="cupones-contador" role="group" aria-label="Listas por persona">
+                <button type="button" aria-label="Uno menos" onClick={() => setListas(Math.max(0, listas - 1))}>
+                  −
+                </button>
+                <input type="number" min={0} max={100} value={listas} aria-label="Listas" onInput={(e) => setListas(Math.max(0, Math.floor(Number((e.currentTarget as HTMLInputElement).value))))} />
+                <button type="button" aria-label="Uno más" onClick={() => setListas(Math.min(100, listas + 1))}>
+                  +
+                </button>
+              </div>
+            </div>
+            <span class="cupones-ayuda">Cada persona recibe esa cantidad. Se suman como créditos al canjear el cupón y no vencen. El descuento se usa aparte, una vez, al comprar.</span>
+            <div class="cupones-grupo">
+              <span class="cupones-titulo">Para qué ocasión</span>
+              <div class="cupones-chips" role="group" aria-label="Para qué ocasión">
+                {OCASIONES_Y_CUALQUIERA.map((o) => (
+                  <button
+                    key={o}
+                    type="button"
+                    class="cupones-chip"
+                    aria-pressed={o === '' ? ocasiones.length === 0 : ocasiones.includes(o)}
+                    onClick={() => setOcasiones(o === '' ? [] : ocasiones.includes(o) ? ocasiones.filter((x) => x !== o) : [...ocasiones, o])}
+                  >
+                    {o === '' ? 'Cualquiera' : nombreOcasion(o)}
+                  </button>
+                ))}
+              </div>
+              <span class="cupones-ayuda">Podés tildar varias. Con ocasiones tildadas, esos créditos solo sirven para regalos o listas de alguna de ellas.</span>
+            </div>
+          </>
+        )}
+    </>
+  );
+}
+
+function CamposVigencia({ desde, hasta, setDesde, setHasta }: { desde: string; hasta: string; setDesde: (d: string) => void; setHasta: (d: string) => void }) {
+  const rapida = (fn: () => [Date, Date]) => {
+    const [a, b] = fn();
+    setDesde(isoDia(a));
+    setHasta(isoDia(b));
+  };
+  return (
+        <div class="cupones-grupo">
+          <span class="cupones-titulo">Vigencia</span>
+          <div class="cupones-fila">
+            <label class="cupones-ayuda">
+              Desde
+              <input type="date" value={desde} onInput={(e) => setDesde((e.currentTarget as HTMLInputElement).value)} />
+            </label>
+            <label class="cupones-ayuda">
+              Hasta
+              <input type="date" value={hasta} onInput={(e) => setHasta((e.currentTarget as HTMLInputElement).value)} />
+            </label>
+          </div>
+          <div class="cupones-chips">
+            <button
+              type="button"
+              class="cupones-chip"
+              onClick={() =>
+                rapida(() => {
+                  const b = hoy();
+                  b.setMonth(b.getMonth() + 1);
+                  return [hoy(), b];
+                })
+              }
+            >
+              Un mes
+            </button>
+            <button
+              type="button"
+              class="cupones-chip"
+              onClick={() =>
+                rapida(() => {
+                  const h = hoy();
+                  const y = h.getMonth() === 0 && h.getDate() <= 6 ? h.getFullYear() - 1 : h.getFullYear();
+                  const a = new Date(y, 11, 1);
+                  return [a < h ? h : a, new Date(y + 1, 0, 6)];
+                })
+              }
+            >
+              Navidad y Reyes
+            </button>
+            <button type="button" class="cupones-chip" onClick={() => rapida(() => [hoy(), new Date(hoy().getFullYear(), 11, 31)])}>
+              Hasta fin de año
+            </button>
+          </div>
+        </div>
+  );
+}
+
+const DIA_MS = 86_400_000;
+/** La oferta estándar de entrada, hasta que llega la del servidor (Rodolfo, 14/12/2026). */
+const OFERTA_DE_ENTRADA: MediaOffer = { descuento: null, productos: [], da: { regalos: null, listas: 1, ocasiones: [] }, maxUsos: 50, dias: 30 };
+const hastaEnDias = (dias: number) => {
+  const d = hoy();
+  d.setDate(d.getDate() + dias);
+  return isoDia(d);
+};
+
+/**
+ * «Cupón para un medio» (handoff 14/12/2026): una sola hoja y una sola passkey para el cupón de un
+ * podcast, canal o medio, con su nombre, su logo y el link a su sitio. Viene cargada con la oferta
+ * estándar (que se puede cambiar para este caso o guardar como nueva estándar). Al terminar, los
+ * dos links: la propuesta para mandarle al medio y el link corto para su audiencia.
+ */
+function MedioHoja({
+  existentes,
+  idioma: idiomaInicial,
+  onCerrar,
+  onCreado,
+}: {
+  existentes: string[];
+  idioma: IdiomaCupon;
+  onCerrar: () => void;
+  onCreado: (codigo: string, idioma: IdiomaCupon) => Promise<void>;
+}) {
+  const [socio, setSocio] = useState('');
+  const [codigo, setCodigo] = useState('');
+  const [codigoTocado, setCodigoTocado] = useState(false);
+  const [link, setLink] = useState('');
+  const [idioma, setIdioma] = useState<IdiomaCupon>(idiomaInicial);
+  const [archivo, setArchivo] = useState<File | null>(null);
+  const [quitarFondo, setQuitarFondo] = useState(true);
+  const [logo, setLogo] = useState<PreparedLogo | null>(null);
+  const [vista, setVista] = useState<string | null>(null);
+  const [k, setK] = useState<Condiciones>(() => condicionesDe(OFERTA_DE_ENTRADA));
+  const [desde, setDesde] = useState(isoDia(hoy()));
+  const [hasta, setHasta] = useState(hastaEnDias(OFERTA_DE_ENTRADA.dias));
+  const [usos, setUsos] = useState(OFERTA_DE_ENTRADA.maxUsos);
+  const [oferta, setOferta] = useState<MediaOffer>(OFERTA_DE_ENTRADA);
+  const [conConductor, setConConductor] = useState(false);
+  const [codigoConductor, setCodigoConductor] = useState('');
+  const [usosConductor, setUsosConductor] = useState(3);
+  const [error, setError] = useState('');
+  const [aviso, setAviso] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [hecho, setHecho] = useState<{ codigo: string; corto: string; conductor: { codigo: string; corto: string } | null } | null>(null);
+  const [copiado, setCopiado] = useState<string | null>(null);
+
+  const cargarOferta = (o: MediaOffer) => {
+    setOferta(o);
+    setK(condicionesDe(o));
+    setDesde(isoDia(hoy()));
+    setHasta(hastaEnDias(o.dias));
+    setUsos(o.maxUsos);
+  };
+  useEffect(() => {
+    api.mediaOffer().then(cargarOferta, () => undefined);
+  }, []);
+
+  const c = (codigoTocado ? codigo : codigoDeNombre(socio)).trim().toUpperCase();
+  const cc = (codigoConductor.trim() === '' ? `${c.slice(0, 17)}VIP` : codigoConductor).trim().toUpperCase();
+  const borrador = borradorDe(k);
+  const repetido = c.length >= 4 && existentes.includes(c);
+
+  // El logo listo y la imagen del link con él, cada vez que cambia el archivo, el fondo o qué da.
+  const clave = JSON.stringify([c, borrador, desde, hasta, idioma]);
+  useEffect(() => {
+    let vale = true;
+    void (async () => {
+      const listo = archivo === null ? null : await prepareLogo(archivo, quitarFondo);
+      if (!vale) return;
+      if (archivo !== null && listo === null) setError('No se pudo leer esa imagen. Probá con un PNG, JPG, WebP o SVG.');
+      setLogo(listo);
+      const borr = { ...borrador, codigo: c || 'CODIGO', desde: new Date(`${desde}T00:00:00`).toISOString(), hasta: hasta === '' ? null : finDelDia(hasta).toISOString(), conLogo: false, corto: '' } as unknown as AdminCoupon;
+      const img = await couponImage(imagenCupon(borr, listo?.url ?? null, langDe(idioma)));
+      if (vale) setVista(img === null ? null : `data:image/jpeg;base64,${img}`);
+    })();
+    return () => {
+      vale = false;
+    };
+  }, [archivo, quitarFondo, clave]);
+
+  const validar = (): string => {
+    if (socio.trim() === '') return 'Escribí el nombre del medio.';
+    if (!/^[A-Z0-9]{4,20}$/.test(c)) return 'El código tiene que tener de 4 a 20 letras o números, sin espacios ni acentos.';
+    if (repetido) return `Ya existe un cupón ${c}. Elegí otro código.`;
+    if (link.trim() !== '' && !/^https:\/\/[^\s/]+\.[^\s]+$/i.test(link.trim())) return 'El link a su sitio tiene que empezar con https://';
+    const errK = errorCondiciones(k) || errorVigencia(desde, hasta);
+    if (errK !== '') return errK;
+    if (!(usos >= 1)) return 'Poné al menos 1 persona.';
+    if (conConductor) {
+      if (!/^[A-Z0-9]{4,20}$/.test(cc)) return 'El código del conductor tiene que tener de 4 a 20 letras o números.';
+      if (cc === c || existentes.includes(cc)) return `Ya existe un cupón ${cc}. Elegí otro código para el conductor.`;
+      if (!(usosConductor >= 1 && usosConductor <= 1000)) return 'El cupón del conductor va de 1 a 1000 usos.';
+    }
+    return '';
+  };
+
+  const crear = async () => {
+    const err = validar();
+    if (err !== '') return setError(err);
+    setBusy(true);
+    setError('');
+    try {
+      const r = await conPasskey(() =>
+        api.adminCreateMediaCoupon({
+          codigo: c,
+          socio: socio.trim(),
+          link: link.trim() === '' ? null : link.trim(),
+          logo: logo?.png ?? null,
+          descuento: borrador.descuento,
+          productos: [...borrador.productos],
+          da: borrador.da,
+          desde: new Date(`${desde}T00:00:00`).toISOString(),
+          hasta: finDelDia(hasta).toISOString(),
+          maxUsos: usos,
+          conductor: conConductor ? { codigo: cc, maxUsos: usosConductor } : null,
+        }),
+      );
+      setHecho(r);
+      await onCreado(r.codigo, idioma);
+    } catch (e) {
+      setError(errorTexto(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** Guardar lo que está cargado como la oferta estándar (la que ve la propuesta de un medio sin cupón). */
+  const guardarEstandar = async () => {
+    const err = errorCondiciones(k) || errorVigencia(desde, hasta);
+    if (err !== '') return setError(err);
+    const dias = Math.round((finDelDia(hasta).getTime() - new Date(`${desde}T00:00:00`).getTime()) / DIA_MS);
+    setBusy(true);
+    setError('');
+    try {
+      const o = await conPasskey(() => api.adminMediaOffer({ descuento: borrador.descuento, productos: [...borrador.productos], da: borrador.da, maxUsos: usos, dias }));
+      setOferta(o);
+      setAviso('Oferta estándar guardada.');
+    } catch (e) {
+      setError(errorTexto(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const copiarLink = (texto: string) =>
+    navigator.clipboard.writeText(texto).then(
+      () => {
+        setCopiado(texto);
+        window.setTimeout(() => setCopiado((x) => (x === texto ? null : x)), 1800);
+      },
+      () => setError('No se pudo copiar: seleccioná el link a mano.'),
+    );
+
+  const queEstandar = queDa({ descuento: oferta.descuento, productos: oferta.productos, da: oferta.da });
+  const estandarTexto = `${queEstandar.charAt(0).toLowerCase()}${queEstandar.slice(1)}, para ${oferta.maxUsos === 1 ? '1 cuenta' : `${oferta.maxUsos} cuentas`}, ${oferta.dias === 1 ? '1 día' : `${oferta.dias} días`}`;
+
+  if (hecho !== null) {
+    const propuesta = linkPropuesta(hecho.codigo, idioma);
+    const audiencia = linkCorto(hecho.corto, idioma);
+    const fila = (titulo: string, ayuda: string, url: string) => (
+      <div class="cupones-grupo medio-link">
+        <span class="cupones-titulo">{titulo}</span>
+        <div class="cupones-fila">
+          <code>{url.replace(/^https:\/\//, '')}</code>
+          <button type="button" class="cupones-boton2" onClick={() => void copiarLink(url)}>
+            {copiado === url ? 'Copiado ✓' : 'Copiar'}
+          </button>
+        </div>
+        <span class="cupones-ayuda">{ayuda}</span>
+      </div>
+    );
+    return (
+      <>
+        <div class="cupones-velo" onClick={onCerrar} />
+        <section class="cupones-hoja" role="dialog" aria-modal="true" aria-labelledby="medio-titulo">
+          <h2 id="medio-titulo">Listo: {hecho.codigo}</h2>
+          <p class="cupones-ayuda">
+            El cupón de {socio.trim()} ya está creado{logo !== null ? ', con su logo' : ''}. La imagen del link se sube sola en unos segundos.
+          </p>
+          {fila('Para mandarle al medio', 'La propuesta, con los datos reales de su cupón.', propuesta)}
+          {fila('Para su audiencia', 'El link corto del cupón: quien entra ve «Te invita…» arriba de la web.', audiencia)}
+          {hecho.conductor !== null &&
+            fila(`Para el conductor (${hecho.conductor.codigo})`, `Su propio cupón, de ${usosConductor === 1 ? '1 uso' : `${usosConductor} usos`}.`, linkCorto(hecho.conductor.corto, idioma))}
+          <a class="cupones-principal medio-abrir" href={propuesta} target="_blank" rel="noopener">
+            Abrir la propuesta
+          </a>
+          <button type="button" class="cupones-accion" onClick={onCerrar}>
+            Cerrar
+          </button>
+        </section>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <div class="cupones-velo" onClick={onCerrar} />
+      <section class="cupones-hoja" role="dialog" aria-modal="true" aria-labelledby="medio-titulo">
+        <h2 id="medio-titulo">Cupón para un medio</h2>
+        <p class="cupones-ayuda">Un podcast, un canal o un medio con su propio cupón y su link. Se crea todo con una sola passkey.</p>
+        <div class="cupones-grupo">
+          <label for="medio-nombre">Nombre del medio</label>
+          <input id="medio-nombre" type="text" maxLength={60} placeholder="Ej.: Bitcoin Podcast" value={socio} onInput={(e) => setSocio((e.currentTarget as HTMLInputElement).value)} />
+        </div>
+        <div class="cupones-grupo">
+          <label for="medio-codigo">Código</label>
+          <input
+            id="medio-codigo"
+            type="text"
+            class="cupones-codigo-campo"
+            maxLength={20}
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck={false}
+            placeholder="BITCOINPODCAST"
+            value={c}
+            onInput={(e) => {
+              setCodigoTocado(true);
+              setCodigo((e.currentTarget as HTMLInputElement).value);
+            }}
+          />
+          <span class="cupones-ayuda">{repetido ? `Ya existe un cupón ${c}: elegí otro.` : `Sale del nombre y se puede cambiar. Va en el link de la propuesta: regalalebitcoin.com/medios/${c || 'CODIGO'}.`}</span>
+        </div>
+        <div class="cupones-grupo">
+          <label for="medio-logo">Logo (opcional)</label>
+          <input id="medio-logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={(e) => setArchivo((e.currentTarget as HTMLInputElement).files?.[0] ?? null)} />
+          <label class="cupones-check">
+            <input type="checkbox" checked={quitarFondo} onChange={(e) => setQuitarFondo((e.currentTarget as HTMLInputElement).checked)} />
+            Quitar el fondo
+          </label>
+          {logo !== null && (
+            <span class="cupones-ayuda">
+              {logo.sinFondo ? 'Le saqué el fondo y lo recorté.' : quitarFondo ? 'No tenía un fondo liso: lo recorté.' : 'Lo recorté.'}
+              {logo.placa && ' Es claro: va sobre una plaquita oscura para que se vea.'}
+            </span>
+          )}
+        </div>
+        {vista !== null && <img class="cupones-logo-vista" src={vista} alt="Cómo se ve el cupón al compartirlo" />}
+        <div class="cupones-grupo">
+          <label for="medio-link">Link a su sitio (opcional)</label>
+          <input id="medio-link" type="url" maxLength={300} placeholder="https://…" value={link} onInput={(e) => setLink((e.currentTarget as HTMLInputElement).value)} />
+          <span class="cupones-ayuda">El nombre y el logo de la franja «Te invita…» llevan ahí. Solo https.</span>
+        </div>
+        <div class="cupones-grupo">
+          <span class="cupones-titulo">Idioma de los links</span>
+          <div class="cupones-chips" role="group" aria-label="Idioma de los links">
+            {IDIOMAS.map((i) => (
+              <button key={i.id} type="button" class="cupones-chip" aria-pressed={idioma === i.id} onClick={() => setIdioma(i.id)}>
+                {i.texto}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div class="cupones-estandar">
+          <span>
+            Oferta estándar: <b>{estandarTexto}</b>.
+          </span>
+          <button type="button" class="cupones-accion" disabled={busy} onClick={() => cargarOferta(oferta)}>
+            Volver a la estándar
+          </button>
+        </div>
+        <CamposCondiciones k={k} set={setK} />
+        <CamposVigencia desde={desde} hasta={hasta} setDesde={setDesde} setHasta={setHasta} />
+        <div class="cupones-grupo">
+          <label for="medio-usos">Cuántas personas pueden usarlo</label>
+          <input id="medio-usos" type="number" min={1} max={100000} inputMode="numeric" value={usos} onInput={(e) => setUsos(Math.floor(Number((e.currentTarget as HTMLInputElement).value)))} />
+          <span class="cupones-ayuda">Es un cupón abierto: cada cuenta lo puede usar una vez.</span>
+        </div>
+        <button type="button" class="cupones-accion" disabled={busy} onClick={() => void guardarEstandar()}>
+          Guardar esto como oferta estándar
+        </button>
+        <div class="cupones-grupo">
+          <label class="cupones-check">
+            <input type="checkbox" checked={conConductor} onChange={(e) => setConConductor((e.currentTarget as HTMLInputElement).checked)} />
+            Crear también el del conductor
+          </label>
+          {conConductor && (
+            <div class="cupones-fila">
+              <label class="cupones-ayuda">
+                Código
+                <input
+                  type="text"
+                  class="cupones-codigo-campo"
+                  maxLength={20}
+                  autocomplete="off"
+                  spellcheck={false}
+                  value={cc}
+                  onInput={(e) => setCodigoConductor((e.currentTarget as HTMLInputElement).value)}
+                />
+              </label>
+              <label class="cupones-ayuda">
+                Usos
+                <input type="number" min={1} max={1000} inputMode="numeric" value={usosConductor} onInput={(e) => setUsosConductor(Math.floor(Number((e.currentTarget as HTMLInputElement).value)))} />
+              </label>
+            </div>
+          )}
+          <span class="cupones-ayuda">Para podcasts y canales: un cupón aparte para quien conduce, con las mismas condiciones y pocos usos.</span>
+        </div>
+        {aviso !== '' && <p class="cupones-ayuda" role="status">{aviso}</p>}
+        <div class="cupones-error" role="alert">
+          {error}
+        </div>
+        <button type="button" class="cupones-principal" disabled={busy} onClick={() => void crear()}>
+          {busy ? 'Confirmá con tu passkey…' : 'Crear cupón del medio'}
+        </button>
+      </section>
+    </>
+  );
+}
+
 function Hoja({
   existentes,
   onCerrar,
@@ -883,13 +1433,7 @@ function Hoja({
   const [csv, setCsv] = useState('');
   const [cantidadLote, setCantidadLote] = useState(50);
   const [codigo, setCodigo] = useState('');
-  const [conDescuento, setConDescuento] = useState(true);
-  const [conCreditos, setConCreditos] = useState(false);
-  const [planes, setPlanes] = useState<string[]>([]);
-  const [pct, setPct] = useState(21);
-  const [regalos, setRegalos] = useState(5);
-  const [listas, setListas] = useState(0);
-  const [ocasiones, setOcasiones] = useState<string[]>([]);
+  const [k, setK] = useState<Condiciones>({ conDescuento: true, conCreditos: false, planes: [], pct: 21, regalos: 5, listas: 0, ocasiones: [] });
   const [desde, setDesde] = useState(isoDia(hoy()));
   const [hasta, setHasta] = useState(() => {
     const d = hoy();
@@ -901,19 +1445,10 @@ function Hoja({
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const borrador: Borrador = {
-    descuento: conDescuento ? pct : null,
-    productos: PLANES.filter((p) => planes.includes(p)),
-    da: conCreditos && (regalos > 0 || listas > 0) ? { regalos: regalos > 0 ? regalos : null, listas: listas > 0 ? listas : null, ocasiones: OCASIONES.filter((o) => ocasiones.includes(o)) as string[] } : null,
-  };
+  const borrador = borradorDe(k);
   const generar = () => {
     const a = crypto.getRandomValues(new Uint32Array(8));
     setCodigo(Array.from(a, (n) => ALFABETO[n % ALFABETO.length]).join(''));
-  };
-  const rapida = (fn: () => [Date, Date]) => {
-    const [a, b] = fn();
-    setDesde(isoDia(a));
-    setHasta(isoDia(b));
   };
   const mails = mailsDe(csv);
   const leerArchivo = (input: HTMLInputElement) => {
@@ -935,13 +1470,8 @@ function Hoja({
       if (existentes.includes(c)) return `Ya existe un cupón ${c}. Elegí otro código.`;
       if (para === 'mail' && mailsDe(email).length !== 1) return 'Escribí un mail.';
     }
-    if (!conDescuento && !conCreditos) return 'Marcá qué da el cupón: descuento, regalos o listas, o las dos cosas.';
-    if (conDescuento && !(pct >= 1 && pct <= 100)) return 'El descuento va de 1 % a 100 %.';
-    if (conCreditos && !(regalos >= 0 && regalos <= 100 && listas >= 0 && listas <= 100)) return 'Regalos y listas van de 0 a 100.';
-    if (conCreditos && regalos === 0 && listas === 0) return 'Poné al menos 1 regalo o 1 lista, o sacá «Regalos o listas gratis».';
-    if (desde === '' || hasta === '') return 'Completá desde y hasta.';
-    if (hasta < desde) return 'La fecha de fin es anterior a la de inicio.';
-    if (finDelDia(hasta) <= new Date()) return 'La fecha de fin ya pasó.';
+    const errK = errorCondiciones(k) || errorVigencia(desde, hasta);
+    if (errK !== '') return errK;
     if (para === 'todos' && !(usos >= 1)) return 'Poné al menos 1 persona.';
     return '';
   };
@@ -1091,139 +1621,8 @@ function Hoja({
           <span class="cupones-ayuda">Letras y números, de 4 a 20. Mayúsculas o minúsculas da igual.</span>
         </div>
         )}
-        <div class="cupones-grupo">
-          <span class="cupones-titulo">¿Qué da?</span>
-          <div class="cupones-segmento" role="group" aria-label="¿Qué da?">
-            <button type="button" aria-pressed={conDescuento} onClick={() => setConDescuento(!conDescuento)}>
-              Descuento en planes
-            </button>
-            <button type="button" aria-pressed={conCreditos} onClick={() => setConCreditos(!conCreditos)}>
-              Regalos o listas gratis
-            </button>
-          </div>
-          <span class="cupones-ayuda">Podés marcar uno o los dos.</span>
-        </div>
-        {conDescuento && (
-          <>
-            <div class="cupones-grupo">
-              <span class="cupones-titulo">Planes</span>
-              <div class="cupones-chips" role="group" aria-label="Planes">
-                {PLANES.map((p) => (
-                  <button key={p} type="button" class="cupones-chip" aria-pressed={planes.includes(p)} onClick={() => setPlanes(planes.includes(p) ? planes.filter((x) => x !== p) : [...planes, p])}>
-                    {nombrePlan(p)}
-                  </button>
-                ))}
-              </div>
-              <span class="cupones-ayuda">Si no marcás ninguno, vale para todos.</span>
-            </div>
-            <div class="cupones-grupo">
-              <label for="cupon-pct">Descuento</label>
-              <div class="cupones-porcentaje">
-                <input id="cupon-pct" type="range" min={1} max={100} value={pct} onInput={(e) => setPct(Number((e.currentTarget as HTMLInputElement).value))} />
-                <output for="cupon-pct">{pct}%</output>
-              </div>
-              <div class="cupones-chips">
-                {[10, 21, 50, 100].map((n) => (
-                  <button key={n} type="button" class="cupones-chip" aria-pressed={pct === n} onClick={() => setPct(n)}>
-                    {n}%
-                  </button>
-                ))}
-              </div>
-              <span class="cupones-ayuda">Con 100 % el plan sale gratis y se acredita sin pago.</span>
-            </div>
-          </>
-        )}
-        {conCreditos && (
-          <>
-            <div class="cupones-grupo">
-              <span class="cupones-titulo">Regalos</span>
-              <div class="cupones-contador" role="group" aria-label="Regalos por persona">
-                <button type="button" aria-label="Uno menos" onClick={() => setRegalos(Math.max(0, regalos - 1))}>
-                  −
-                </button>
-                <input type="number" min={0} max={100} value={regalos} aria-label="Regalos" onInput={(e) => setRegalos(Math.max(0, Math.floor(Number((e.currentTarget as HTMLInputElement).value))))} />
-                <button type="button" aria-label="Uno más" onClick={() => setRegalos(Math.min(100, regalos + 1))}>
-                  +
-                </button>
-              </div>
-            </div>
-            <div class="cupones-grupo">
-              <span class="cupones-titulo">Listas</span>
-              <div class="cupones-contador" role="group" aria-label="Listas por persona">
-                <button type="button" aria-label="Uno menos" onClick={() => setListas(Math.max(0, listas - 1))}>
-                  −
-                </button>
-                <input type="number" min={0} max={100} value={listas} aria-label="Listas" onInput={(e) => setListas(Math.max(0, Math.floor(Number((e.currentTarget as HTMLInputElement).value))))} />
-                <button type="button" aria-label="Uno más" onClick={() => setListas(Math.min(100, listas + 1))}>
-                  +
-                </button>
-              </div>
-            </div>
-            <span class="cupones-ayuda">Cada persona recibe esa cantidad. Se suman como créditos al canjear el cupón y no vencen. El descuento se usa aparte, una vez, al comprar.</span>
-            <div class="cupones-grupo">
-              <span class="cupones-titulo">Para qué ocasión</span>
-              <div class="cupones-chips" role="group" aria-label="Para qué ocasión">
-                {OCASIONES_Y_CUALQUIERA.map((o) => (
-                  <button
-                    key={o}
-                    type="button"
-                    class="cupones-chip"
-                    aria-pressed={o === '' ? ocasiones.length === 0 : ocasiones.includes(o)}
-                    onClick={() => setOcasiones(o === '' ? [] : ocasiones.includes(o) ? ocasiones.filter((x) => x !== o) : [...ocasiones, o])}
-                  >
-                    {o === '' ? 'Cualquiera' : nombreOcasion(o)}
-                  </button>
-                ))}
-              </div>
-              <span class="cupones-ayuda">Podés tildar varias. Con ocasiones tildadas, esos créditos solo sirven para regalos o listas de alguna de ellas.</span>
-            </div>
-          </>
-        )}
-        <div class="cupones-grupo">
-          <span class="cupones-titulo">Vigencia</span>
-          <div class="cupones-fila">
-            <label class="cupones-ayuda">
-              Desde
-              <input type="date" value={desde} onInput={(e) => setDesde((e.currentTarget as HTMLInputElement).value)} />
-            </label>
-            <label class="cupones-ayuda">
-              Hasta
-              <input type="date" value={hasta} onInput={(e) => setHasta((e.currentTarget as HTMLInputElement).value)} />
-            </label>
-          </div>
-          <div class="cupones-chips">
-            <button
-              type="button"
-              class="cupones-chip"
-              onClick={() =>
-                rapida(() => {
-                  const b = hoy();
-                  b.setMonth(b.getMonth() + 1);
-                  return [hoy(), b];
-                })
-              }
-            >
-              Un mes
-            </button>
-            <button
-              type="button"
-              class="cupones-chip"
-              onClick={() =>
-                rapida(() => {
-                  const h = hoy();
-                  const y = h.getMonth() === 0 && h.getDate() <= 6 ? h.getFullYear() - 1 : h.getFullYear();
-                  const a = new Date(y, 11, 1);
-                  return [a < h ? h : a, new Date(y + 1, 0, 6)];
-                })
-              }
-            >
-              Navidad y Reyes
-            </button>
-            <button type="button" class="cupones-chip" onClick={() => rapida(() => [hoy(), new Date(hoy().getFullYear(), 11, 31)])}>
-              Hasta fin de año
-            </button>
-          </div>
-        </div>
+        <CamposCondiciones k={k} set={setK} />
+        <CamposVigencia desde={desde} hasta={hasta} setDesde={setDesde} setHasta={setHasta} />
         {para === 'todos' && (
         <div class="cupones-grupo">
           <label for="cupon-usos">Cuántas personas pueden usarlo</label>
