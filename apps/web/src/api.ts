@@ -288,6 +288,15 @@ export interface CouponView {
 }
 
 /** Un cupón en el admin, con sus usos. */
+/** La oferta estándar para medios: qué da, para cuántas cuentas y cuántos días desde que se crea. */
+export interface MediaOffer {
+  readonly descuento: number | null;
+  readonly productos: readonly string[];
+  readonly da: CouponCredits | null;
+  readonly maxUsos: number;
+  readonly dias: number;
+}
+
 export interface AdminCoupon extends CouponView {
   /** El link corto: regalalebitcoin.com/c/<corto>. */
   readonly corto: string;
@@ -411,6 +420,23 @@ export const api = {
   /** La página para un medio (/medios/CODIGO): su cupón, sin contarlo como uso. 404 si no hay. */
   mediaCoupon: (code: string) =>
     call<{ codigo: string; corto: string; da: CouponCredits | null; hasta: string | null; maxUsos: number; conLogo: boolean }>(`/api/medios/${encodeURIComponent(code)}`),
+  /** La oferta estándar para medios (handoff 14/12/2026): la editan los admins en /cupones. */
+  mediaOffer: () => call<MediaOffer>('/api/medios-oferta'),
+  adminMediaOffer: (o: MediaOffer) => post<MediaOffer>('/api/admin/medios/oferta', o),
+  /** El cupón de un medio de una vez (cupón, nombre, link y logo), con una sola passkey. */
+  adminCreateMediaCoupon: (c: {
+    codigo: string;
+    socio: string;
+    link: string | null;
+    logo: string | null;
+    descuento: number | null;
+    productos: string[];
+    da: CouponCredits | null;
+    desde: string;
+    hasta: string;
+    maxUsos: number;
+    conductor: { codigo: string; maxUsos: number } | null;
+  }) => post<{ codigo: string; corto: string; conductor: { codigo: string; corto: string } | null }>('/api/admin/cupones/medio', c),
   shortCoupon: (corto: string) => call<CouponView & { corto: string; desde: string; hasta: string | null; paraUnMail: boolean; conLogo: boolean; socio: string | null }>(`/api/c/${encodeURIComponent(corto)}`),
   /** Pone o cambia (PNG en base64) o saca (null) el logo de quien promueve el cupón. Pide passkey. */
   adminCouponLogo: (codigo: string, imagen: string | null) => post<null>(`/api/admin/cupones/${encodeURIComponent(codigo)}/logo`, { imagen }),

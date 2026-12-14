@@ -11,8 +11,18 @@ import { Button, SiteFooter, SiteHeader, useI18n } from './ui.tsx';
 // medio, no su audiencia). Con el código de un cupón que existe, sus datos reales; si no, la oferta
 // estándar. «Probar con mi logo» es solo una vista previa en este navegador: la imagen no se sube.
 
-/** La oferta estándar, mientras el cupón del medio no exista: 1 Lista, 50 cuentas, hasta el 6/1/2027. */
-const ESTANDAR = { da: { regalos: null, listas: 1, ocasiones: [] } as CouponCredits, maxUsos: 50, hasta: '2027-01-07T03:00:00.000Z' };
+/**
+ * La oferta estándar, mientras el cupón del medio no exista. Desde el 14/12/2026 la edita un admin
+ * en /cupones y vale por días desde que se crea el cupón; esta es la de entrada (1 Lista, 50
+ * cuentas, 30 días) hasta que llega la del servidor.
+ */
+const DIA = 86_400_000;
+const estandar = (o: { da: CouponCredits | null; maxUsos: number; dias: number }) => ({
+  da: o.da ?? { regalos: null, listas: 1, ocasiones: [] },
+  maxUsos: o.maxUsos,
+  hasta: new Date(Date.now() + o.dias * DIA).toISOString(),
+});
+const ESTANDAR = estandar({ da: null, maxUsos: 50, dias: 30 });
 const SITIO = 'regalalebitcoin.com';
 const POR_QUE = ['w-7', 'w-8', 'w-1', 'w-2', 'w-3', 'w-4', 'w-5', 'w-6'] as const;
 const TRAYECTO = ['i-1', 'i-2', 'i-3', 'i-4'] as const;
@@ -48,12 +58,19 @@ export function MediaPage({ testnet, code }: { readonly testnet: boolean; readon
   const [copiado, setCopiado] = useState(false);
 
   useEffect(() => {
-    if (code === null) return;
-    api.mediaCoupon(code).then(
-      (k) => setDatos({ codigo: k.codigo, corto: k.corto, da: k.da ?? ESTANDAR.da, maxUsos: k.maxUsos, hasta: k.hasta ?? ESTANDAR.hasta, conLogo: k.conLogo }),
-      // Todavía no existe (o no está activo): la oferta estándar, con el código del medio.
-      () => undefined,
-    );
+    let vale = true;
+    void (async () => {
+      // La oferta estándar del momento: la que se muestra si el medio todavía no tiene cupón.
+      const std = await api.mediaOffer().then(estandar, () => ESTANDAR);
+      if (vale) setDatos((d) => (d.corto === null ? { ...d, ...std } : d));
+      if (code === null) return;
+      const k = await api.mediaCoupon(code).catch(() => null);
+      // Si no existe (o no está activo): la oferta estándar, con el código del medio.
+      if (vale && k !== null) setDatos({ codigo: k.codigo, corto: k.corto, da: k.da ?? std.da, maxUsos: k.maxUsos, hasta: k.hasta ?? std.hasta, conLogo: k.conLogo });
+    })();
+    return () => {
+      vale = false;
+    };
   }, [code]);
 
   // Los cupones vencen a la medianoche de la Argentina: el último día que valen, en esa hora.

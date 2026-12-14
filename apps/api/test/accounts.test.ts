@@ -1283,6 +1283,50 @@ describe('Cuentas con passkey', () => {
     assert.equal((await req('/api/medios/x')).status, 404);
   });
 
+  it('cupón para un medio: una sola passkey crea el cupón con nombre, link y logo; la oferta estándar se edita', async () => {
+    const admin = await signUp('admin@example.com');
+    const ana = await signUp('ana@example.com');
+    // La oferta estándar de entrada: 1 Lista, 50 cuentas, 30 días.
+    const std = (await (await req('/api/medios-oferta')).json()) as { da: { listas: number | null }; maxUsos: number; dias: number; descuento: number | null };
+    assert.deepEqual([std.da.listas, std.maxUsos, std.dias, std.descuento], [1, 50, 30, null]);
+    // Solo un admin la cambia, y tiene que dar algo.
+    assert.equal((await req('/api/admin/medios/oferta', { da: { regalos: 2, listas: 1 }, maxUsos: 80, dias: 45 }, ana.cookie)).status, 404);
+    assert.equal((await req('/api/admin/medios/oferta', { maxUsos: 80, dias: 45 }, admin.cookie)).status, 400);
+    assert.equal((await req('/api/admin/medios/oferta', { da: { listas: 1 }, maxUsos: 80, dias: 0 }, admin.cookie)).status, 400);
+    assert.equal((await req('/api/admin/medios/oferta', { da: { regalos: 2, listas: 1 }, maxUsos: 80, dias: 45 }, admin.cookie)).status, 200);
+    const std2 = (await (await req('/api/medios-oferta')).json()) as { da: { regalos: number | null }; maxUsos: number; dias: number };
+    assert.deepEqual([std2.da.regalos, std2.maxUsos, std2.dias], [2, 80, 45]);
+
+    const logo = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(200)]).toString('base64');
+    const pedido = { codigo: 'podcastbtc', socio: ' Bitcoin Podcast ', link: 'https://podcast.example', logo, da: { listas: 1 }, hasta: '2099-01-07T03:00:00.000Z', maxUsos: 50 };
+    // Sin admin, o con datos inválidos: no crea nada.
+    assert.equal((await req('/api/admin/cupones/medio', pedido, ana.cookie)).status, 404);
+    assert.equal((await req('/api/admin/cupones/medio', { ...pedido, socio: '' }, admin.cookie)).status, 400);
+    assert.equal((await req('/api/admin/cupones/medio', { ...pedido, link: 'http://podcast.example' }, admin.cookie)).status, 400);
+    assert.equal((await req('/api/admin/cupones/medio', { ...pedido, codigo: 'POD' }, admin.cookie)).status, 400);
+    assert.equal((await req('/api/admin/cupones/medio', { ...pedido, codigo: 'A'.repeat(21) }, admin.cookie)).status, 400);
+    assert.equal((await req('/api/admin/cupones/medio', { ...pedido, logo: 'bm9wbmc=' }, admin.cookie)).status, 400);
+    assert.equal(Number((await sql`select count(*) as n from cupones`)[0]?.n), 0);
+    // Con el del conductor también.
+    const r = await req('/api/admin/cupones/medio', { ...pedido, conductor: { codigo: 'PODCASTBTCVIP', maxUsos: 3 } }, admin.cookie);
+    assert.equal(r.status, 201);
+    const m = (await r.json()) as { codigo: string; corto: string; conductor: { codigo: string; corto: string } };
+    assert.equal(m.codigo, 'PODCASTBTC');
+    assert.match(m.corto, /^[A-HJKMNP-Z2-9]{5}$/);
+    assert.equal(m.conductor.codigo, 'PODCASTBTCVIP');
+    const k = await sql<{ socio: string; socio_link: string; max_usos: number; origen: string; nota: string; email: string | null }[]>`select socio, socio_link, max_usos, origen, nota, email from cupones where codigo = 'PODCASTBTC'`;
+    assert.deepEqual([k[0]!.socio, k[0]!.socio_link, k[0]!.max_usos, k[0]!.origen, k[0]!.nota, k[0]!.email], ['Bitcoin Podcast', 'https://podcast.example/', 50, 'admin', 'Medio: Bitcoin Podcast', null]);
+    assert.equal(Number((await sql`select count(*) as n from cupones_logos`)[0]?.n), 2);
+    assert.equal(Number((await sql`select count(*) as n from cupones where codigo = 'PODCASTBTCVIP' and max_usos = 3 and socio = 'Bitcoin Podcast'`)[0]?.n), 1);
+    assert.equal(Number((await sql`select count(*) as n from registro_admin where accion = 'cupon_medio'`)[0]?.n), 1);
+    // La propuesta muestra el cupón real, con su link corto y su logo.
+    const prop = (await (await req('/api/medios/PODCASTBTC')).json()) as { corto: string; conLogo: boolean };
+    assert.deepEqual([prop.corto, prop.conLogo], [m.corto, true]);
+    // Repetido: avisa y no deja nada a medias (ni el del conductor nuevo).
+    assert.equal((await req('/api/admin/cupones/medio', { ...pedido, codigo: 'OTROMEDIO', conductor: { codigo: 'PODCASTBTC', maxUsos: 3 } }, admin.cookie)).status, 409);
+    assert.equal(Number((await sql`select count(*) as n from cupones where codigo = 'OTROMEDIO'`)[0]?.n), 0);
+  });
+
   it('link corto de un cupón: /c/K7M2P muestra el cupón, con su imagen en la vista previa', async () => {
     const admin = await signUp('admin@example.com');
     assert.equal((await req('/api/admin/cupones', { codigo: 'LABC2026HODL21', descuento: 21, hasta: '2099-12-01T03:00:00.000Z', maxUsos: 50 }, admin.cookie)).status, 201);
