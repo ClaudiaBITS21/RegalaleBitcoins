@@ -186,7 +186,7 @@ export function textoCupon(c: AdminCoupon, idioma: IdiomaCupon): { plano: string
 const VISTA_DESDE = Date.parse('2026-10-25T16:00:00Z');
 // En inglés y portugués cambió el logotipo de la imagen (Gift’em Bitcoin, 10/12/2026). Al publicar,
 // poner acá el momento del deploy, para que también se rehagan las que se armen hasta entonces.
-const VISTA_DESDE_GIFTEM = Date.parse('2026-12-10T12:00:00Z');
+const VISTA_DESDE_GIFTEM = Date.parse('2026-12-14T19:00:00Z');
 const vistaAlDia = (c: AdminCoupon, lang: UiLang = 'es') => {
   const creada = lang === 'es' ? (c.conVista ? c.vistaCreada : null) : c.vistas?.[lang];
   return creada != null && Date.parse(creada) >= (lang === 'en' || lang === 'pt' ? VISTA_DESDE_GIFTEM : VISTA_DESDE);

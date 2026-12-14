@@ -9,7 +9,7 @@ export const DISENO_VISTA = '2026-11-04T10:53:00Z';
  * 10/12/2026): las de esos idiomas se rehacen si son de antes. Al publicar, poner acá el momento
  * del deploy, para que también se rehagan las que se armen hasta entonces.
  */
-export const DISENO_VISTA_GIFTEM = '2026-12-10T12:00:00Z';
+export const DISENO_VISTA_GIFTEM = '2026-12-14T19:00:00Z';
 
 /** Desde cuándo rige el diseño de la imagen de un regalo, según su idioma. */
 export const disenoVistaDe = (lang: string): string => (lang === 'en' || lang === 'pt' ? DISENO_VISTA_GIFTEM : DISENO_VISTA);

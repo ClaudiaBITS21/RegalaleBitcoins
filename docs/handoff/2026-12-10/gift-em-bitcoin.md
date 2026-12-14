@@ -1,4 +1,4 @@
-Estado: INTEGRADO en la rama `cowork/giftem-bitcoin` (commit 7638096 y siguientes). La rama no se pasa a `main` hasta que Rodolfo dé el OK y el dominio esté conectado (punto 6).
+Estado: INTEGRADO en main (PR de integración del 14/12/2026; rama `cowork/giftem-bitcoin`, commit 7638096 y siguientes). Dominio conectado en Firebase Hosting por Rodolfo; OK para publicar del 14/12/2026.
 
 # Handoff 10/12/2026: marca por idioma — «Gift’em Bitcoin» (inglés) y «Gift em Bitcoin» (portugués)
 
