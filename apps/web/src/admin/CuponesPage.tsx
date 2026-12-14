@@ -514,7 +514,7 @@ export function CuponesPage() {
         )}
       </main>
       {logoDe !== null && (
-        <LogoHoja
+        <EditarHoja
           c={logoDe}
           onCerrar={() => setLogoDe(null)}
           onListo={async (m) => {
@@ -614,7 +614,7 @@ function BotonesAcciones({ c, onCompartir, onCopiar, onPausar, onLogo, onUsos, o
         </button>
       )}
       <button type="button" class="cupones-accion" onClick={() => onLogo(c)}>
-        {c.conLogo ? 'Logo ✓' : 'Logo'}
+        Editar
       </button>
       {(c.socio ?? null) !== null && (
         <button type="button" class="cupones-accion" title="Copia el link de la propuesta para el medio" onClick={() => onPropuesta(c)}>
@@ -797,34 +797,30 @@ function Lote({ l, onCsv, onPausar }: { l: AdminCouponBatch; onCsv: (l: AdminCou
 type Para = 'todos' | 'mail' | 'lote';
 
 /**
- * El logo de quien promueve el cupón (Claudia, 25/10): se sube como venga, se le saca el fondo,
- * se recorta, y se ve cómo queda en la imagen del link antes de guardarlo. Guardar pide passkey.
+ * Editar un cupón y sus datos (Rodolfo, 14/12/2026): qué da, vigencia, usos, nota, y el nombre,
+ * el link y el logo de quien lo promueve, con una sola passkey. El logo se sube como venga, se le
+ * saca el fondo y se recorta (Claudia, 25/10), y se ve cómo queda en la imagen del link antes de
+ * guardar. El código y el link corto no cambian.
  */
-function LogoHoja({ c, onCerrar, onListo }: { c: AdminCoupon; onCerrar: () => void; onListo: (aviso: string) => Promise<void> }) {
+function EditarHoja({ c, onCerrar, onListo }: { c: AdminCoupon; onCerrar: () => void; onListo: (aviso: string) => Promise<void> }) {
+  const [k, setK] = useState<Condiciones>(() => condicionesDe(c));
+  const [desde, setDesde] = useState(isoDia(new Date(c.desde)));
+  const [hasta, setHasta] = useState(c.hasta === null ? '' : isoDia(new Date(ultimoDia(c.hasta))));
+  const [usos, setUsos] = useState(c.maxUsos);
+  const [nota, setNota] = useState(c.nota);
+  const [socio, setSocio] = useState(c.socio ?? '');
+  const [socioLink, setSocioLink] = useState(c.socioLink ?? '');
   const [archivo, setArchivo] = useState<File | null>(null);
   const [quitarFondo, setQuitarFondo] = useState(true);
+  const [sacarLogo, setSacarLogo] = useState(false);
   const [logo, setLogo] = useState<PreparedLogo | null>(null);
   const [vista, setVista] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [socio, setSocio] = useState(c.socio ?? '');
-  const [socioLink, setSocioLink] = useState(c.socioLink ?? '');
+  const borrador = borradorDe(k);
 
-  // El nombre de quien lo promueve: con el logo, quien entra por el link ve «Te invita {nombre}…».
-  const guardarSocio = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      await conPasskey(() => api.adminCouponSocio(c.codigo, socio.trim() === '' ? null : socio.trim(), socioLink.trim() === '' ? null : socioLink.trim()));
-      await onListo(socio.trim() === '' ? 'Nombre quitado' : 'Nombre guardado');
-    } catch (e) {
-      setError(errorTexto(e));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  // Cada vez que cambia el archivo o «Quitar el fondo»: el logo listo y la imagen del link con él.
+  // La imagen del link con lo que está cargado: condiciones nuevas y el logo nuevo, el de antes o ninguno.
+  const clave = JSON.stringify([borrador, desde, hasta]);
   useEffect(() => {
     let vale = true;
     setError(null);
@@ -833,23 +829,41 @@ function LogoHoja({ c, onCerrar, onListo }: { c: AdminCoupon; onCerrar: () => vo
       if (!vale) return;
       if (archivo !== null && listo === null) setError('No se pudo leer esa imagen. Probá con un PNG, JPG, WebP o SVG.');
       setLogo(listo);
-      const img = await couponImage(imagenCupon(c, listo?.url ?? (archivo === null ? undefined : null)));
+      const borr = { ...c, ...borrador, desde: new Date(`${desde}T00:00:00`).toISOString(), hasta: hasta === '' ? null : finDelDia(hasta).toISOString() };
+      // Si el logo de antes no se pudo bajar, la imagen igual, sin él.
+      const img = (await couponImage(imagenCupon(borr, listo?.url ?? (sacarLogo ? null : undefined)))) ?? (await couponImage(imagenCupon(borr, listo?.url ?? null)));
       if (vale) setVista(img === null ? null : `data:image/jpeg;base64,${img}`);
     })();
     return () => {
       vale = false;
     };
-  }, [archivo, quitarFondo]);
+  }, [archivo, quitarFondo, sacarLogo, clave]);
 
-  const guardar = async (imagen: PreparedLogo | null) => {
+  const guardar = async () => {
+    const err = errorCondiciones(k) || (hasta === '' ? (desde === '' ? 'Completá desde.' : '') : errorVigencia(desde, hasta));
+    if (err !== '') return setError(err);
+    if (!(usos >= 1)) return setError('Poné al menos 1 persona.');
+    if (usos < c.usados + c.reservados) return setError(errorTexto(new ApiFailure(409, 'usos_menos_que_usados')));
+    if (socio.trim() === '' && socioLink.trim() !== '') return setError('El link va con el nombre de quien lo promueve.');
+    if (socioLink.trim() !== '' && !/^https:\/\/[^\s/]+\.[^\s]+$/i.test(socioLink.trim())) return setError('El link a su sitio tiene que empezar con https://');
     setBusy(true);
     setError(null);
     try {
-      await conPasskey(() => api.adminCouponLogo(c.codigo, imagen?.png ?? null));
-      // La imagen del link, ya con el logo nuevo (el servidor borró la anterior).
-      const img = await couponImage(imagenCupon(c, imagen?.url ?? null));
-      if (img !== null) await api.adminCouponPreview(c.codigo, img).catch(() => undefined);
-      await onListo(imagen === null ? 'Logo quitado' : 'Logo guardado');
+      await conPasskey(() =>
+        api.adminEditCoupon(c.codigo, {
+          descuento: borrador.descuento,
+          productos: [...borrador.productos],
+          da: borrador.da,
+          desde: new Date(`${desde}T00:00:00`).toISOString(),
+          hasta: hasta === '' ? null : finDelDia(hasta).toISOString(),
+          maxUsos: c.email !== null ? 1 : usos,
+          nota,
+          socio: socio.trim() === '' ? null : socio.trim(),
+          link: socioLink.trim() === '' ? null : socioLink.trim(),
+          ...(logo !== null ? { logo: logo.png } : sacarLogo ? { logo: null } : {}),
+        }),
+      );
+      await onListo(`Cupón ${c.codigo} guardado`);
     } catch (e) {
       setError(errorTexto(e));
     } finally {
@@ -860,16 +874,29 @@ function LogoHoja({ c, onCerrar, onListo }: { c: AdminCoupon; onCerrar: () => vo
   return (
     <>
       <div class="cupones-velo" onClick={onCerrar} />
-      <section class="cupones-hoja" role="dialog" aria-modal="true" aria-labelledby="logo-titulo">
-        <h2 id="logo-titulo">Logo y nombre de {c.codigo}</h2>
-        <p class="cupones-ayuda">El de quien promueve el cupón (una empresa, un evento). Va en el cupón, al lado del de Regalale Bitcoin.</p>
+      <section class="cupones-hoja" role="dialog" aria-modal="true" aria-labelledby="editar-titulo">
+        <h2 id="editar-titulo">Editar {c.codigo}</h2>
+        <p class="cupones-ayuda">El código y el link corto no cambian. Los cambios valen desde ya, también para quien ya tiene el link.</p>
         <div class="cupones-grupo">
-          <label for="logo-archivo">Imagen (PNG, JPG, WebP o SVG)</label>
-          <input id="logo-archivo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={(e) => setArchivo((e.currentTarget as HTMLInputElement).files?.[0] ?? null)} />
+          <label for="editar-socio">Nombre de quien lo promueve</label>
+          <input id="editar-socio" type="text" maxLength={60} value={socio} placeholder="Ej.: Bitcoin Podcast" onInput={(e) => setSocio((e.currentTarget as HTMLInputElement).value)} />
+          <span class="cupones-ayuda">Con el nombre, quien entra por el link del cupón ve arriba de la web «Te invita {socio.trim() || 'Bitcoin Podcast'}…». Vacío, no es de un medio.</span>
+          <label for="editar-link">Link a su sitio (opcional)</label>
+          <input id="editar-link" type="url" maxLength={300} value={socioLink} placeholder="https://…" onInput={(e) => setSocioLink((e.currentTarget as HTMLInputElement).value)} />
+        </div>
+        <div class="cupones-grupo">
+          <label for="editar-logo">{c.conLogo ? 'Cambiar el logo' : 'Logo (opcional)'}</label>
+          <input id="editar-logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={(e) => setArchivo((e.currentTarget as HTMLInputElement).files?.[0] ?? null)} />
           <label class="cupones-check">
             <input type="checkbox" checked={quitarFondo} onChange={(e) => setQuitarFondo((e.currentTarget as HTMLInputElement).checked)} />
             Quitar el fondo
           </label>
+          {c.conLogo && archivo === null && (
+            <label class="cupones-check">
+              <input type="checkbox" checked={sacarLogo} onChange={(e) => setSacarLogo((e.currentTarget as HTMLInputElement).checked)} />
+              Sacar el logo
+            </label>
+          )}
           {logo !== null && (
             <span class="cupones-ayuda">
               {logo.sinFondo ? 'Le saqué el fondo y lo recorté.' : quitarFondo ? 'No tenía un fondo liso: lo recorté.' : 'Lo recorté.'}
@@ -878,27 +905,27 @@ function LogoHoja({ c, onCerrar, onListo }: { c: AdminCoupon; onCerrar: () => vo
           )}
         </div>
         {vista !== null && <img class="cupones-logo-vista" src={vista} alt="Cómo se ve el cupón al compartirlo" />}
+        <CamposCondiciones k={k} set={setK} />
+        <CamposVigencia desde={desde} hasta={hasta} setDesde={setDesde} setHasta={setHasta} />
+        {c.email === null && (
+          <div class="cupones-grupo">
+            <label for="editar-usos">Cuántas personas pueden usarlo</label>
+            <input id="editar-usos" type="number" min={1} max={1000000} inputMode="numeric" value={usos} onInput={(e) => setUsos(Math.floor(Number((e.currentTarget as HTMLInputElement).value)))} />
+            <span class="cupones-ayuda">
+              Ya lo {c.usados === 1 ? 'usó 1 persona' : `usaron ${c.usados} personas`}
+              {c.reservados > 0 && ` y ${c.reservados} están pagando`}: no puede ser menos.
+            </span>
+          </div>
+        )}
+        <div class="cupones-grupo">
+          <label for="editar-nota">Nota interna</label>
+          <textarea id="editar-nota" maxLength={300} value={nota} onInput={(e) => setNota((e.currentTarget as HTMLTextAreaElement).value)} />
+        </div>
         <div class="cupones-error" role="alert">
           {error}
         </div>
-        <button type="button" class="cupones-principal" disabled={busy || logo === null} onClick={() => void guardar(logo)}>
-          {busy ? 'Confirmá con tu passkey…' : 'Guardar logo'}
-        </button>
-        {c.conLogo && (
-          <button type="button" class="cupones-accion" disabled={busy} onClick={() => void guardar(null)}>
-            Sacar el logo
-          </button>
-        )}
-        <div class="cupones-grupo">
-          <label for="logo-socio">Nombre de quien lo promueve</label>
-          <input id="logo-socio" type="text" maxLength={60} value={socio} placeholder="Ej.: Bitcoin Podcast" onInput={(e) => setSocio((e.currentTarget as HTMLInputElement).value)} />
-          <span class="cupones-ayuda">Con el nombre y el logo, quien entra por el link del cupón ve arriba de la web «Te invita {socio || 'Bitcoin Podcast'}: tenés … con el código {c.codigo}» durante 7 días.</span>
-          <label for="logo-socio-link">Link a su sitio (opcional)</label>
-          <input id="logo-socio-link" type="url" maxLength={300} value={socioLink} placeholder="https://…" onInput={(e) => setSocioLink((e.currentTarget as HTMLInputElement).value)} />
-          <span class="cupones-ayuda">El nombre y el logo de la franja llevan ahí, en otra pestaña. Solo https.</span>
-        </div>
-        <button type="button" class="cupones-accion" disabled={busy || (socio.trim() === (c.socio ?? '') && socioLink.trim() === (c.socioLink ?? ''))} onClick={() => void guardarSocio()}>
-          {socio.trim() === '' ? 'Sacar el nombre' : 'Guardar el nombre'}
+        <button type="button" class="cupones-principal" disabled={busy} onClick={() => void guardar()}>
+          {busy ? 'Confirmá con tu passkey…' : 'Guardar cambios'}
         </button>
       </section>
     </>
@@ -1147,7 +1174,7 @@ function MedioHoja({
   const [oferta, setOferta] = useState<MediaOffer>(OFERTA_DE_ENTRADA);
   const [conConductor, setConConductor] = useState(false);
   const [codigoConductor, setCodigoConductor] = useState('');
-  const [usosConductor, setUsosConductor] = useState(3);
+  const [usosConductor, setUsosConductor] = useState(1);
   const [error, setError] = useState('');
   const [aviso, setAviso] = useState('');
   const [busy, setBusy] = useState(false);
@@ -1197,9 +1224,9 @@ function MedioHoja({
     if (errK !== '') return errK;
     if (!(usos >= 1)) return 'Poné al menos 1 persona.';
     if (conConductor) {
-      if (!/^[A-Z0-9]{4,20}$/.test(cc)) return 'El código del conductor tiene que tener de 4 a 20 letras o números.';
-      if (cc === c || existentes.includes(cc)) return `Ya existe un cupón ${cc}. Elegí otro código para el conductor.`;
-      if (!(usosConductor >= 1 && usosConductor <= 1000)) return 'El cupón del conductor va de 1 a 1000 usos.';
+      if (!/^[A-Z0-9]{4,20}$/.test(cc)) return 'El código del influencer tiene que tener de 4 a 20 letras o números.';
+      if (cc === c || existentes.includes(cc)) return `Ya existe un cupón ${cc}. Elegí otro código para el influencer.`;
+      if (!(usosConductor >= 1 && usosConductor <= 1000)) return 'El cupón del influencer va de 1 a 1000 usos.';
     }
     return '';
   };
@@ -1290,7 +1317,7 @@ function MedioHoja({
           {fila('Para mandarle al medio', 'La propuesta, con los datos reales de su cupón.', propuesta)}
           {fila('Para su audiencia', 'El link corto del cupón: quien entra ve «Te invita…» arriba de la web.', audiencia)}
           {hecho.conductor !== null &&
-            fila(`Para el conductor (${hecho.conductor.codigo})`, `Su propio cupón, de ${usosConductor === 1 ? '1 uso' : `${usosConductor} usos`}.`, linkCorto(hecho.conductor.corto, idioma))}
+            fila(`Para el influencer (${hecho.conductor.codigo})`, `Su pack Node sin costo${usosConductor === 1 ? '' : `, para ${usosConductor} personas`}: entra por este link y lo activa al comprar el plan.`, linkCorto(hecho.conductor.corto, idioma))}
           <a class="cupones-principal medio-abrir" href={propuesta} target="_blank" rel="noopener">
             Abrir la propuesta
           </a>
@@ -1382,7 +1409,7 @@ function MedioHoja({
         <div class="cupones-grupo">
           <label class="cupones-check">
             <input type="checkbox" checked={conConductor} onChange={(e) => setConConductor((e.currentTarget as HTMLInputElement).checked)} />
-            Crear también el del conductor
+            Crear también el del influencer: pack Node gratis
           </label>
           {conConductor && (
             <div class="cupones-fila">
@@ -1404,7 +1431,7 @@ function MedioHoja({
               </label>
             </div>
           )}
-          <span class="cupones-ayuda">Para podcasts y canales: un cupón aparte para quien conduce, con las mismas condiciones y pocos usos.</span>
+          <span class="cupones-ayuda">Para quien conduce o recomienda: su propio cupón con un pack Node (10 regalos y 1 lista) sin costo, el que promete la propuesta. Misma vigencia, pocos usos.</span>
         </div>
         {aviso !== '' && <p class="cupones-ayuda" role="status">{aviso}</p>}
         <div class="cupones-error" role="alert">

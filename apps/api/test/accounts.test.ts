@@ -1297,6 +1297,9 @@ describe('Cuentas con passkey', () => {
     const std2 = (await (await req('/api/medios-oferta')).json()) as { da: { regalos: number | null }; maxUsos: number; dias: number };
     assert.deepEqual([std2.da.regalos, std2.maxUsos, std2.dias], [2, 80, 45]);
 
+    // registro_admin no se borra entre pruebas: se cuentan las filas nuevas.
+    const registros = async (accion: string) => Number((await sql`select count(*) as n from registro_admin where accion = ${accion}`)[0]?.n);
+    const [medios0, editados0] = [await registros('cupon_medio'), await registros('cupon_editado')];
     const logo = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(200)]).toString('base64');
     const pedido = { codigo: 'podcastbtc', socio: ' Bitcoin Podcast ', link: 'https://podcast.example', logo, da: { listas: 1 }, hasta: '2099-01-07T03:00:00.000Z', maxUsos: 50 };
     // Sin admin, o con datos inválidos: no crea nada.
@@ -1317,11 +1320,33 @@ describe('Cuentas con passkey', () => {
     const k = await sql<{ socio: string; socio_link: string; max_usos: number; origen: string; nota: string; email: string | null }[]>`select socio, socio_link, max_usos, origen, nota, email from cupones where codigo = 'PODCASTBTC'`;
     assert.deepEqual([k[0]!.socio, k[0]!.socio_link, k[0]!.max_usos, k[0]!.origen, k[0]!.nota, k[0]!.email], ['Bitcoin Podcast', 'https://podcast.example/', 50, 'admin', 'Medio: Bitcoin Podcast', null]);
     assert.equal(Number((await sql`select count(*) as n from cupones_logos`)[0]?.n), 2);
-    assert.equal(Number((await sql`select count(*) as n from cupones where codigo = 'PODCASTBTCVIP' and max_usos = 3 and socio = 'Bitcoin Podcast'`)[0]?.n), 1);
-    assert.equal(Number((await sql`select count(*) as n from registro_admin where accion = 'cupon_medio'`)[0]?.n), 1);
+    // El del influencer: pack Node (10 regalos y 1 lista) sin costo, con el mismo medio.
+    const vip = await sql<{ max_usos: number; socio: string; descuento: number; productos: string[]; da_regalos: number | null; da_listas: number | null }[]>`select * from cupones where codigo = 'PODCASTBTCVIP'`;
+    assert.deepEqual([vip[0]!.max_usos, vip[0]!.socio, vip[0]!.descuento, vip[0]!.productos, vip[0]!.da_regalos, vip[0]!.da_listas], [3, 'Bitcoin Podcast', 100, ['pack10_lista'], null, null]);
+    assert.equal(await registros('cupon_medio'), medios0 + 1);
     // La propuesta muestra el cupón real, con su link corto y su logo.
     const prop = (await (await req('/api/medios/PODCASTBTC')).json()) as { corto: string; conLogo: boolean };
     assert.deepEqual([prop.corto, prop.conLogo], [m.corto, true]);
+    // Editar el cupón y sus datos con una sola passkey: condiciones, usos, nombre, link y logo.
+    const editar = (codigo: string, b: Record<string, unknown>, cookie?: string) => req(`/api/admin/cupones/${codigo}/editar`, b, cookie);
+    const base = { da: { regalos: 2, listas: 1 }, desde: '2026-12-01T03:00:00.000Z', hasta: '2099-02-01T03:00:00.000Z', maxUsos: 80, nota: 'Editado', socio: 'Bitcoin Pod', link: 'https://pod.example' };
+    assert.equal((await editar('PODCASTBTC', base, ana.cookie)).status, 404);
+    assert.equal((await editar('PODCASTBTC', base)).status, 401);
+    assert.equal((await editar('PODCASTBTC', { ...base, da: null }, admin.cookie)).status, 400);
+    assert.equal((await editar('PODCASTBTC', { ...base, link: 'http://pod.example' }, admin.cookie)).status, 400);
+    assert.equal((await editar('NOEXISTE', base, admin.cookie)).status, 404);
+    assert.equal((await editar('PODCASTBTC', { ...base, logo: null }, admin.cookie)).status, 200);
+    const ed = await sql<{ da_regalos: number; da_listas: number; max_usos: number; nota: string; socio: string; socio_link: string; hasta: Date }[]>`select * from cupones where codigo = 'PODCASTBTC'`;
+    assert.deepEqual([ed[0]!.da_regalos, ed[0]!.da_listas, ed[0]!.max_usos, ed[0]!.nota, ed[0]!.socio, ed[0]!.socio_link, ed[0]!.hasta.toISOString()], [2, 1, 80, 'Editado', 'Bitcoin Pod', 'https://pod.example/', '2099-02-01T03:00:00.000Z']);
+    assert.equal(Number((await sql`select count(*) as n from cupones_logos where codigo = 'PODCASTBTC'`)[0]?.n), 0);
+    assert.equal(Number((await sql`select count(*) as n from cupones_logos where codigo = 'PODCASTBTCVIP'`)[0]?.n), 1);
+    // Sin el campo logo no lo toca; un PNG lo vuelve a poner. Sin nombre, se saca el medio.
+    assert.equal((await editar('PODCASTBTC', { ...base, logo }, admin.cookie)).status, 200);
+    assert.equal((await editar('PODCASTBTC', { ...base, socio: '' }, admin.cookie)).status, 200);
+    const ed2 = await sql<{ socio: string | null; socio_link: string | null }[]>`select socio, socio_link from cupones where codigo = 'PODCASTBTC'`;
+    assert.deepEqual([ed2[0]!.socio, ed2[0]!.socio_link], [null, null]);
+    assert.equal(Number((await sql`select count(*) as n from cupones_logos where codigo = 'PODCASTBTC'`)[0]?.n), 1);
+    assert.equal(await registros('cupon_editado'), editados0 + 3);
     // Repetido: avisa y no deja nada a medias (ni el del conductor nuevo).
     assert.equal((await req('/api/admin/cupones/medio', { ...pedido, codigo: 'OTROMEDIO', conductor: { codigo: 'PODCASTBTC', maxUsos: 3 } }, admin.cookie)).status, 409);
     assert.equal(Number((await sql`select count(*) as n from cupones where codigo = 'OTROMEDIO'`)[0]?.n), 0);
