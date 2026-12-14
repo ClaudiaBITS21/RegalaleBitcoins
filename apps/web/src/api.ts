@@ -454,6 +454,22 @@ export const api = {
     nota: string;
     email?: string;
   }) => post<{ codigo: string }>('/api/admin/cupones', c),
+  /** Editar un cupón y sus datos de una vez (pide passkey). `logo`: sin el campo no cambia; null lo saca. */
+  adminEditCoupon: (
+    codigo: string,
+    c: {
+      descuento: number | null;
+      productos: string[];
+      da: CouponCredits | null;
+      desde: string;
+      hasta: string | null;
+      maxUsos: number;
+      nota: string;
+      socio: string | null;
+      link: string | null;
+      logo?: string | null;
+    },
+  ) => post<{ codigo: string }>(`/api/admin/cupones/${encodeURIComponent(codigo)}/editar`, c),
   adminCouponUses: (codigo: string, maxUsos: number) => post<{ maxUsos: number }>(`/api/admin/cupones/${encodeURIComponent(codigo)}/usos`, { maxUsos }),
   adminCouponActive: (codigo: string, activo: boolean) => post<{ activo: boolean }>(`/api/admin/cupones/${encodeURIComponent(codigo)}/activo`, { activo }),
   // Conector de In House (handoff 6/12/2026).

@@ -1,4 +1,4 @@
-Estado: INTEGRADO (punto 2 en 58a56b1, #233; punto 1 en el PR «Cupón para un medio»). ABIERTOS respondidos por la responsable el 14/12/2026 («Ok a las dos»): 30 días por defecto; solo el cupón de audiencia, con casilla «Crear también el del conductor» apagada.
+Estado: INTEGRADO (punto 2 en 58a56b1, #233; punto 1 en f1a7c0f, #234; cupón del influencer con pack Node y edición de cupones pedidos por la responsable el 14/12, en el PR «Cupón del influencer y editar cupones»). ABIERTOS respondidos por la responsable el 14/12/2026 («Ok a las dos»): 30 días por defecto; solo el cupón de audiencia, con casilla «Crear también el del conductor» apagada.
 
 # Handoff 14/12/2026: botón «Cupón para un medio» y arreglo visual de «Conector In House»
 

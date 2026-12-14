@@ -247,6 +247,8 @@ export interface MediaOffer {
   readonly maxUsos: number;
   readonly dias: number;
 }
+/** El cupón del influencer de un medio: el pack Node (10 regalos y 1 lista) al 100 %. */
+export const MEDIA_INFLUENCER_PRODUCT = 'pack10_lista';
 /** De entrada (Rodolfo, 14/12/2026): 1 Lista, 50 cuentas, 30 días. */
 export const MEDIA_OFFER_DEFAULT: MediaOffer = { descuento: null, productos: [], da: { regalos: null, listas: 1, ocasiones: [] }, maxUsos: 50, dias: 30 };
 
@@ -600,8 +602,10 @@ export function registerCouponRoutes(app: Hono, deps: { sql: Sql; adminEmails: r
   /**
    * El cupón de un medio, de una sola vez (handoff 14/12/2026): crea el cupón abierto, le pone el
    * nombre y el link de quien lo promueve y su logo, todo en una transacción y con una sola
-   * passkey (no puede quedar un cupón sin su nombre). Con `conductor`, también el del conductor
-   * (podcasts y canales): mismo medio y mismas condiciones, con su propio código y pocos usos.
+   * passkey (no puede quedar un cupón sin su nombre). Con `conductor`, también el del influencer o
+   * conductor (podcasts y canales): mismo medio y misma vigencia, con su propio código y pocos usos,
+   * y siempre un pack Node (10 regalos y 1 lista) sin costo (Rodolfo, 14/12/2026), el que promete
+   * la propuesta («Exclusivo para vos»).
    * No pasa por los topes del conector: es del admin.
    */
   app.post('/api/admin/cupones/medio', async (c) => {
@@ -624,9 +628,13 @@ export function registerCouponRoutes(app: Hono, deps: { sql: Sql; adminEmails: r
       conductor = { codigo: cc, maxUsos: usesOf1(k.maxUsos, 1000) };
     }
     const creados = await sql.begin(async (tx) => {
-      const todos = [{ codigo: code, maxUsos, nota: terms.nota }, ...(conductor === null ? [] : [{ ...conductor, nota: `${terms.nota} (conductor)`.slice(0, 300) }])];
+      const packNode = { ...terms, descuento: 100, productos: [MEDIA_INFLUENCER_PRODUCT], daRegalos: null, daListas: null, ocasiones: [] };
+      const todos = [
+        { codigo: code, maxUsos, terms },
+        ...(conductor === null ? [] : [{ ...conductor, terms: { ...packNode, nota: `${terms.nota} (influencer: pack Node sin costo)`.slice(0, 300) } }]),
+      ];
       for (const k of todos) {
-        if ((await insertCoupon(tx, k.codigo, { ...terms, nota: k.nota }, k.maxUsos, null, null, account.email)).length === 0) throw new ApiError(409, 'cupon_existente');
+        if ((await insertCoupon(tx, k.codigo, k.terms, k.maxUsos, null, null, account.email)).length === 0) throw new ApiError(409, 'cupon_existente');
         await tx`update cupones set socio = ${socio}, socio_link = ${link} where codigo = ${k.codigo}`;
         if (logo !== null) await tx`insert into cupones_logos (codigo, datos) values (${k.codigo}, ${Buffer.from(logo)})`;
       }
@@ -636,6 +644,47 @@ export function registerCouponRoutes(app: Hono, deps: { sql: Sql; adminEmails: r
     });
     const corto = (k: string) => creados.find((r) => r.codigo === k)?.corto ?? '';
     return c.json({ codigo: code, corto: corto(code), conductor: conductor === null ? null : { codigo: conductor.codigo, corto: corto(conductor.codigo) } }, 201);
+  });
+
+  /**
+   * Editar un cupón y sus datos (Rodolfo, 14/12/2026): qué da, vigencia, usos, nota, y nombre, link
+   * y logo de quien lo promueve, con una sola passkey y en una transacción. El código y el link
+   * corto no cambian. `logo`: sin el campo no cambia, null lo saca, un PNG lo reemplaza. Los usos
+   * no bajan de los ya usados; uno para un mail sigue siendo de un uso. Las imágenes del link se
+   * borran para volver a armarlas con los datos nuevos. Queda en registro_admin.
+   */
+  app.post('/api/admin/cupones/:codigo/editar', async (c) => {
+    const account = await admin(c, true);
+    const code = codeOf(c.req.param('codigo'));
+    const b = await body(c);
+    const terms = termsOf(b);
+    const maxUsos = usesOf1(b.maxUsos);
+    const socio = b.socio === null || b.socio === undefined || (typeof b.socio === 'string' && b.socio.trim() === '') ? null : typeof b.socio === 'string' && b.socio.trim().length <= 60 ? b.socio.trim() : undefined;
+    if (socio === undefined) throw new ApiError(400, 'pedido_invalido');
+    const link = socio === null ? null : partnerLinkOf(b.link);
+    const logo = b.logo === undefined ? undefined : b.logo === null ? null : parseLogo(b.logo);
+    await sql.begin(async (tx) => {
+      await tx`select pg_advisory_xact_lock(hashtext(${`cupon:${code}`}))`;
+      const [k] = await tx<Coupon[]>`select * from cupones where codigo = ${code}`;
+      if (k === undefined) throw new ApiError(404, 'no_encontrado');
+      if (k.email !== null && maxUsos !== 1) throw new ApiError(409, 'cupon_de_un_uso');
+      if (maxUsos < (await usesTaken(tx, code))) throw new ApiError(409, 'usos_menos_que_usados');
+      await tx`
+        update cupones set descuento = ${terms.descuento}, productos = ${terms.productos}, da_regalos = ${terms.daRegalos}, da_listas = ${terms.daListas},
+          ocasiones = ${terms.ocasiones}, desde = ${terms.desde}, hasta = ${terms.hasta}, max_usos = ${maxUsos}, nota = ${terms.nota},
+          socio = ${socio}, socio_link = ${link}
+        where codigo = ${code}`;
+      if (logo === null) await tx`delete from cupones_logos where codigo = ${code}`;
+      else if (logo !== undefined) await tx`insert into cupones_logos (codigo, datos) values (${code}, ${Buffer.from(logo)}) on conflict (codigo) do update set datos = excluded.datos, creado = now()`;
+      await tx`delete from cupones_vistas where codigo = ${code}`;
+      const cambios = [
+        `usos ${k.max_usos} → ${maxUsos}`,
+        `socio ${k.socio ?? '—'} → ${socio ?? '—'}`,
+        ...(logo === undefined ? [] : [logo === null ? 'logo quitado' : 'logo nuevo']),
+      ];
+      await tx`insert into registro_admin (email, accion, detalle) values (${account.email}, 'cupon_editado', ${`${code}: ${cambios.join(', ')}`})`;
+    });
+    return c.json({ codigo: code });
   });
 
   /** Cambiar la oferta estándar para medios. Pide passkey y queda en registro_admin. */
