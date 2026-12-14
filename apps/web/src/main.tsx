@@ -12,13 +12,19 @@ import { countEvent } from './eventos.ts';
 import { captureOrigin } from './origen.ts';
 import { listenForInstall } from './pwa.ts';
 import { languageRedirect, visitLang } from './idiomaUrl.ts';
+import { entradaGiftem } from './marca.ts';
 import { localizeHref } from './rutas.ts';
 
 listenForInstall();
 // Las passkeys quedan atadas a regalalebitcoin.com (opción A de Rodolfo, 21/10): quien entra por
 // el dominio de Firebase pasa al .com en la misma página, con el # intacto (ahí va la clave del
 // regalo, que nunca llega a ningún servidor).
-if (ALLOW_MAINNET && (window.location.hostname === 'regalalebitcoins.web.app' || window.location.hostname === 'regalalebitcoins.firebaseapp.com')) {
+// giftembitcoin.com (10/12/2026) es la puerta de entrada de la marca en inglés y portugués: pasa a
+// regalalebitcoin.com en ese idioma, también con el # intacto (marca.ts).
+const giftem = ALLOW_MAINNET ? entradaGiftem(window.location, navigator.languages ?? [navigator.language]) : null;
+if (giftem !== null) {
+  window.location.replace(giftem);
+} else if (ALLOW_MAINNET && (window.location.hostname === 'regalalebitcoins.web.app' || window.location.hostname === 'regalalebitcoins.firebaseapp.com')) {
   window.location.replace(`https://regalalebitcoin.com${window.location.pathname}${window.location.search}${window.location.hash}`);
 } else {
   // La propuesta para medios la abre el medio, no su audiencia: no fija el origen ni cuenta la visita.

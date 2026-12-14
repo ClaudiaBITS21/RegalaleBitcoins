@@ -1,4 +1,5 @@
-import { B_PATH, WM } from './marca-trazos.ts';
+import type { MarcaId } from '../marca.ts';
+import { B_PATH, TRAZOS, WM } from './marca-trazos.ts';
 
 // El logotipo armado como SVG (manual de identidad v1, 19/10/2026): lo usan el mediakit (muestras
 // y descargas) y el cupón del link corto (/c/…, la página y su imagen para compartir).
@@ -25,7 +26,7 @@ export function caja(f: Caja, giro = -10): string {
   );
 }
 
-/** Versiones del logotipo: color de REGALALE, color de BITCOIN y caja. */
+/** Versiones del logotipo: color de la parte liviana (REGALALE, GIFT’EM), color de BITCOIN y caja. */
 export type Version = 'claro' | 'naranja' | 'oscuro';
 export const LOGO: Readonly<Record<Version, readonly [string, string, Caja]>> = {
   claro: ['#1A1530', '#FF8A1F', 'claro'],
@@ -43,15 +44,23 @@ const COMPACTO = (() => {
   return { ch: Math.round(160 * k * 10) / 10, cw: Math.round(148 * k * 10) / 10, gap: 30, b1, b2: Math.round((b1 + salto) * 10) / 10, top: Math.round((arriba - 34) * k * 10) / 10 };
 })();
 
-export function svgCompacto(v: Version, guias = false): string {
+/** El logotipo horizontal: la caja a la izquierda y el nombre en una línea. */
+export function svgLogo(v: Version, marca: MarcaId = 'regalale', colores?: readonly [string, string, Caja]): string {
+  const [a, b, f] = colores ?? LOGO[v];
+  const t = TRAZOS[marca];
+  return `<svg ${NS} viewBox="0 0 ${t.w} ${t.h}" width="${t.w}" height="${t.h}"><svg x="0" y="0" width="145" height="157" viewBox="38 34 148 160">${caja(f)}</svg><path d="${t.p1}" fill="${a}"/><path d="${t.p2}" fill="${b}"/></svg>`;
+}
+
+export function svgCompacto(v: Version, guias = false, marca: MarcaId = 'regalale'): string {
   const [a, b, f] = LOGO[v];
   const g = COMPACTO;
+  const t = TRAZOS[marca];
   const tx = g.cw + g.gap;
-  const w = Math.round((tx + Math.max(WM.wa, WM.wb)) * 10) / 10;
+  const w = Math.round((tx + Math.max(t.wa, t.wb)) * 10) / 10;
   const lineas = guias ? `<path d="M0 ${g.top}H${w}M0 ${g.b2}H${w}" stroke="#4CC9F0" stroke-width="2" stroke-dasharray="8 6" fill="none"/>` : '';
   return (
     `<svg ${NS} viewBox="0 0 ${w} ${g.ch}" width="${w}" height="${g.ch}"><svg x="0" y="0" width="${g.cw}" height="${g.ch}" viewBox="38 34 148 160">${caja(f)}</svg>` +
-    `<path transform="translate(${tx} ${g.b1})" d="${WM.b1}" fill="${a}"/><path transform="translate(${tx} ${g.b2})" d="${WM.b2}" fill="${b}"/>${lineas}</svg>`
+    `<path transform="translate(${tx} ${g.b1})" d="${t.b1}" fill="${a}"/><path transform="translate(${tx} ${g.b2})" d="${t.b2}" fill="${b}"/>${lineas}</svg>`
   );
 }
 

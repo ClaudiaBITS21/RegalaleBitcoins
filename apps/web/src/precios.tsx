@@ -151,7 +151,7 @@ export function PricingPage({ testnet }: { testnet: boolean }) {
   const [vivos, setVivos] = useState<Products | null>(null);
 
   useEffect(() => {
-    document.title = `${t('precios.kicker')} · Regalale Bitcoin`;
+    document.title = `${t('precios.kicker')} · ${t('marca')}`;
   }, [lang, trato]);
 
   useEffect(() => {

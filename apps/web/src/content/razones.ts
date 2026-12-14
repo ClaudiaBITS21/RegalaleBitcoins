@@ -74,7 +74,7 @@ const en: readonly Reason[] = [
   ["If they don't want it, you get it back or they swap it for cash.", 'No gift goes to waste.'],
   ['It truly belongs to whoever receives it.', 'It stays in their own wallet: neither we nor anyone else can freeze it or take it.'],
   ["It's not a gift card, it's real bitcoin.", 'A gift card has an expiry date, a catalog and a company behind it that has to honor it. This is bitcoin from day one: it never expires and they use it however they want.'],
-  ["It's run since 2009 and never closed.", 'Not on a holiday, not on a Sunday, not on December 25th.'],
+  ["It's been running since 2009 and has never closed.", 'Not on a holiday, not on a Sunday, not on December 25th.'],
   ['There will never be more than 21 million.', "You're giving a little piece of something nobody can make more of."],
 ];
 

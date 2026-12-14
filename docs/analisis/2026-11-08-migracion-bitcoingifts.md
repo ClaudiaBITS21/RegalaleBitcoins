@@ -1,5 +1,10 @@
 # Migración a BitcoinGifts
 
+> **10/12/2026:** la responsable registró `giftembitcoin.com` y pidió otra cosa: la marca por
+> idioma («Gift’em Bitcoin» en inglés, «Gift em Bitcoin» en portugués; castellano e italiano siguen
+> como «Regalale Bitcoin»), sin migrar el dominio. Está en `docs/handoff/2026-12-10/gift-em-bitcoin.md`.
+> Esta exploración queda como antecedente; si BitcoinGifts sigue en pie o no, lo dice la responsable.
+
 Fecha: 08/11/2026. Estado: **exploración** (no se toca mainnet hasta tener el dominio y el OK de la
 responsable).
 

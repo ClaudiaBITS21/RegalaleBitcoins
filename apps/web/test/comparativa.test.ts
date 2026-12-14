@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { COLUMNAS, COMPARATIVA, COMPARATIVA_TU, DIRECTO_COLUMNAS, FILAS, RELEVADO, type TextosComparativa, VALORES } from '../src/content/comparativa.ts';
+import { MARCAS, marcaDe } from '../src/marca.ts';
 import { VOSEO } from './voseo.ts';
 
 interface Item {
@@ -69,11 +70,18 @@ describe('Comparativa', () => {
     const quedan = textos(COMPARATIVA_TU).filter((t) => VOSEO.test(t));
     assert.deepEqual(quedan, []);
     const n = textos(COMPARATIVA.es).length;
-    for (const c of [COMPARATIVA_TU, COMPARATIVA.pt, COMPARATIVA.en, COMPARATIVA.it]) {
+    const cada = [
+      [COMPARATIVA_TU, marcaDe('es', 'tu')],
+      [COMPARATIVA.pt, marcaDe('pt')],
+      [COMPARATIVA.en, marcaDe('en')],
+      [COMPARATIVA.it, marcaDe('it')],
+    ] as const;
+    for (const [c, marca] of cada) {
       assert.equal(textos(c).length, n);
       assert.ok(textos(c).every((t) => t.trim() !== ''));
-      // La marca va marcada (*…* o _…_) en el título en todos los idiomas.
-      assert.match(c.titulo, /[*_]Reg[aá]lale Bitcoin[*_]/);
+      // La marca del idioma (marca.ts) va marcada (*…* o _…_) en el título, y es la única que se nombra.
+      assert.ok(c.titulo.includes(`*${marca.nombre}*`) || c.titulo.includes(`_${marca.nombre}_`), c.titulo);
+      for (const t of textos(c)) for (const otra of MARCAS) if (otra.id !== marca.id) assert.ok(!t.includes(otra.nombre), t);
     }
   });
 

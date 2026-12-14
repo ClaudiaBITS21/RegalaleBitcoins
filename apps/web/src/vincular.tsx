@@ -26,7 +26,7 @@ export function LinkPage({ testnet }: { testnet: boolean }) {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    document.title = `${t('vincular.titulo')} · Regalale Bitcoin`;
+    document.title = `${t('vincular.titulo')} · ${t('marca')}`;
   }, []);
 
   const send = async () => {
