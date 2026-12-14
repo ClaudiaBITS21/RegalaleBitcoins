@@ -36,6 +36,11 @@ export function ConectorAutorizarPage() {
         );
       });
   useEffect(() => {
+    // Sin pedido no hay nada que aprobar: /admin/conector lleva al bloque del admin (14/12/2026).
+    if (id === '') {
+      window.location.replace('/admin#conector');
+      return;
+    }
     document.title = 'Conectar con Claude · Regalale Bitcoin';
     void cargar();
   }, []);

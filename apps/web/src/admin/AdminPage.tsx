@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { type AdminSummary, ApiFailure, api } from '../api.ts';
 import { ALLOW_MAINNET } from '../config.ts';
 import { occasionLabel } from '../content/occasions.ts';
@@ -220,6 +220,13 @@ export function AdminPage() {
   const [data, setData] = useState<AdminSummary | null>(null);
   const [error, setError] = useState<'sesion' | 'prohibido' | 'red' | null>(null);
   const [busy, setBusy] = useState(false);
+  // Al entrar o saltar a una sección por el link (/admin#conector), dejar a la vista las secciones
+  // y el título del bloque, no la mitad de la página donde estaba el scroll (handoff 14/12/2026).
+  const navRef = useRef<HTMLElement>(null);
+  const cargado = data !== null;
+  useEffect(() => {
+    if (cargado && window.location.hash.length > 1) navRef.current?.scrollIntoView({ block: 'start' });
+  }, [seccion, cargado]);
 
   const load = async (fresh = false) => {
     setBusy(true);
@@ -337,7 +344,7 @@ export function AdminPage() {
             Crear cupones
           </a>
         </div>
-        <nav class="admin-secciones" aria-label="Secciones del admin">
+        <nav ref={navRef} class="admin-secciones" aria-label="Secciones del admin">
           {SECCIONES.map(([k, label]) => (
             <a key={k} href={`#${k}`} class={k === seccion ? 'activa' : undefined} aria-current={k === seccion ? 'page' : undefined}>
               {label}
