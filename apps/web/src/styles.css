@@ -3847,7 +3847,7 @@ svg.tarjeta-imagen {
 .pagina.pagina-ancha:not(.pagina-home) .contenido { max-width: 1180px; }
 .admin-cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .admin-cabecera .boton { width: auto; }
-.admin-secciones { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 12px; border-bottom: 2px solid var(--borde); }
+.admin-secciones { scroll-margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 12px; border-bottom: 2px solid var(--borde); }
 .admin-secciones a { padding: 8px 16px; border: 2px solid var(--borde); border-radius: 999px; color: var(--tinta); font-weight: 600; text-decoration: none; }
 .admin-secciones a:hover { border-color: var(--tinta); }
 .admin-secciones a.activa { background: var(--tinta); border-color: var(--tinta); color: var(--blanco); }
@@ -3863,6 +3863,37 @@ svg.tarjeta-imagen {
 .admin-fila-boton { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
 .admin-detalle > td { padding: 14px 12px 18px; background: var(--papel); text-align: left; white-space: normal; }
 .admin-tabla td.admin-celda-larga { min-width: 14em; white-space: normal; overflow-wrap: anywhere; }
+
+/* Conector In House (handoff 14/12/2026): resumen arriba, topes en grilla, planes como chips. */
+.admin-conector { --c-borde: #eadfd3; display: grid; gap: 14px; }
+.admin-conector .admin-cabecera-seccion { margin-bottom: 0; }
+.admin-conector h3 { margin: 6px 0 0; }
+.conector-resumen { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 14px; border: 2px solid var(--borde); border-radius: var(--radio); background: var(--papel); }
+.conector-url { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.conector-url code { overflow-wrap: anywhere; font-size: 0.9rem; }
+.conector-url .cupones-accion { border: 1.5px solid var(--borde); white-space: nowrap; }
+.conector-hoy { margin: 0; font-size: 0.95rem; }
+.conector-nota { margin: 0; font-size: 0.85rem; }
+.conector-topes { display: grid; gap: 16px; }
+.conector-grupo h4 { margin: 0 0 8px; font-size: 0.85rem; font-weight: 700; color: var(--suave); }
+.conector-grilla { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.conector-tope { display: grid; grid-template-rows: auto auto 1fr; gap: 4px; align-content: start; font-size: 0.9rem; font-weight: 600; }
+.conector-tope input { width: 6.5em; min-height: 38px; padding: 0 10px; border: 1.5px solid var(--borde); border-radius: 10px; font: inherit; font-variant-numeric: tabular-nums; }
+.conector-tope small { font-weight: 400; font-size: 0.78rem; color: var(--suave); }
+.conector-topes .boton { width: auto; }
+.conector-conexiones .conector-revocar { color: var(--acento-oscuro); }
+.conector-conexiones .conector-revocar:disabled { opacity: 0.5; cursor: default; }
+@media (max-width: 699px) {
+  .conector-grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .conector-tope input { width: 100%; }
+  /* En celular, cada conexión es una tarjetita: nada desborda. */
+  .conector-conexiones thead { display: none; }
+  .conector-conexiones, .conector-conexiones tbody, .conector-conexiones tr, .conector-conexiones td { display: block; width: auto; }
+  .conector-conexiones tr { padding: 8px 0; border-bottom: 1px solid var(--borde); }
+  .conector-conexiones td { border: 0; padding: 2px 0; white-space: normal; }
+  .conector-conexiones td[data-etiqueta]:not(:first-child)::before { content: attr(data-etiqueta) ': '; color: var(--suave); }
+  .conector-conexiones td:first-child { font-weight: 700; }
+}
 .admin-etiqueta { margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--naranja); color: var(--tinta); font-size: 0.75rem; font-weight: 700; }
 .admin-estado { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--gris); font-size: 0.8rem; font-weight: 600; }
 .admin-estado.vigentes { background: #d8f5e0; }
