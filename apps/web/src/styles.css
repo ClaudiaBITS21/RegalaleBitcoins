@@ -4360,3 +4360,19 @@ a.chip {
     transform: translateY(6px);
   }
 }
+
+/* «¿Tenés tus bitcoins en un exchange?» al pegar la dirección: plegado, para quien lo necesita. */
+.ayuda-exchange {
+  border: 2px solid var(--borde);
+}
+.ayuda-exchange summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.ayuda-exchange ol {
+  margin: 10px 0 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}

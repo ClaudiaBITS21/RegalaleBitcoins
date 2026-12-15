@@ -211,6 +211,7 @@ export function ClaimPage({ id }: { id: string }) {
       <AddressStep
         network={network}
         giftAddress={gift.direccion}
+        ayudaExchange
         onDone={(d) => {
           setDestination(d);
           go('confirmar');

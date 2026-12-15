@@ -1398,7 +1398,7 @@ export const pt: Dict = {
   'bitin.guia.titulo': "O mais importante: suas 12 palavras.",
   'bitin.guia.texto': "Elas são a chave da sua carteira. Se perder o celular, com elas você recupera tudo; se outra pessoa as vir, pode levar tudo. Por isso vão no papel, e nunca aqui.",
   'bitin.direccion.titulo': "Quase lá.",
-  'bitin.direccion.texto': "O endereço é como um número de conta: pode ser compartilhado sem medo. Comparar o começo e o fim evita mandá-lo para outra carteira por engano.",
+  'bitin.direccion.texto': "O endereço é como um número de conta: pode ser compartilhado sem medo. Se você usa uma exchange, ele fica em «Receber» ou «Depositar». O importante é escolher sempre a rede Bitcoin.",
   'bitin.confirmar.titulo': "Última conferida.",
   'bitin.confirmar.texto': "Mover o presente para sua carteira tem um custo cobrado pela rede Bitcoin, não por nós. Se não tiver pressa, esperar às vezes sai mais barato.",
   'bitin.enviado.titulo': "Agora é seu!",
@@ -1410,4 +1410,9 @@ export const pt: Dict = {
   'bitin.directo': "Já sei como: ir direto",
   'bitin.ocultar': "Ocultar o Bitín",
   'bitin.mostrar': "Ver o Bitín",
+  'direccion.exchange.titulo': "Seus bitcoins estão numa exchange ou num app de compra?",
+  'direccion.exchange.1': "Na sua exchange, procure «Receber» ou «Depositar» e escolha Bitcoin (BTC).",
+  'direccion.exchange.2': "Se perguntar a rede, escolha Bitcoin. Nada de Lightning, BEP20 ou outra: em outra rede o presente pode se perder.",
+  'direccion.exchange.3': "Copie o endereço. Ele começa com bc1, 1 ou 3.",
+  'direccion.exchange.4': "Cole aqui e compare o começo e o fim com o da sua exchange.",
 };

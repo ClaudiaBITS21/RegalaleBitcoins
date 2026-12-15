@@ -129,6 +129,10 @@ try {
     await page.getByRole('button', { name: 'Ya tengo mi dirección' }).click();
     await page.getByRole('heading', { name: 'Pegá tu dirección' }).waitFor();
     await bitinDice(page, 'Ya casi.');
+    // Ayuda para sacar la dirección de un exchange, plegada.
+    await page.getByText('¿Tenés tus bitcoins en un exchange o en una app de compra?').click();
+    await page.getByText('Si te pregunta por la red, elegí Bitcoin.', { exact: false }).waitFor();
+    await shot(page, '05b-direccion-exchange');
     // La validación de siempre sigue igual: la dirección del propio regalo no se acepta.
     await page.getByLabel('Dirección de tu billetera').fill(guiado.address);
     await page.getByText('Esa es la dirección del regalo').waitFor();

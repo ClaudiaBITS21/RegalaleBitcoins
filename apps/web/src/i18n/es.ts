@@ -1398,7 +1398,7 @@ export const es = {
   'bitin.guia.titulo': "Lo más importante: tus 12 palabras.",
   'bitin.guia.texto': "Son la llave de tu billetera. Si perdés el teléfono, con ellas recuperás todo; si alguien más las ve, se lo puede llevar. Por eso van en papel, y nunca acá.",
   'bitin.direccion.titulo': "Ya casi.",
-  'bitin.direccion.texto': "La dirección es como un número de cuenta: se puede compartir sin miedo. Comparar el principio y el final evita mandarlo a otra billetera por error.",
+  'bitin.direccion.texto': "La dirección es como un número de cuenta: se puede compartir sin miedo. Si usás un exchange, está donde dice «Recibir» o «Depositar». Lo importante es elegir siempre la red Bitcoin.",
   'bitin.confirmar.titulo': "Última revisión.",
   'bitin.confirmar.texto': "Mover el regalo a tu billetera tiene un costo que cobra la red de Bitcoin, no nosotros. Si no tenés apuro, esperar a veces sale más barato.",
   'bitin.enviado.titulo': "¡Ya es tuyo!",
@@ -1410,6 +1410,11 @@ export const es = {
   'bitin.directo': "Ya sé cómo: ir directo",
   'bitin.ocultar': "Ocultar a Bitín",
   'bitin.mostrar': "Ver a Bitín",
+  'direccion.exchange.titulo': "¿Tenés tus bitcoins en un exchange o en una app de compra?",
+  'direccion.exchange.1': "En tu exchange, buscá «Recibir» o «Depositar» y elegí Bitcoin (BTC).",
+  'direccion.exchange.2': "Si te pregunta por la red, elegí Bitcoin. No Lightning, ni BEP20, ni ninguna otra: si elegís otra red, el regalo se puede perder.",
+  'direccion.exchange.3': "Copiá la dirección. Empieza con bc1, 1 o 3.",
+  'direccion.exchange.4': "Pegala acá y compará el principio y el final con la de tu exchange.",
 } as const;
 
 export type Key = keyof typeof es;

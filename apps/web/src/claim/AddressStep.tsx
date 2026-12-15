@@ -59,6 +59,7 @@ export function AddressStep({
   titulo,
   intro,
   etiqueta,
+  ayudaExchange = false,
 }: {
   network: Network;
   giftAddress: string;
@@ -66,6 +67,8 @@ export function AddressStep({
   readonly titulo?: string;
   readonly intro?: string;
   readonly etiqueta?: string;
+  /** Quien recibe: cómo sacar la dirección de un exchange, sin nombrar ninguno (15/12/2026). */
+  readonly ayudaExchange?: boolean;
 }) {
   const { t } = useI18n();
   const [input, setInput] = useState('');
@@ -93,6 +96,19 @@ export function AddressStep({
     <div class="paso">
       <StepTitle>{titulo ?? t('direccion.titulo')}</StepTitle>
       {intro !== undefined && <p class="texto-suave">{intro}</p>}
+      {ayudaExchange && (
+        <details class="caja ayuda-exchange">
+          <summary>{t('direccion.exchange.titulo')}</summary>
+          <ol>
+            <li>{t('direccion.exchange.1')}</li>
+            <li>
+              <strong>{t('direccion.exchange.2')}</strong>
+            </li>
+            <li>{t('direccion.exchange.3')}</li>
+            <li>{t('direccion.exchange.4')}</li>
+          </ol>
+        </details>
+      )}
       <label class="campo">
         <span>{etiqueta ?? t('direccion.etiqueta')}</span>
         <div class="campo-con-boton">

@@ -425,4 +425,10 @@ export const tu: Partial<Record<Key, string>> = {
   'bitin.enviado.texto': "Puede tardar un rato en aparecer confirmado en tu billetera: es normal. Desde ahora, tu respaldo es lo que lo protege: guárdalo bien.",
   'bitin.programado.texto': "Sale solo cuando baje la comisión de la red: no tienes que hacer nada más. Vuelve a este link cuando quieras para ver cómo va.",
   'bitin.opciones.texto': "Puedes guardarlos, usarlos o venderlos. Tómate tu tiempo: lo que tienes es bitcoin de verdad, en una billetera tuya.",
+  'bitin.direccion.texto': "La dirección es como un número de cuenta: se puede compartir sin miedo. Si usas un exchange, está donde dice «Recibir» o «Depositar». Lo importante es elegir siempre la red Bitcoin.",
+  'direccion.exchange.titulo': "¿Tienes tus bitcoins en un exchange o en una app de compra?",
+  'direccion.exchange.1': "En tu exchange, busca «Recibir» o «Depositar» y elige Bitcoin (BTC).",
+  'direccion.exchange.2': "Si te pregunta por la red, elige Bitcoin. No Lightning, ni BEP20, ni ninguna otra: si eliges otra red, el regalo se puede perder.",
+  'direccion.exchange.3': "Copia la dirección. Empieza con bc1, 1 o 3.",
+  'direccion.exchange.4': "Pégala aquí y compara el principio y el final con la de tu exchange.",
 };

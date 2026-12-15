@@ -1397,7 +1397,7 @@ export const en: Dict = {
   'bitin.guia.titulo': "Most important: your 12 words.",
   'bitin.guia.texto': "They’re the key to your wallet. If you lose your phone, they get everything back; if someone else sees them, they can take it all. That’s why they go on paper, and never here.",
   'bitin.direccion.titulo': "Almost there.",
-  'bitin.direccion.texto': "The address is like an account number: it’s safe to share. Comparing the start and the end keeps it from going to another wallet by mistake.",
+  'bitin.direccion.texto': "The address is like an account number: it’s safe to share. If you use an exchange, it’s under “Receive” or “Deposit”. What matters is always choosing the Bitcoin network.",
   'bitin.confirmar.titulo': "One last check.",
   'bitin.confirmar.texto': "Moving the gift to your wallet has a cost charged by the Bitcoin network, not by us. If you’re not in a hurry, waiting is sometimes cheaper.",
   'bitin.enviado.titulo': "It’s yours now!",
@@ -1409,4 +1409,9 @@ export const en: Dict = {
   'bitin.directo': "I know how: go straight ahead",
   'bitin.ocultar': "Hide Bitín",
   'bitin.mostrar': "Show Bitín",
+  'direccion.exchange.titulo': "Is your bitcoin on an exchange or a buying app?",
+  'direccion.exchange.1': "On your exchange, look for “Receive” or “Deposit” and choose Bitcoin (BTC).",
+  'direccion.exchange.2': "If it asks for the network, choose Bitcoin. Not Lightning, not BEP20, nothing else: on another network the gift can be lost.",
+  'direccion.exchange.3': "Copy the address. It starts with bc1, 1 or 3.",
+  'direccion.exchange.4': "Paste it here and compare the start and the end with the one on your exchange.",
 };
