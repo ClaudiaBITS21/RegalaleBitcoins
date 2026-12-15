@@ -10,8 +10,8 @@ export interface Mail {
   readonly text: string;
   /** Versión con el diseño de la marca (la de texto queda para los programas que no muestran HTML). */
   readonly html?: string;
-  /** El nombre del remitente, si no es el de siempre: el de la marca del idioma del mail (marca.ts). */
-  readonly fromName?: string;
+  /** El idioma del mail: define el remitente y la respuesta (marca.ts). Sin idioma, el configurado. */
+  readonly lang?: Lang;
 }
 
 export interface Mailer {
@@ -23,10 +23,11 @@ export class MailError extends Error {}
 export function resendMailer(apiKey: string, from: string, fetchImpl: typeof fetch = fetch): Mailer {
   return {
     async send(mail) {
+      const remitente = remitenteDe(from, mail.lang);
       const res = await fetchImpl('https://api.resend.com/emails', {
         method: 'POST',
         headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
-        body: JSON.stringify({ from: remitenteDe(from, mail.fromName), to: [mail.to], subject: mail.subject, text: mail.text, ...(mail.html === undefined ? {} : { html: mail.html }) }),
+        body: JSON.stringify({ from: remitente.from, ...(remitente.replyTo === undefined ? {} : { reply_to: remitente.replyTo }), to: [mail.to], subject: mail.subject, text: mail.text, ...(mail.html === undefined ? {} : { html: mail.html }) }),
         signal: AbortSignal.timeout(10_000),
       });
       if (!res.ok) throw new MailError(`Resend respondió ${res.status}: ${(await res.text()).slice(0, 200)}`);
@@ -122,8 +123,8 @@ const CONGRATS: Readonly<Record<Lang, Congrats>> = {
 /** « de Cumpleaños» en el idioma del mail (vacío sin ocasión). */
 const OF: Readonly<Record<Lang, string>> = { es: ' de {o}', pt: ' de {o}', en: ' for {o}', it: ' per {o}' };
 
-/** El remitente lleva el nombre de la marca del idioma; en castellano e italiano, el configurado. */
-const sender = (lang: Lang): { fromName?: string } => (MARCAS[lang].sufijo === '' ? {} : { fromName: MARCAS[lang].remitente });
+/** El remitente sale del idioma del mail (marca.ts). */
+const sender = (lang: Lang): { lang: Lang } => ({ lang });
 
 const fill = (s: string, vars: Record<string, string>): string => s.replace(/\{(\w+)\}/g, (m, k: string) => vars[k] ?? m);
 

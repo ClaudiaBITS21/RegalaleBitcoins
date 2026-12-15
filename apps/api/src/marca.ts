@@ -16,21 +16,43 @@ export interface Marca {
    * servicio de envío codifique el encabezado.
    */
   readonly remitente: string;
+  /**
+   * La dirección del remitente en ese idioma (pedido de Rodolfo, 15/12/2026), con respuestas a la
+   * dirección configurada (`MAIL_FROM`, hola@regalalebitcoin.com): giftembitcoin.com no recibe
+   * correo. Sin dirección propia (castellano), el remitente es el configurado tal cual.
+   */
+  readonly direccion?: string;
 }
 
 const REGALALE: Marca = { nombre: 'Regalale Bitcoin', dominio: 'regalalebitcoin.com', sufijo: '', remitente: 'Regalale Bitcoin' };
 
 export const MARCAS: Readonly<Record<Lang, Marca>> = {
   es: REGALALE,
-  it: REGALALE,
-  en: { nombre: 'Gift’em Bitcoin', dominio: 'giftembitcoin.com', sufijo: '-en', remitente: "Gift'em Bitcoin" },
-  pt: { nombre: 'Gift em Bitcoin', dominio: 'giftembitcoin.com', sufijo: '-pt', remitente: 'Gift em Bitcoin' },
+  it: { ...REGALALE, direccion: 'ciao@regalalebitcoin.com' },
+  en: { nombre: 'Gift’em Bitcoin', dominio: 'giftembitcoin.com', sufijo: '-en', remitente: "Gift'em Bitcoin", direccion: 'hello@giftembitcoin.com' },
+  pt: { nombre: 'Gift em Bitcoin', dominio: 'giftembitcoin.com', sufijo: '-pt', remitente: 'Gift em Bitcoin', direccion: 'ola@giftembitcoin.com' },
 };
 
-/** «Nombre <mail>» con el nombre de la marca del idioma y la misma dirección configurada. */
-export function remitenteDe(from: string, nombre: string | undefined): string {
-  if (nombre === undefined) return from;
+/** El dominio con el que está configurado el envío en producción (MAIL_FROM). */
+const DOMINIO_ENVIO = 'regalalebitcoin.com';
+
+export interface Remitente {
+  readonly from: string;
+  readonly replyTo?: string;
+}
+
+/**
+ * El remitente de un mail en el idioma dado. Con el remitente de producción (una dirección de
+ * regalalebitcoin.com), los idiomas con dirección propia salen desde ella, con el nombre de su marca
+ * y respuestas a la dirección configurada. Con otro remitente (desarrollo, onboarding@resend.dev)
+ * solo cambia el nombre: esas direcciones no se pueden usar desde otra cuenta de Resend.
+ */
+export function remitenteDe(from: string, lang: Lang | undefined): Remitente {
+  if (lang === undefined) return { from };
+  const marca = MARCAS[lang];
   const m = /<([^<>]+)>\s*$/.exec(from);
-  const direccion = m?.[1] ?? from.trim();
-  return `${nombre} <${direccion}>`;
+  const configurada = (m?.[1] ?? from).trim();
+  if (marca.direccion === undefined) return marca.sufijo === '' ? { from } : { from: `${marca.remitente} <${configurada}>` };
+  if (!configurada.toLowerCase().endsWith(`@${DOMINIO_ENVIO}`)) return { from: `${marca.remitente} <${configurada}>` };
+  return { from: `${marca.remitente} <${marca.direccion}>`, replyTo: configurada };
 }
