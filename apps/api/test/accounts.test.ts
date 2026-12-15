@@ -1260,8 +1260,11 @@ describe('Cuentas con passkey', () => {
     assert.equal((await req('/api/admin/cupones', { codigo: 'PODCASTBTC', da: { unidad: 'lista_otras', cantidad: 1 }, hasta: '2099-01-07T03:00:00.000Z', maxUsos: 50 }, admin.cookie)).status, 201);
     const r = await req('/api/medios/podcastbtc');
     assert.equal(r.status, 200);
-    const m = (await r.json()) as { codigo: string; corto: string; da: { listas: number | null }; hasta: string; maxUsos: number; conLogo: boolean };
+    const m = (await r.json()) as { codigo: string; corto: string; descuento: number | null; productos: string[]; da: { listas: number | null }; hasta: string; maxUsos: number; conLogo: boolean };
     assert.equal(m.codigo, 'PODCASTBTC');
+    // Lo que da, completo: la página lo dice igual que la imagen del cupón.
+    assert.equal(m.descuento, null);
+    assert.deepEqual(m.productos, []);
     assert.match(m.corto, /^[A-HJKMNP-Z2-9]{5}$/);
     assert.equal(m.da.listas, 1);
     assert.equal(m.maxUsos, 50);

@@ -45,3 +45,30 @@ export function couponText(t: T, lang: UiLang, c: Pick<CouponView, 'descuento' |
 
 /** Las ocasiones de un saldo de créditos («navidad,reyes»), dichas: «Navidad o Reyes». */
 export const occasionKeyText = (t: T, lang: UiLang, key: string): string => occasionsText(t, lang, key.split(','));
+
+/**
+ * Lo que da un cupón tal como lo dice su imagen (la del admin y la de la vista previa del link), con
+ * mayúscula inicial: la página de propuesta para un medio muestra lo mismo (Rodolfo, 14/12/2026).
+ * En castellano nombra los planes («Gratis el pack Node y 1 lista gratis»); en los otros idiomas,
+ * como la invitación. `planName`: el nombre de un plan en castellano.
+ */
+export function couponDescription(
+  t: T,
+  lang: UiLang,
+  c: Pick<CouponView, 'descuento' | 'productos' | 'da'>,
+  planName: (id: string) => string,
+): string {
+  const parts: string[] = [];
+  if (c.descuento !== null) {
+    if (lang === 'es') {
+      const names = c.productos.map(planName);
+      const packs = names.length === 0 ? 'los packs' : names.length === 1 ? `el pack ${names[0]}` : `los packs ${joinAnd(t, names)}`;
+      parts.push(c.descuento === 100 ? `gratis ${packs}` : `${c.descuento} % de descuento en ${packs}`);
+    } else {
+      parts.push(c.descuento === 100 ? t('invitacion.gratis') : t('invitacion.descuento', { n: c.descuento }));
+    }
+  }
+  parts.push(...creditsParts(t, lang, c.da));
+  const que = joinAnd(t, parts);
+  return que.charAt(0).toUpperCase() + que.slice(1);
+}

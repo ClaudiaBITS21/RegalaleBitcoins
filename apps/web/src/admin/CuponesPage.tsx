@@ -7,7 +7,7 @@ import { formatSats } from '../format.ts';
 import { translate, type UiLang } from '../i18n/index.ts';
 import { browserTrato } from '../i18n/trato.ts';
 import { couponImage } from '../cuponImagen.ts';
-import { creditsParts, joinAnd } from '../cuponTexto.ts';
+import { couponDescription } from '../cuponTexto.ts';
 import { type PreparedLogo, prepareLogo } from '../cuponLogo.ts';
 import { codigoDeNombre } from './medioCodigo.ts';
 
@@ -142,17 +142,6 @@ export function queDa(c: Borrador): string {
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
-/** Qué da el cupón, dicho para quien lo recibe: «un 21 % de descuento en los packs». */
-function beneficio(c: Borrador): string {
-  const partes: string[] = [];
-  if (c.descuento !== null) {
-    const packs = c.productos.length === 0 ? 'los packs' : c.productos.length === 1 ? `el pack ${nombrePlan(c.productos[0] as string)}` : `los packs ${listaY(c.productos.map(nombrePlan))}`;
-    partes.push(c.descuento === 100 ? `gratis ${packs}` : `un ${c.descuento} % de descuento en ${packs}`);
-  }
-  if (c.da !== null) partes.push(...creditosEs(c.da));
-  return listaY(partes);
-}
-
 const fechaLarga = (iso: string) => {
   const d = new Date(iso);
   return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
@@ -198,14 +187,11 @@ const fechaEn = (iso: string, lang: UiLang) => new Intl.DateTimeFormat(lang, { d
 /** Lo que dice la imagen del cupón en otro idioma: con los mismos textos que su página. */
 function textosEn(c: AdminCoupon, lang: UiLang): { que: string; hasta: string | null; etiqueta: string } {
   const t = (k: Parameters<typeof translate>[1], v?: Record<string, string | number>) => translate(lang, k, v);
-  const partes: string[] = [];
-  if (c.descuento !== null) partes.push(c.descuento === 100 ? t('invitacion.gratis') : t('invitacion.descuento', { n: c.descuento }));
-  if (c.da !== null) partes.push(...creditsParts(t, lang, c.da));
-  const que = joinAnd(t, partes);
+  const que = couponDescription(t, lang, c, nombrePlan);
   const empieza = new Date(c.desde).getTime() > Date.now() ? fechaEn(c.desde, lang) : null;
   const hasta = c.hasta === null ? null : fechaEn(ultimoDia(c.hasta), lang);
   const fechas = empieza !== null ? (hasta === null ? t('cupon.desde', { fecha: empieza }) : t('cupon.del', { desde: empieza, hasta })) : hasta === null ? null : t('cupon.hasta', { fecha: hasta });
-  return { que: que.charAt(0).toUpperCase() + que.slice(1), hasta: fechas, etiqueta: t('cupon.etiqueta').toLocaleUpperCase(lang) };
+  return { que, hasta: fechas, etiqueta: t('cupon.etiqueta').toLocaleUpperCase(lang) };
 }
 
 /**
@@ -215,14 +201,15 @@ function textosEn(c: AdminCoupon, lang: UiLang): { que: string; hasta: string | 
 export function imagenCupon(c: AdminCoupon, logo?: string | null, lang: UiLang = 'es') {
   const logoUrl = logo !== undefined ? logo : c.conLogo ? `/api/c/${c.corto}/logo.png?v=${Date.now()}` : null;
   if (lang !== 'es') return { codigo: c.codigo, ...textosEn(c, lang), logo: logoUrl, lang };
-  const que = beneficio(c).replace(/^un /, '');
+  // La misma frase que muestra la propuesta para medios (couponDescription).
+  const que = couponDescription((k, v) => translate('es', k, v), 'es', c, nombrePlan);
   // Si todavía no empezó (el de un evento se comparte antes), las dos fechas.
   const empieza = new Date(c.desde).getTime() > Date.now() ? fechaLarga(c.desde) : null;
   const hasta = c.hasta === null ? null : fechaLarga(ultimoDia(c.hasta));
   const fechas = empieza !== null ? (hasta === null ? `Válido desde el ${empieza}` : `Válido del ${empieza} al ${hasta}`) : hasta === null ? null : `Válido hasta el ${hasta}`;
   return {
     codigo: c.codigo,
-    que: que.charAt(0).toUpperCase() + que.slice(1),
+    que,
     hasta: fechas,
     logo: logoUrl,
   };
