@@ -1,6 +1,6 @@
 # Handoff 14/12/2026: propuesta a medios — sale el pedido de aclarar la colaboración y los cupos se muestran como número
 
-**Estado: INTEGRADO (commit pendiente).** Decisiones de Rodolfo del 14/12/2026. Revisado contra `main` en c26a6bf. Toca solo la página `/medios/CODIGO`. Original en el Drive: «2026-12-14 - propuesta a medios, pedidos y cupos.md».
+**Estado: INTEGRADO (commit 76f55b0).** Decisiones de Rodolfo del 14/12/2026. Revisado contra `main` en c26a6bf. Toca solo la página `/medios/CODIGO`. Original en el Drive: «2026-12-14 - propuesta a medios, pedidos y cupos.md».
 
 ## Decisiones de Rodolfo (14/12/2026)
 
