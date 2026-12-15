@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import './mediakit-bitin.css';
 import { caja, type Caja, dataUrl, NS, svgCompacto, svgLogo, type Version } from './content/logo.ts';
 import { B_PATH, WM } from './content/marca-trazos.ts';
 import { DOMINIO_GIFTEM, MARCAS } from './marca.ts';
@@ -208,10 +209,11 @@ export function MediakitPage() {
           <div class="porque-hero-texto">
             <p class="kicker kicker-tinta">Mediakit · Manual de identidad v1 · octubre 2026</p>
             <Img svg={svgLogo('naranja')} alt="Regalale Bitcoin" class="mk-portada-logo" />
-            <p class="bajada">Cómo se dibuja, se escribe y se usa la marca de regalalebitcoin.com, con los logos para descargar.</p>
+            <p class="bajada">Cómo se dibuja, se escribe y se usa la marca de regalalebitcoin.com, con los logos y el personaje Bitín para descargar.</p>
             <a class="boton boton-primario mk-ir" href="#descargas">
               Descargar logos (SVG y PNG) ↓
             </a>
+            <a class="boton boton-secundario mk-ir" href="#bitin">Conocé a Bitín ↓</a>
           </div>
         </div>
       </section>
@@ -659,6 +661,39 @@ export function MediakitPage() {
           <p class="mk-suave" aria-live="polite">
             {estado}
           </p>
+        </Capitulo>
+        <Capitulo n="13" id="bitin" titulo="Bitín · personaje de la marca">
+          <p>
+            Bitín es Bitcoin personificado: un regalo que cobra vida y acompaña a quien lo recibe. Es cálido, paciente, confiable y un poco pícaro. No reemplaza al logotipo ni representa una billetera o un servicio de custodia.
+          </p>
+          <div class="mk-grilla-2">
+            <Muestra fondo="claro" titulo="Bitín · 2D Confeti" texto="Versión para la web y la app: apertura del regalo, pasos de recepción, respaldo y consejos.">
+              <img class="mk-bitin-lamina" src="/bitin/bitin-confeti.webp" alt="Bitín en estilo Confeti, saludando, caminando y sentado, con moño rojo y zapatos de distinto color" width={1536} height={1024} loading="lazy" />
+            </Muestra>
+            <Muestra fondo="claro" titulo="Bitín · 3D retro" texto="Versión para redes sociales, videos, campañas y relatos. Materiales mate, expresiones sencillas y gestos cercanos.">
+              <img class="mk-bitin-lamina" src="/bitin/bitin-3d.webp" alt="Bitín en tres poses tridimensionales, con moño rojo y zapatos rojo cereza y naranja cobrizo" width={1536} height={1024} loading="lazy" />
+            </Muestra>
+          </div>
+          <div class="mk-botones">
+            <a class="mk-boton-dl mk-bitin-download" href="/bitin/bitin-confeti.webp" download="bitin-confeti.webp">Descargar Bitín 2D (WebP)</a>
+            <a class="mk-boton-dl mk-bitin-download" href="/bitin/bitin-3d.webp" download="bitin-3d.webp">Descargar Bitín 3D (WebP)</a>
+          </div>
+          <h3>Rasgos que se mantienen en ambas versiones</h3>
+          <ul class="mk-lista">
+            <li>Moneda con símbolo ₿, mirada amable y expresión serena; no una cara infantil ni una sonrisa comercial.</li>
+            <li>Moño rojo como identidad de regalo, brazos y piernas simples, y siempre un zapato rojo y otro naranja cobrizo. Los colores tienen intensidad similar y se distinguen de las piernas.</li>
+            <li>Puede usar accesorios para cada ocasión sin perder su silueta ni sus zapatos desparejos.</li>
+            <li>En Confeti: moneda amarilla, borde naranja y contornos tinta. En 3D: moneda naranja, extremidades marrón oscuro y acabado mate.</li>
+          </ul>
+          <h3>Cómo habla y qué representa</h3>
+          <p>
+            Acompaña sin apurar, explica sin jerga y celebra sin exagerar. Ayuda a entender la información on-chain, el respaldo y la seguridad, y a pensar en el futuro. Nunca promete un precio ni pide claves, palabras de recuperación o acceso a los fondos.
+          </p>
+          <div class="mk-frase">
+            <span class="mk-etiqueta">Ejemplo de voz</span>
+            <p>«Vos disfrutá el presente. Yo te acompaño hacia el futuro».</p>
+          </div>
+          <p class="mk-suave">Las láminas son referencias de identidad en tres poses, con fondo. No sustituyen los archivos del logotipo ni constituyen todavía un modelo 3D animable o un SVG vectorial.</p>
         </Capitulo>
       </main>
       <SiteFooter />
