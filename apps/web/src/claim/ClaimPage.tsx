@@ -307,7 +307,7 @@ export function ClaimPage({ id }: { id: string }) {
 
   return (
     <Layout testnet={network === null ? !ALLOW_MAINNET : network.name !== 'mainnet'} onBack={back}>
-      {escena !== null && (guiado ? <Bitin escena={escena} onOcultar={() => setGuiado(false)} /> : <BitinVolver onMostrar={() => setGuiado(true)} />)}
+      {escena !== null && (guiado ? <Bitin escena={escena} de={gift?.de} onOcultar={() => setGuiado(false)} /> : <BitinVolver onMostrar={() => setGuiado(true)} />)}
       {body}
     </Layout>
   );

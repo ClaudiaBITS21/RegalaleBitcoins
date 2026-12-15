@@ -176,6 +176,7 @@ try {
     await p2.getByRole('heading', { name: 'Escribí las 4 palabras' }).waitFor();
     // Bitín acompaña siempre hasta las palabras; con «ir directo» después salta a la dirección.
     await bitinDice(p2, 'Primero, necesitamos abrir tu regalo.');
+    await p2.locator('.bitin-globo p', { hasText: 'te dio La tía Marta por otro lado' }).waitFor();
     await shot(p2, '12-directo-palabras');
     await palabras(p2, directo.words);
     await p2.getByRole('heading', { name: 'Pegá tu dirección' }).waitFor();

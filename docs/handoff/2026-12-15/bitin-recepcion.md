@@ -1,6 +1,6 @@
 # Bitín y recepción de regalos (GPT, 15/12/2026)
 
-Estado: INTEGRADO en la rama `claude/bitin-recepcion-real` (sin merge hasta que Rodolfo apruebe la vista previa)
+Estado: INTEGRADO (PR #254, aprobado por Rodolfo el 15/12/2026 para mergear y publicar)
 
 Origen: Drive, carpeta «Claude y GPT», archivo «2026-12-15 GPT - Regalale Bitcoin Bitín recepción.html»
 (prototipo navegable con datos de ejemplo; no se copia acá porque trae imágenes embebidas).
