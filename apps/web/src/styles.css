@@ -4215,11 +4215,11 @@ a.chip {
 .medios-cupon { max-width: 520px; margin: 18px 0 8px; }
 .medios-logo-vacio { display: inline-flex; align-items: center; min-height: 40px; padding-right: 4px; font-weight: 700; font-size: 0.85rem; color: var(--suave); border-style: dashed; }
 .medios-subir { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0 18px; }
-.medios-cupos { display: flex; flex-wrap: wrap; gap: 6px; max-width: 520px; margin: 8px 0 4px; }
-.medios-cupos i { width: 14px; height: 14px; border-radius: 50%; background: var(--naranja); border: 2px solid var(--tinta); }
-.medios-cupos i:nth-child(4n + 2) { background: var(--amarillo); }
-.medios-cupos i:nth-child(4n + 3) { background: var(--rosa); }
-.medios-cupos i:nth-child(4n + 4) { background: var(--celeste); }
+.medios-cupos { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 14px 0 4px; }
+.medios-cupos .medios-texto { margin: 0; flex: 1 1 260px; }
+.medios-cupos-n { display: inline-flex; flex-direction: column; align-items: center; margin: 0; padding: 10px 20px 12px; background: var(--amarillo); color: var(--tinta); border: 2px solid var(--tinta); border-radius: 16px; line-height: 1; }
+.medios-cupos-n strong { font-family: var(--titulos); font-weight: 800; font-size: 2.6rem; }
+.medios-cupos-n span { font-weight: 700; font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; margin-top: 4px; }
 .medios-link { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0 16px; }
 .medios-link code { padding: 10px 14px; border: 2px solid var(--tinta); border-radius: 12px; background: var(--papel); color: var(--tinta); overflow-wrap: anywhere; }
 .medios-episodio-et { font-weight: 700; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--suave); }

@@ -95,7 +95,6 @@ export function MediaPage({ testnet, code }: { readonly testnet: boolean; readon
   // El link que cuenta es el del cupón: /c/ con su código corto. Hasta que exista, el de la invitación.
   const link = datos.corto !== null ? `${SITIO}/c/${datos.corto}` : `${SITIO}/invitacion/${codigo}`;
   const href = (path: string) => localizeHref(path, lang);
-  const n = Math.max(1, Math.min(500, datos.maxUsos));
 
   const copiar = async () => {
     try {
@@ -213,11 +212,12 @@ export function MediaPage({ testnet, code }: { readonly testnet: boolean; readon
               <small class="texto-suave">{m('subir-n')}</small>
             </div>
           )}
-          <p class="medios-texto">{m('cupos-p', { n: datos.maxUsos, fecha: fechaLarga })}</p>
-          <div class="medios-cupos" role="img" aria-label={m('cupos-p', { n: datos.maxUsos, fecha: fechaLarga })}>
-            {Array.from({ length: n }, (_, i) => (
-              <i key={i} />
-            ))}
+          {/* Cuántos cupos tiene el cupón (el total, no los que quedan), destacado como número (handoff 14/12/2026). */}
+          <div class="medios-cupos">
+            <p class="medios-cupos-n">
+              <strong>{new Intl.NumberFormat(lang).format(datos.maxUsos)}</strong> <span>{m(datos.maxUsos === 1 ? 'cupos-1' : 'cupos-n')}</span>
+            </p>
+            <p class="medios-texto">{m('cupos-p', { fecha: fechaLarga })}</p>
           </div>
         </section>
 
@@ -241,7 +241,7 @@ export function MediaPage({ testnet, code }: { readonly testnet: boolean; readon
         <section class="seccion" aria-labelledby="medios-p">
           <h2 id="medios-p">{m('p-h')}</h2>
           <ol class="medios-pedidos">
-            {(['p-1', 'p-2', 'p-3', 'p-4'] as const).map((k) => (
+            {(['p-1', 'p-2', 'p-3'] as const).map((k) => (
               <li key={k}>{m(k)}</li>
             ))}
           </ol>
