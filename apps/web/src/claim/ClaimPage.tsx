@@ -54,6 +54,9 @@ export function ClaimPage({ id }: { id: string }) {
   const pasos = usePasosHistorial<Step>('reclamoPaso', ['regalo'], sending);
   // Con Bitín (guiado) o directo: solo presentación, en memoria; no toca ninguna validación.
   const [guiado, setGuiado] = useState(true);
+  // «Ir directo» (15/12/2026): ya tiene billetera. Bitín acompaña hasta las palabras y después se
+  // salta la pregunta de la billetera y va a la dirección, con Bitín oculto (se puede volver a ver).
+  const [directo, setDirecto] = useState(false);
   // Eligió recibir en un exchange (15/12/2026): la dirección con la ayuda abierta y Bitín acorde.
   const [viaExchange, setViaExchange] = useState(false);
   // Hoy la comisión se lleva una parte grande del regalo: Bitín sugiere volver otro día (15/12/2026).
@@ -127,7 +130,13 @@ export function ClaimPage({ id }: { id: string }) {
       wallet.current?.wipe();
       wallet.current = w;
       countEvent('palabras_ok', id);
-      go('billetera');
+      if (directo) {
+        setViaExchange(false);
+        setGuiado(false);
+        go('direccion');
+      } else {
+        go('billetera');
+      }
       return null;
     } catch (e) {
       return isCoreError(e, 'INVALID_WORD') ? t('palabras.fueraDeLista') : t('palabras.incorrectas');
@@ -165,7 +174,8 @@ export function ClaimPage({ id }: { id: string }) {
           giver={own !== null}
           frag={entropy === null ? null : encodeGiftFragment(entropy)}
           onReceive={(conBitin) => {
-            setGuiado(conBitin);
+            setGuiado(true);
+            setDirecto(!conBitin);
             go('palabras');
           }}
           onReload={() => void load()}

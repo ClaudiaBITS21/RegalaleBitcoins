@@ -172,12 +172,12 @@ try {
     await shot(p2, '11-navidad-bienvenida');
     await p2.getByRole('button', { name: 'Ya sé cómo: ir directo' }).click();
     await p2.getByRole('heading', { name: 'Escribí las 4 palabras' }).waitFor();
-    if ((await globo(p2).count()) > 0) fail('en modo directo Bitín sigue hablando');
-    await p2.getByRole('button', { name: 'Ver a Bitín' }).waitFor();
+    // Bitín acompaña siempre hasta las palabras; con «ir directo» después salta a la dirección.
+    await bitinDice(p2, 'Primero, la llave del regalo.');
     await shot(p2, '12-directo-palabras');
     await palabras(p2, directo.words);
-    await p2.getByRole('button', { name: 'Sí, tengo una' }).click();
     await p2.getByRole('heading', { name: 'Pegá tu dirección' }).waitFor();
+    if ((await globo(p2).count()) > 0) fail('en modo directo Bitín sigue hablando después de las palabras');
     // Se puede volver a ver a Bitín en cualquier paso, y ocultarlo de nuevo.
     await p2.getByRole('button', { name: 'Ver a Bitín' }).click();
     await bitinDice(p2, 'Ya casi.');
