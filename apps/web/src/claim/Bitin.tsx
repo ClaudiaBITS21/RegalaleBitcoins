@@ -27,7 +27,8 @@ const POSE: Record<BitinEscena, 'saludo' | 'camina'> = {
   opciones: 'saludo',
 };
 
-export function Bitin({ escena, onOcultar }: { readonly escena: BitinEscena; readonly onOcultar?: () => void }) {
+/** `de`: quién regaló (de la tarjeta). En la bienvenida, Bitín lo nombra; si es anónimo, «alguien que te quiere». */
+export function Bitin({ escena, onOcultar, de }: { readonly escena: BitinEscena; readonly onOcultar?: () => void; readonly de?: string | null }) {
   const { t } = useI18n();
   const pose = POSE[escena];
   return (
@@ -36,7 +37,7 @@ export function Bitin({ escena, onOcultar }: { readonly escena: BitinEscena; rea
         <img class={`bitin-figura bitin-${pose}`} src={pose === 'saludo' ? saludo : camina} alt="" width={pose === 'saludo' ? 318 : 300} height={360} decoding="async" />
         <div class="bitin-globo">
           <strong>{t(`bitin.${escena}.titulo` as Key)}</strong>
-          <p>{t(`bitin.${escena}.texto` as Key)}</p>
+          <p>{escena === 'bienvenida' && de ? t('bitin.bienvenida.textoDe', { de }) : t(`bitin.${escena}.texto` as Key)}</p>
         </div>
       </div>
       {onOcultar !== undefined && (

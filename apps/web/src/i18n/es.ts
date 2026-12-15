@@ -1392,6 +1392,7 @@ export const es = {
   'bitin.entrada.texto': "¿Así que te regalaron bitcoin? ¡Qué suerte! Te acompañaré para recibirlo, aunque sea tu primera vez. No hace falta saber nada ni comprar nada.",
   'bitin.bienvenida.titulo': "¡Hola! Soy Bitín.",
   'bitin.bienvenida.texto': "¡Qué suerte! Alguien que te quiere te hizo el mejor regalo para tu futuro; ya te contaré por qué. ¿Es tu primera vez con bitcoin? Si ya tenés tu billetera, avanzá por tu cuenta; si no, yo te guío paso a paso.",
+  'bitin.bienvenida.textoDe': "¡Qué suerte! {de} te hizo el mejor regalo para tu futuro; ya te contaré por qué. ¿Es tu primera vez con bitcoin? Si ya tenés tu billetera, avanzá por tu cuenta; si no, yo te guío paso a paso.",
   'bitin.palabras.titulo': "Primero, necesitamos abrir tu regalo.",
   'bitin.palabras.texto': "Poné las 4 palabras que te llegaron por otro lado. Si no las tenés, pedile a quien te lo regaló que te las reenvíe. Sirven solo para este regalo.",
   'bitin.billetera.titulo': "¡Abierto! Ahora, ¿dónde lo guardás?",

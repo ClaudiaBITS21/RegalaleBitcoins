@@ -418,6 +418,7 @@ export const tu: Partial<Record<Key, string>> = {
   'ex.cuenta.ar.titulo': 'Si operas en Argentina',
   'ex.cuenta.ar.texto': 'La CNV pide que, cuando alguien le acerca clientes a un exchange inscripto, haya un convenio firmado. Es un acuerdo corto: dice que Regálale Bitcoin solo muestra tu marca y tu link, y que no recibe órdenes ni fondos ni actúa en tu nombre. Te lo mandamos antes de activarte en Argentina. Informarlo a la CNV te corresponde a ti.',
   'bitin.bienvenida.texto': "¡Qué suerte! Alguien que te quiere te hizo el mejor regalo para tu futuro; ya te contaré por qué. ¿Es tu primera vez con bitcoin? Si ya tienes tu billetera, avanza por tu cuenta; si no, yo te guío paso a paso.",
+  'bitin.bienvenida.textoDe': "¡Qué suerte! {de} te hizo el mejor regalo para tu futuro; ya te contaré por qué. ¿Es tu primera vez con bitcoin? Si ya tienes tu billetera, avanza por tu cuenta; si no, yo te guío paso a paso.",
   'bitin.billetera.titulo': "¡Abierto! Ahora, ¿dónde lo guardas?",
   'bitin.billetera.texto': "Para que sea solo tuyo, te recomendamos pasarlo a una billetera que controlas solo tú. Desde ahí nadie más lo puede mover, ni siquiera nosotros.",
   'bitin.guia.texto': "Es un paso lento, sí, pero son la llave de tu billetera. Si alguna vez pierdes el teléfono, con ellas recuperas todo. Ojo: van escritas en papel y se guardan en secreto y con cuidado.",

@@ -365,7 +365,7 @@ function GiftCard({ gift, giver, frag, onReceive, onReload }: { gift: GiftView; 
       {gift.estado === 'activo' && !giver && (
         <>
           {/* Bitín da la bienvenida y pregunta: con su ayuda, o directo para quien ya sabe. */}
-          <Bitin escena="bienvenida" />
+          <Bitin escena="bienvenida" de={gift.de} />
           <Button onClick={() => onReceive(true)}>{t('reclamo.cta')}</Button>
           <Button kind="contorno" onClick={() => onReceive(false)}>
             {t('bitin.directo')}

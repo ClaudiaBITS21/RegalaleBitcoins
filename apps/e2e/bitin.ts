@@ -167,6 +167,8 @@ try {
     await p2.goto(directo.link);
     await p2.getByRole('heading', { name: 'La tía Marta te hizo un regalo' }).waitFor();
     await bitinDice(p2, '¡Hola! Soy Bitín.');
+    // Bitín nombra a quien regaló (15/12).
+    await p2.locator('.bitin-globo p', { hasText: 'La tía Marta te hizo el mejor regalo' }).waitFor();
     if ((await p2.getByText(/\bsats\b/).count()) > 0) fail('quien recibe ve sats');
     await p2.waitForTimeout(300);
     await shot(p2, '11-navidad-bienvenida');

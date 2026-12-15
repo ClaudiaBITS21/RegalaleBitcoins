@@ -1392,6 +1392,7 @@ export const pt: Dict = {
   'bitin.entrada.texto': "Então você ganhou bitcoin? Que sorte! Vou te acompanhar para recebê-lo, mesmo que seja a primeira vez. Não precisa saber nada nem comprar nada.",
   'bitin.bienvenida.titulo': "Oi! Eu sou o Bitín.",
   'bitin.bienvenida.texto': "Que sorte! Alguém que gosta de você te deu o melhor presente para o seu futuro; depois eu conto por quê. É sua primeira vez com bitcoin? Se você já tem sua carteira, siga por conta própria; se não, eu te guio passo a passo.",
+  'bitin.bienvenida.textoDe': "Que sorte! {de} te deu o melhor presente para o seu futuro; depois eu conto por quê. É sua primeira vez com bitcoin? Se você já tem sua carteira, siga por conta própria; se não, eu te guio passo a passo.",
   'bitin.palabras.titulo': "Primeiro, precisamos abrir seu presente.",
   'bitin.palabras.texto': "Digite as 4 palavras que chegaram por outro caminho. Se não estiver com elas, peça para quem te deu o presente reenviar. Elas servem só para este presente.",
   'bitin.billetera.titulo': "Aberto! Agora, onde você vai guardá-lo?",
