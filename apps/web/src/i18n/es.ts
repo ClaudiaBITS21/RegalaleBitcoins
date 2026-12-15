@@ -153,7 +153,7 @@ export const es = {
   'guia.paso1': 'Bajá BlueWallet:',
   'guia.paso2': 'Abrila y tocá «Añadir» para crear una billetera nueva.',
   'guia.paso3': 'Elegí Bitcoin y tocá «Crear».',
-  'guia.paso4': 'Te va a mostrar 12 palabras. Anotalas en papel, en orden, y guardalas. No les saques foto ni se las pases a nadie, tampoco a nosotros. Si perdés el teléfono, son lo único que recupera tu plata.',
+  'guia.paso4': "Adentro, tocá los tres puntos (⋯) de arriba a la derecha, bajá hasta el final y tocá el botón para exportar o respaldar: ahí están tus 12 palabras. BlueWallet no te las muestra sola al crearla. Anotalas en papel, en orden, y guardalas. No les saques foto ni se las pases a nadie, tampoco a nosotros. Si perdés el teléfono, son lo único que recupera tu plata.",
   'guia.paso5': 'Ya tenés tu billetera: tocala para entrar.',
   'guia.paso6': 'Tocá «Recibir».',
   'guia.paso7': 'Tocá el texto que está debajo del QR para copiar la dirección.',

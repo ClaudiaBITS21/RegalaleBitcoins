@@ -23,7 +23,7 @@ export const tu: Partial<Record<Key, string>> = {
   'guia.paso1': 'Descarga BlueWallet:',
   'guia.paso2': 'Ábrela y toca «Añadir» para crear una billetera nueva.',
   'guia.paso3': 'Elige Bitcoin y toca «Crear».',
-  'guia.paso4': 'Te va a mostrar 12 palabras. Anótalas en papel, en orden, y guárdalas. No les saques foto ni se las pases a nadie, tampoco a nosotros. Si pierdes el teléfono, son lo único que recupera tu dinero.',
+  'guia.paso4': "Dentro, toca los tres puntos (⋯) de arriba a la derecha, baja hasta el final y toca el botón para exportar o respaldar: ahí están tus 12 palabras. BlueWallet no te las muestra sola al crearla. Anótalas en papel, en orden, y guárdalas. No les saques foto ni se las pases a nadie, tampoco a nosotros. Si pierdes el teléfono, son lo único que recupera tu dinero.",
   'guia.paso5': 'Ya tienes tu billetera: tócala para entrar.',
   'guia.paso6': 'Toca «Recibir».',
   'guia.paso7': 'Toca el texto que está debajo del QR para copiar la dirección.',

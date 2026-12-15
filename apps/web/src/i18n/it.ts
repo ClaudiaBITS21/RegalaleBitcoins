@@ -154,7 +154,7 @@ export const it: Dict = {
   'guia.paso1': 'Scarica BlueWallet:',
   'guia.paso2': 'Aprila e tocca «Aggiungi» per creare un nuovo portafoglio.',
   'guia.paso3': 'Scegli Bitcoin e tocca «Crea».',
-  'guia.paso4': 'Ti mostrerà 12 parole. Scrivile su carta, in ordine, e conservale. Non fotografarle e non darle a nessuno, nemmeno a noi. Se perdi il telefono, sono l’unico modo per recuperare i tuoi soldi.',
+  'guia.paso4': "Dentro, tocca i tre puntini (⋯) in alto a destra, scorri fino in fondo e tocca il pulsante per esportare o fare il backup: lì ci sono le tue 12 parole. BlueWallet non te le mostra da sola quando crei il portafoglio. Scrivile su carta, in ordine, e conservale. Non fotografarle e non darle a nessuno, nemmeno a noi. Se perdi il telefono, sono l’unico modo per recuperare i tuoi soldi.",
   'guia.paso5': 'Hai il tuo portafoglio: toccalo per entrare.',
   'guia.paso6': 'Tocca «Ricevi».',
   'guia.paso7': 'Tocca il testo sotto il QR per copiare l’indirizzo.',

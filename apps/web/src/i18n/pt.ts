@@ -155,7 +155,7 @@ export const pt: Dict = {
   'guia.paso1': 'Baixe a BlueWallet:',
   'guia.paso2': 'Abra o app e toque em «Adicionar» para criar uma carteira nova.',
   'guia.paso3': 'Escolha Bitcoin e toque em «Criar».',
-  'guia.paso4': 'Ele vai mostrar 12 palavras. Anote no papel, na ordem, e guarde. Não tire foto nem passe para ninguém, nem para nós. Se perder o celular, elas são a única forma de recuperar seu dinheiro.',
+  'guia.paso4': "Lá dentro, toque nos três pontinhos (⋯) no canto superior direito, desça até o final e toque no botão de exportar ou fazer backup: ali estão suas 12 palavras. A BlueWallet não as mostra sozinha ao criar a carteira. Anote no papel, na ordem, e guarde. Não tire foto nem passe para ninguém, nem para nós. Se perder o celular, elas são a única forma de recuperar seu dinheiro.",
   'guia.paso5': 'Pronto, você tem sua carteira: toque nela para entrar.',
   'guia.paso6': 'Toque em «Receber».',
   'guia.paso7': 'Toque no texto embaixo do QR para copiar o endereço.',

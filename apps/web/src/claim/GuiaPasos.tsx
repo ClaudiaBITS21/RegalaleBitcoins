@@ -83,12 +83,13 @@ export function GuiaPasos({ ultimo, otras }: { readonly ultimo: string; readonly
       </li>
       <GuideStep text={t('guia.paso2')} shot={SHOTS[0]} alt={t('guia.captura1')} />
       <GuideStep text={t('guia.paso3')} shot={SHOTS[1]} alt={t('guia.captura2')} />
-      {/* Las 12 palabras, sin captura a propósito: es la pantalla que nadie tiene que fotografiar. */}
+      <GuideStep text={t('guia.paso5')} shot={SHOTS[2]} alt={t('guia.captura3')} />
+      {/* Las 12 palabras, sin captura a propósito: es la pantalla que nadie tiene que fotografiar.
+          BlueWallet no las muestra al crear la billetera: están en ⋯ → exportar/respaldar (Rodolfo, 15/12/2026). */}
       <li>
         <strong>{t('guia.paso4')}</strong>
         <Notice>{t('guia.distintas')}</Notice>
       </li>
-      <GuideStep text={t('guia.paso5')} shot={SHOTS[2]} alt={t('guia.captura3')} />
       <GuideStep text={t('guia.paso6')} shot={SHOTS[3]} alt={t('guia.captura4')} />
       <GuideStep text={t('guia.paso7')} shot={SHOTS[4]} alt={t('guia.captura5')} />
       <li>{ultimo}</li>

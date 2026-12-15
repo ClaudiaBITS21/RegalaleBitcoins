@@ -154,7 +154,7 @@ export const en: Dict = {
   'guia.paso1': 'Download BlueWallet:',
   'guia.paso2': 'Open it and tap “Add” to create a new wallet.',
   'guia.paso3': 'Choose Bitcoin and tap “Create”.',
-  'guia.paso4': 'It will show you 12 words. Write them down on paper, in order, and keep them safe. Don’t take a photo or share them with anyone, us included. If you lose your phone, they are the only way to recover your money.',
+  'guia.paso4': "Inside, tap the three dots (⋯) at the top right, scroll to the bottom and tap “Export/Backup”: your 12 words are there. BlueWallet doesn’t show them on its own when you create the wallet. Write them down on paper, in order, and keep them safe. Don’t take a photo or share them with anyone, us included. If you lose your phone, they are the only way to recover your money.",
   'guia.paso5': 'You have your wallet: tap it to open it.',
   'guia.paso6': 'Tap “Receive”.',
   'guia.paso7': 'Tap the text under the QR code to copy the address.',
