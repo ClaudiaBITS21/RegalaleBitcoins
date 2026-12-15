@@ -38,6 +38,7 @@ export function ConfirmStep({
   onDone,
   onSending,
   recupero,
+  onPuedeEsperar,
 }: {
   gift: GiftView;
   network: Network;
@@ -48,6 +49,8 @@ export function ConfirmStep({
   readonly onSending?: (sending: boolean) => void;
   /** aj-015: quien regaló lo recupera (con la llave si el regalo ya no está en su cuenta). */
   readonly recupero?: { readonly llave?: string };
+  /** Si se ofrece esperar a que baje la comisión (para que Bitín hable de eso solo entonces). */
+  readonly onPuedeEsperar?: (puede: boolean) => void;
 }) {
   const { t, lang } = useI18n();
   const [plans, setPlans] = useState<Plans | null>(null);
@@ -79,6 +82,7 @@ export function ConfirmStep({
       setMode(ahora === null ? 'esperar' : 'ahora');
       setFeeAccepted(false);
       setPlans({ ahora, esperar });
+      onPuedeEsperar?.(esperar !== null);
     } catch (e) {
       if (e instanceof ApiFailure && (e.status === 0 || e.status >= 500)) setError('reclamo.sinRed');
       else setError('confirmar.error');

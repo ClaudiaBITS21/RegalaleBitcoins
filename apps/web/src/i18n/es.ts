@@ -1400,11 +1400,11 @@ export const es = {
   'bitin.direccion.titulo': "Ya casi.",
   'bitin.direccion.texto': "La dirección es como un número de cuenta: se puede compartir sin miedo. Si usás un exchange, está donde dice «Recibir» o «Depositar». Lo importante es elegir siempre la red Bitcoin.",
   'bitin.confirmar.titulo': "Última revisión.",
-  'bitin.confirmar.texto': "Mover el regalo a tu billetera tiene un costo que cobra la red de Bitcoin, no nosotros. Si no tenés apuro, esperar a veces sale más barato.",
+  'bitin.confirmar.texto': "Mover el regalo a tu billetera tiene un costo que cobra la red de Bitcoin, no nosotros.",
   'bitin.enviado.titulo': "¡Ya es tuyo!",
   'bitin.enviado.texto': "Puede tardar un rato en aparecer confirmado en tu billetera: es normal. Desde ahora, tu respaldo es lo que lo protege: guardalo bien.",
   'bitin.programado.titulo': "Quedó en la fila.",
-  'bitin.programado.texto': "Sale solo cuando baje la comisión de la red: no tenés que hacer nada más. Volvé a este link cuando quieras para ver cómo va.",
+  'bitin.programado.texto': "Sale solo cuando baje la comisión de la red: no tenés que hacer nada más. No tenemos cómo avisarte cuando llegue, así que mirá tu billetera o volvé a este link para ver cómo va.",
   'bitin.opciones.titulo': "No hace falta decidir hoy.",
   'bitin.opciones.texto': "Podés guardarlos, usarlos o venderlos. Tomate tu tiempo: lo que tenés es bitcoin de verdad, en una billetera tuya.",
   'bitin.directo': "Ya sé cómo: ir directo",
@@ -1418,6 +1418,8 @@ export const es = {
   'billetera.exchange': "Uso un exchange o una app de compra",
   'bitin.exchange.titulo': "Al exchange, entonces.",
   'bitin.exchange.texto': "Funciona igual: necesitamos la dirección de Bitcoin de tu cuenta. Tené en cuenta que ahí tus bitcoins los cuida el exchange. Cuando quieras que sean solo tuyos, los podés pasar a una billetera propia.",
+  'bitin.esperar.titulo': "Última revisión.",
+  'bitin.esperar.texto': "Mover el regalo tiene un costo que cobra la red de Bitcoin, no nosotros. Si esperás, sale más barato, pero no tenemos cómo avisarte cuando llegue: vas a tener que mirar tu billetera o volver a este link.",
 } as const;
 
 export type Key = keyof typeof es;

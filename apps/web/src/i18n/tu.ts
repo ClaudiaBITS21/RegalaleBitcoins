@@ -421,9 +421,8 @@ export const tu: Partial<Record<Key, string>> = {
   'bitin.billetera.titulo': "¡Abierto! Ahora, ¿dónde lo guardas?",
   'bitin.billetera.texto': "Para que sea solo tuyo, lo pasamos a una billetera que controlas tú. Desde ahí nadie más lo puede mover, ni siquiera nosotros.",
   'bitin.guia.texto': "Son la llave de tu billetera. Si pierdes el teléfono, con ellas recuperas todo; si alguien más las ve, se lo puede llevar. Por eso van en papel, y nunca aquí.",
-  'bitin.confirmar.texto': "Mover el regalo a tu billetera tiene un costo que cobra la red de Bitcoin, no nosotros. Si no tienes prisa, esperar a veces sale más barato.",
   'bitin.enviado.texto': "Puede tardar un rato en aparecer confirmado en tu billetera: es normal. Desde ahora, tu respaldo es lo que lo protege: guárdalo bien.",
-  'bitin.programado.texto': "Sale solo cuando baje la comisión de la red: no tienes que hacer nada más. Vuelve a este link cuando quieras para ver cómo va.",
+  'bitin.programado.texto': "Sale solo cuando baje la comisión de la red: no tienes que hacer nada más. No tenemos cómo avisarte cuando llegue, así que mira tu billetera o vuelve a este link para ver cómo va.",
   'bitin.opciones.texto': "Puedes guardarlos, usarlos o venderlos. Tómate tu tiempo: lo que tienes es bitcoin de verdad, en una billetera tuya.",
   'bitin.direccion.texto': "La dirección es como un número de cuenta: se puede compartir sin miedo. Si usas un exchange, está donde dice «Recibir» o «Depositar». Lo importante es elegir siempre la red Bitcoin.",
   'direccion.exchange.titulo': "¿Tienes tus bitcoins en un exchange o en una app de compra?",
@@ -432,4 +431,5 @@ export const tu: Partial<Record<Key, string>> = {
   'direccion.exchange.3': "Copia la dirección. Empieza con bc1, 1 o 3.",
   'direccion.exchange.4': "Pégala aquí y compara el principio y el final con la de tu exchange.",
   'bitin.exchange.texto': "Funciona igual: necesitamos la dirección de Bitcoin de tu cuenta. Ten en cuenta que ahí tus bitcoins los cuida el exchange. Cuando quieras que sean solo tuyos, los puedes pasar a una billetera propia.",
+  'bitin.esperar.texto': "Mover el regalo tiene un costo que cobra la red de Bitcoin, no nosotros. Si esperas, sale más barato, pero no tenemos cómo avisarte cuando llegue: tendrás que mirar tu billetera o volver a este link.",
 };

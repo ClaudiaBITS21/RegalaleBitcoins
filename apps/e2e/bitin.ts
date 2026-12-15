@@ -143,6 +143,8 @@ try {
     await page.getByRole('heading', { name: 'Confirmá' }).waitFor();
     await page.getByText(/Vas a recibir/).waitFor();
     await bitinDice(page, 'Última revisión.');
+    // Con la opción de esperar a la vista, Bitín avisa que no podemos avisar cuando llegue.
+    await page.locator('.bitin-globo p', { hasText: 'no tenemos cómo avisarte' }).waitFor();
     await shot(page, '06-confirmar');
     await page.getByRole('main').getByRole('button', { name: 'Recibir', exact: true }).click();
     await page.getByRole('heading', { name: '¡Listo!' }).waitFor();
