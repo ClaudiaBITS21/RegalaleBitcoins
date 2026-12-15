@@ -1415,4 +1415,7 @@ export const pt: Dict = {
   'direccion.exchange.2': "Se perguntar a rede, escolha Bitcoin. Nada de Lightning, BEP20 ou outra: em outra rede o presente pode se perder.",
   'direccion.exchange.3': "Copie o endereço. Ele começa com bc1, 1 ou 3.",
   'direccion.exchange.4': "Cole aqui e compare o começo e o fim com o da sua exchange.",
+  'billetera.exchange': "Uso uma exchange ou um app de compra",
+  'bitin.exchange.titulo': "Para a exchange, então.",
+  'bitin.exchange.texto': "Funciona igual: precisamos do endereço de Bitcoin da sua conta. Lembre que ali quem guarda seus bitcoins é a exchange. Quando quiser que sejam só seus, você pode passá-los para uma carteira própria.",
 };

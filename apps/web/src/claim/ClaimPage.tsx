@@ -54,6 +54,8 @@ export function ClaimPage({ id }: { id: string }) {
   const pasos = usePasosHistorial<Step>('reclamoPaso', ['regalo'], sending);
   // Con Bitín (guiado) o directo: solo presentación, en memoria; no toca ninguna validación.
   const [guiado, setGuiado] = useState(true);
+  // Eligió recibir en un exchange (15/12/2026): la dirección con la ayuda abierta y Bitín acorde.
+  const [viaExchange, setViaExchange] = useState(false);
   const steps = pasos.steps;
   const [destination, setDestination] = useState<Destination | null>(null);
   const [done, setDone] = useState<{ txid: string; modo: 'ahora' | 'esperar' } | null>(null);
@@ -174,10 +176,31 @@ export function ClaimPage({ id }: { id: string }) {
     body = (
       <div class="paso">
         <StepTitle>{t('billetera.titulo')}</StepTitle>
-        <Button kind="contorno" onClick={() => go('direccion')}>
+        <Button
+          kind="contorno"
+          onClick={() => {
+            setViaExchange(false);
+            go('direccion');
+          }}
+        >
           {t('billetera.si')}
         </Button>
-        <Button kind="acento" onClick={() => go('guia')}>
+        <Button
+          kind="contorno"
+          onClick={() => {
+            setViaExchange(true);
+            go('direccion');
+          }}
+        >
+          {t('billetera.exchange')}
+        </Button>
+        <Button
+          kind="acento"
+          onClick={() => {
+            setViaExchange(false);
+            go('guia');
+          }}
+        >
           {t('billetera.no')}
         </Button>
       </div>
@@ -212,6 +235,7 @@ export function ClaimPage({ id }: { id: string }) {
         network={network}
         giftAddress={gift.direccion}
         ayudaExchange
+        exchangeAbierto={viaExchange}
         onDone={(d) => {
           setDestination(d);
           go('confirmar');
@@ -263,6 +287,7 @@ export function ClaimPage({ id }: { id: string }) {
   let escena: BitinEscena | null = null;
   if (error === null && gift !== null && network !== null && own === null) {
     if (step === 'listo') escena = done === null ? null : done.modo === 'ahora' ? 'enviado' : 'programado';
+    else if (step === 'direccion') escena = viaExchange ? 'exchange' : 'direccion';
     else if (step !== 'regalo' && (step !== 'confirmar' || (wallet.current !== null && destination !== null))) escena = step;
   }
 

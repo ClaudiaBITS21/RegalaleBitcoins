@@ -1414,4 +1414,7 @@ export const it: Dict = {
   'direccion.exchange.2': "Se ti chiede la rete, scegli Bitcoin. Non Lightning, né BEP20, né altre: su un’altra rete il regalo può andare perso.",
   'direccion.exchange.3': "Copia l’indirizzo. Inizia con bc1, 1 o 3.",
   'direccion.exchange.4': "Incollalo qui e confronta l’inizio e la fine con quello del tuo exchange.",
+  'billetera.exchange': "Uso un exchange o un’app di acquisto",
+  'bitin.exchange.titulo': "All’exchange, allora.",
+  'bitin.exchange.texto': "Funziona allo stesso modo: ci serve l’indirizzo Bitcoin del tuo conto. Tieni presente che lì i tuoi bitcoin li custodisce l’exchange. Quando vorrai che siano solo tuoi, potrai spostarli in un portafoglio tuo.",
 };

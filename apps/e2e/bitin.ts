@@ -225,6 +225,20 @@ try {
     await page.close();
   }
 
+  // ── Recibir en un exchange: tercera opción, con la ayuda ya abierta ──
+  for (const [nombre, viewport] of VISTAS) {
+    const page = await nueva(viewport);
+    await page.goto(sinAbrir.link);
+    await page.getByRole('button', { name: 'Recibir mi regalo' }).click();
+    await palabras(page, sinAbrir.words);
+    await page.getByRole('button', { name: 'Uso un exchange o una app de compra' }).click();
+    await page.getByRole('heading', { name: 'Pegá tu dirección' }).waitFor();
+    await bitinDice(page, 'Al exchange, entonces.');
+    if (!(await page.locator('details.ayuda-exchange').evaluate((d) => (d as HTMLDetailsElement).open))) fail('la ayuda del exchange no viene abierta');
+    await page.screenshot({ path: join(OUT, `${nombre}-05c-direccion-desde-exchange.png`), fullPage: true });
+    await page.close();
+  }
+
   // ── «Equivale a unas zapatillas», con foto y sin valor a la vista ──
   for (const [nombre, viewport] of VISTAS) {
     const page = await nueva(viewport);

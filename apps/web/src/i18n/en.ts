@@ -1414,4 +1414,7 @@ export const en: Dict = {
   'direccion.exchange.2': "If it asks for the network, choose Bitcoin. Not Lightning, not BEP20, nothing else: on another network the gift can be lost.",
   'direccion.exchange.3': "Copy the address. It starts with bc1, 1 or 3.",
   'direccion.exchange.4': "Paste it here and compare the start and the end with the one on your exchange.",
+  'billetera.exchange': "I use an exchange or a buying app",
+  'bitin.exchange.titulo': "An exchange it is.",
+  'bitin.exchange.texto': "It works the same: we need your account’s Bitcoin address. Keep in mind that there, the exchange looks after your bitcoin. Whenever you want it to be only yours, you can move it to a wallet of your own.",
 };

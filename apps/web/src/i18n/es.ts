@@ -1415,6 +1415,9 @@ export const es = {
   'direccion.exchange.2': "Si te pregunta por la red, elegí Bitcoin. No Lightning, ni BEP20, ni ninguna otra: si elegís otra red, el regalo se puede perder.",
   'direccion.exchange.3': "Copiá la dirección. Empieza con bc1, 1 o 3.",
   'direccion.exchange.4': "Pegala acá y compará el principio y el final con la de tu exchange.",
+  'billetera.exchange': "Uso un exchange o una app de compra",
+  'bitin.exchange.titulo': "Al exchange, entonces.",
+  'bitin.exchange.texto': "Funciona igual: necesitamos la dirección de Bitcoin de tu cuenta. Tené en cuenta que ahí tus bitcoins los cuida el exchange. Cuando quieras que sean solo tuyos, los podés pasar a una billetera propia.",
 } as const;
 
 export type Key = keyof typeof es;
