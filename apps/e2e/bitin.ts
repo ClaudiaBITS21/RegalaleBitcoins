@@ -109,19 +109,19 @@ try {
     await shot(page, '00-abrir');
     await page.goto(guiado.link);
     await page.getByRole('heading', { name: 'Rodo te hizo un regalo' }).waitFor();
-    await bitinDice(page, '¡Qué lindo regalo! Soy Bitín.');
-    await page.getByRole('button', { name: 'Ya sé cómo: ir directo' }).waitFor();
+    await bitinDice(page, '¡Hola! Soy Bitín.');
+    await page.getByRole('button', { name: 'Ya tengo billetera: ir directo' }).waitFor();
     await page.waitForTimeout(300);
     await shot(page, '01-bienvenida');
     await page.getByRole('button', { name: 'Recibir mi regalo' }).click();
     await page.getByRole('heading', { name: 'Escribí las 4 palabras' }).waitFor();
-    await bitinDice(page, 'Primero, la llave del regalo.');
+    await bitinDice(page, 'Primero, necesitamos abrir tu regalo.');
     await shot(page, '02-palabras');
     await palabras(page, guiado.words);
     await page.getByRole('heading', { name: '¿Tenés una billetera de Bitcoin?' }).waitFor();
     await bitinDice(page, '¡Abierto! Ahora, ¿dónde lo guardás?');
     await shot(page, '03-billetera');
-    await page.getByRole('button', { name: 'No, todavía no' }).click();
+    await page.getByRole('button', { name: 'No, ayudame a crearla' }).click();
     await page.getByRole('heading', { name: 'Creá tu billetera' }).waitFor();
     await bitinDice(page, 'Lo más importante: tus 12 palabras.');
     await shot(page, '04-crear-y-respaldo');
@@ -166,14 +166,14 @@ try {
     const p2 = await nueva(viewport);
     await p2.goto(directo.link);
     await p2.getByRole('heading', { name: 'La tía Marta te hizo un regalo' }).waitFor();
-    await bitinDice(p2, '¡Qué lindo regalo! Soy Bitín.');
+    await bitinDice(p2, '¡Hola! Soy Bitín.');
     if ((await p2.getByText(/\bsats\b/).count()) > 0) fail('quien recibe ve sats');
     await p2.waitForTimeout(300);
     await shot(p2, '11-navidad-bienvenida');
-    await p2.getByRole('button', { name: 'Ya sé cómo: ir directo' }).click();
+    await p2.getByRole('button', { name: 'Ya tengo billetera: ir directo' }).click();
     await p2.getByRole('heading', { name: 'Escribí las 4 palabras' }).waitFor();
     // Bitín acompaña siempre hasta las palabras; con «ir directo» después salta a la dirección.
-    await bitinDice(p2, 'Primero, la llave del regalo.');
+    await bitinDice(p2, 'Primero, necesitamos abrir tu regalo.');
     await shot(p2, '12-directo-palabras');
     await palabras(p2, directo.words);
     await p2.getByRole('heading', { name: 'Pegá tu dirección' }).waitFor();
@@ -188,7 +188,7 @@ try {
     await p2.getByRole('heading', { name: 'Confirmá' }).waitFor();
     // Regalo chico: la comisión pasa del 5 % y Bitín sugiere volver otro día (sin opción de esperar).
     await p2.getByRole('button', { name: 'Ver a Bitín' }).click();
-    await bitinDice(p2, 'Hoy la red está cara.');
+    await bitinDice(p2, 'Hmm, hoy la red está cara.');
     if ((await p2.getByRole('radio').count()) > 0) fail('a quien recibe se le ofrece esperar');
     await shot(p2, '13-directo-confirmar-cara');
     await p2.getByRole('main').getByRole('button', { name: 'Recibir', exact: true }).click();
@@ -212,10 +212,10 @@ try {
   // ── La bienvenida y el primer paso en cada idioma y trato (celu) ──
   const sinAbrir = regalos[4] as Prueba;
   const idiomas = [
-    ['es-tu', 'es-MX', 'America/Mexico_City', 'Recibir mi regalo', '¡Qué lindo regalo! Soy Bitín.'],
-    ['en', 'en-US', 'America/New_York', 'Receive my gift', 'What a lovely gift! I’m Bitín.'],
-    ['pt', 'pt-BR', 'America/Sao_Paulo', 'Receber meu presente', 'Que presente lindo! Eu sou o Bitín.'],
-    ['it', 'it-IT', 'Europe/Rome', 'Ricevi il mio regalo', 'Che bel regalo! Sono Bitín.'],
+    ['es-tu', 'es-MX', 'America/Mexico_City', 'Recibir mi regalo', '¡Hola! Soy Bitín.'],
+    ['en', 'en-US', 'America/New_York', 'Receive my gift', 'Hi! I’m Bitín.'],
+    ['pt', 'pt-BR', 'America/Sao_Paulo', 'Receber meu presente', 'Oi! Eu sou o Bitín.'],
+    ['it', 'it-IT', 'Europe/Rome', 'Ricevi il mio regalo', 'Ciao! Sono Bitín.'],
   ] as const;
   for (const [n, locale, tz, cta, saludo] of idiomas) {
     const page = await nueva({ width: 390, height: 844 }, locale, tz);
@@ -235,7 +235,7 @@ try {
     await page.goto(sinAbrir.link);
     await page.getByRole('button', { name: 'Recibir mi regalo' }).click();
     await palabras(page, sinAbrir.words);
-    await page.getByRole('button', { name: 'Uso un exchange o una app de compra' }).click();
+    await page.getByRole('button', { name: 'Ya uso un exchange o una app de compra' }).click();
     await page.getByRole('heading', { name: 'Pegá tu dirección' }).waitFor();
     await bitinDice(page, 'Al exchange, entonces.');
     if (!(await page.locator('details.ayuda-exchange').evaluate((d) => (d as HTMLDetailsElement).open))) fail('la ayuda del exchange no viene abierta');
@@ -250,7 +250,7 @@ try {
     await page.getByText('Rodo pensó en regalarte estas zapatillas', { exact: false }).waitFor();
     await page.locator('.equivale-foto').evaluate((img) => (img as HTMLImageElement).decode());
     if ((await page.getByText(/\bsats\b|US\$/).count()) > 0) fail('sin «mostrar el valor», quien recibe ve un monto');
-    await bitinDice(page, '¡Qué lindo regalo! Soy Bitín.');
+    await bitinDice(page, '¡Hola! Soy Bitín.');
     await page.waitForTimeout(300);
     await page.screenshot({ path: join(OUT, `${nombre}-21-equivale-sin-valor.png`), fullPage: true });
     await page.close();

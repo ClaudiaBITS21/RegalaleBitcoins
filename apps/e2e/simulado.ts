@@ -154,7 +154,7 @@ try {
 
   await page.getByRole('heading', { name: '¿Tenés una billetera de Bitcoin?' }).waitFor();
   await shot('4-billetera');
-  await page.getByRole('button', { name: 'No, todavía no' }).click();
+  await page.getByRole('button', { name: 'No, ayudame a crearla' }).click();
   await page.getByRole('heading', { name: 'Creá tu billetera' }).waitFor();
   // aj-033: el atrás del navegador vuelve un paso al abrir un regalo, y el «adelante» lo retoma.
   await page.goBack();
