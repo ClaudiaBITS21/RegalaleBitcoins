@@ -1,5 +1,6 @@
 import { parseGiftLink } from './giftlink.ts';
 import { useState } from 'preact/hooks';
+import { Bitin } from './claim/Bitin.tsx';
 import { ALLOW_MAINNET } from './config.ts';
 import { Button, Layout, Notice, StepTitle, useI18n } from './ui.tsx';
 
@@ -14,6 +15,7 @@ export function OpenGiftPage() {
   const [invalid, setInvalid] = useState(false);
   return (
     <Layout testnet={!ALLOW_MAINNET}>
+      <Bitin escena="entrada" />
       <form
         class="paso"
         autocomplete="off"

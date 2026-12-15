@@ -9,6 +9,7 @@ import { VenderExchange } from '../exchangeVender.tsx';
 import { openGiftCard } from '../tarjeta.ts';
 import { Layout, StepTitle, useI18n } from '../ui.tsx';
 import { openedByRecipient } from './abierto.ts';
+import { Bitin } from './Bitin.tsx';
 import { GuiaPasos } from './GuiaPasos.tsx';
 import { useOwnGift } from './FranjaRegalador.tsx';
 
@@ -131,6 +132,7 @@ export function QueHagoPage({ id }: { readonly id: string }) {
     );
     body = (
       <div class="paso que-hago">
+        {own === null && <Bitin escena="opciones" />}
         <StepTitle>{t('que.titulo')}</StepTitle>
         <section class="caja que-atesorar">
           <p class="kicker">{t('que.atesorar.etiqueta')}</p>

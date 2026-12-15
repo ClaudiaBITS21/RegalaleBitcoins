@@ -4253,3 +4253,110 @@ a.chip {
 .franja-medio a { color: inherit; }
 .franja-medio > a { display: inline-flex; flex: none; }
 .franja-medio a strong { text-decoration: underline; text-underline-offset: 2px; }
+
+/* Bitín (handoff GPT 15/12/2026): de pie, al costado de su globo. Solo la versión 2D Confeti. */
+.bitin {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 18px;
+}
+.paso .bitin {
+  margin: 4px 0 0;
+}
+.bitin-fila {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+.bitin-figura {
+  flex: none;
+  width: 92px;
+  height: auto;
+}
+.bitin-globo {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  background: var(--blanco);
+  border: 2px solid var(--tinta);
+  border-radius: 18px;
+  box-shadow: 3px 3px 0 #ffcf8c;
+  font-size: 15px;
+  line-height: 1.42;
+}
+/* La colita del globo apunta a Bitín. */
+.bitin-globo::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  bottom: 26px;
+  width: 14px;
+  height: 14px;
+  background: var(--blanco);
+  border-left: 2px solid var(--tinta);
+  border-bottom: 2px solid var(--tinta);
+  transform: rotate(45deg);
+}
+.bitin-globo strong {
+  display: block;
+  margin-bottom: 4px;
+  font: 800 17px/1.25 var(--titulos);
+  letter-spacing: -0.01em;
+}
+.bitin-globo p {
+  margin: 0;
+  color: var(--suave);
+}
+.bitin-alternar {
+  align-self: flex-end;
+  min-height: 36px;
+  font-size: 13px;
+  color: var(--apagado);
+  text-decoration: underline;
+}
+.bitin-volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  min-height: 36px;
+  margin: 0 0 8px;
+  padding: 0;
+  font-size: 13px;
+  color: var(--apagado);
+  text-decoration: underline;
+}
+.bitin-volver img {
+  width: 22px;
+  height: auto;
+}
+@media (min-width: 720px) {
+  .bitin-figura {
+    width: 112px;
+  }
+  .bitin-globo {
+    font-size: 16px;
+    padding: 14px 18px;
+  }
+}
+@media (max-width: 340px) {
+  .bitin-figura {
+    width: 70px;
+  }
+  .bitin-globo {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bitin-globo {
+    animation: bitin-aparece 0.28s ease-out;
+  }
+}
+@keyframes bitin-aparece {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}

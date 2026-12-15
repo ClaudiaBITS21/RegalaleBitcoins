@@ -417,4 +417,12 @@ export const tu: Partial<Record<Key, string>> = {
   'ex.vender.apoya': '{exchange} apoya a Regálale Bitcoin.',
   'ex.cuenta.ar.titulo': 'Si operas en Argentina',
   'ex.cuenta.ar.texto': 'La CNV pide que, cuando alguien le acerca clientes a un exchange inscripto, haya un convenio firmado. Es un acuerdo corto: dice que Regálale Bitcoin solo muestra tu marca y tu link, y que no recibe órdenes ni fondos ni actúa en tu nombre. Te lo mandamos antes de activarte en Argentina. Informarlo a la CNV te corresponde a ti.',
+  'bitin.bienvenida.texto': "Te acompaño a guardarlo en una billetera tuya, paso a paso. ¿Es tu primera vez con bitcoin? Si ya sabes cómo recibirlo, ve directo.",
+  'bitin.billetera.titulo': "¡Abierto! Ahora, ¿dónde lo guardas?",
+  'bitin.billetera.texto': "Para que sea solo tuyo, lo pasamos a una billetera que controlas tú. Desde ahí nadie más lo puede mover, ni siquiera nosotros.",
+  'bitin.guia.texto': "Son la llave de tu billetera. Si pierdes el teléfono, con ellas recuperas todo; si alguien más las ve, se lo puede llevar. Por eso van en papel, y nunca aquí.",
+  'bitin.confirmar.texto': "Mover el regalo a tu billetera tiene un costo que cobra la red de Bitcoin, no nosotros. Si no tienes prisa, esperar a veces sale más barato.",
+  'bitin.enviado.texto': "Puede tardar un rato en aparecer confirmado en tu billetera: es normal. Desde ahora, tu respaldo es lo que lo protege: guárdalo bien.",
+  'bitin.programado.texto': "Sale solo cuando baje la comisión de la red: no tienes que hacer nada más. Vuelve a este link cuando quieras para ver cómo va.",
+  'bitin.opciones.texto': "Puedes guardarlos, usarlos o venderlos. Tómate tu tiempo: lo que tienes es bitcoin de verdad, en una billetera tuya.",
 };
