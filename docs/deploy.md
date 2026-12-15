@@ -100,9 +100,10 @@ cupones y la vista previa en inglés y portugués ya muestran `giftembitcoin.com
    hace la web).
 2. En el registrador del dominio: los registros que indique Firebase (A `@` 199.36.158.100, TXT de
    verificación y CNAME `www`), y esperar el certificado.
-3. Como no manda mails: SPF `v=spf1 -all` y DMARC `v=DMARC1; p=reject;`, para que nadie mande en su
-   nombre. Los mails siguen saliendo de `regalalebitcoin.com`, con el nombre de la marca del idioma
-   como remitente.
+3. No recibe correo. Desde el 15/12/2026 los mails en inglés y portugués salen de
+   `giftembitcoin.com` (dominio verificado en Resend, región sa-east-1, sin seguimiento de aperturas
+   ni de clics): ver «Remitente por idioma» más abajo. El DMARC `p=reject` sigue: pasa por la firma
+   DKIM de Resend con `d=giftembitcoin.com`.
 4. Probar: `https://giftembitcoin.com/` lleva a `/en/` (o `/pt/`), `https://giftembitcoin.com/precios`
    a `/en/precios`, y un link de regalo `giftembitcoin.com/r/…#…` abre el regalo.
 
@@ -123,3 +124,18 @@ sin conexión en un trabajo aparte y, si da la misma huella que la del sitio, la
 versión del repo (`web-<commit>`, con `SHA256SUMS`). Así queda una copia en GitHub aunque el
 sitio desaparezca (Claudia, 08/11/2026). Si la huella no coincide, no publica nada y el trabajo
 queda en rojo.
+
+## Remitente por idioma
+
+Pedido de Rodolfo (15/12/2026). Lo arma `remitenteDe` en `apps/api/src/marca.ts` a partir de
+`MAIL_FROM` (`Regalale Bitcoin <hola@regalalebitcoin.com>`):
+
+| Idioma | Remitente | Responder a |
+|---|---|---|
+| Castellano | `Regalale Bitcoin <hola@regalalebitcoin.com>` (el de `MAIL_FROM`) | — |
+| Italiano | `Regalale Bitcoin <ciao@regalalebitcoin.com>` | `hola@regalalebitcoin.com` |
+| Inglés | `Gift'em Bitcoin <hello@giftembitcoin.com>` | `hola@regalalebitcoin.com` |
+| Portugués | `Gift em Bitcoin <ola@giftembitcoin.com>` | `hola@regalalebitcoin.com` |
+
+Los links de los mails siguen en `regalalebitcoin.com`. Si `MAIL_FROM` no es de
+`regalalebitcoin.com` (desarrollo), solo cambia el nombre y la dirección queda la configurada.
