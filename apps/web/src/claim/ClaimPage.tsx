@@ -10,6 +10,7 @@ import { occasionLabel } from '../content/occasions.ts';
 import type { Key, UiLang } from '../i18n/index.ts';
 import { Button, Layout, Notice, StepTitle, useI18n } from '../ui.tsx';
 import { AddressStep } from './AddressStep.tsx';
+import { Bitin, type BitinEscena, BitinVolver } from './Bitin.tsx';
 import { ConfirmStep } from './ConfirmStep.tsx';
 import { WordsStep } from './WordsStep.tsx';
 import { GuiaPasos } from './GuiaPasos.tsx';
@@ -51,6 +52,15 @@ export function ClaimPage({ id }: { id: string }) {
   const [sending, setSending] = useState(false);
   // Cada paso entra al historial (aj-033): el atrás del sistema vuelve un paso.
   const pasos = usePasosHistorial<Step>('reclamoPaso', ['regalo'], sending);
+  // Con Bitín (guiado) o directo: solo presentación, en memoria; no toca ninguna validación.
+  const [guiado, setGuiado] = useState(true);
+  // «Ir directo» (15/12/2026): ya tiene billetera. Bitín acompaña hasta las palabras y después se
+  // salta la pregunta de la billetera y va a la dirección, con Bitín oculto (se puede volver a ver).
+  const [directo, setDirecto] = useState(false);
+  // Eligió recibir en un exchange (15/12/2026): la dirección con la ayuda abierta y Bitín acorde.
+  const [viaExchange, setViaExchange] = useState(false);
+  // Hoy la comisión se lleva una parte grande del regalo: Bitín sugiere volver otro día (15/12/2026).
+  const [cara, setCara] = useState(false);
   const steps = pasos.steps;
   const [destination, setDestination] = useState<Destination | null>(null);
   const [done, setDone] = useState<{ txid: string; modo: 'ahora' | 'esperar' } | null>(null);
@@ -120,7 +130,13 @@ export function ClaimPage({ id }: { id: string }) {
       wallet.current?.wipe();
       wallet.current = w;
       countEvent('palabras_ok', id);
-      go('billetera');
+      if (directo) {
+        setViaExchange(false);
+        setGuiado(false);
+        go('direccion');
+      } else {
+        go('billetera');
+      }
       return null;
     } catch (e) {
       return isCoreError(e, 'INVALID_WORD') ? t('palabras.fueraDeLista') : t('palabras.incorrectas');
@@ -153,7 +169,17 @@ export function ClaimPage({ id }: { id: string }) {
     body = (
       <>
         {own !== null && <FranjaRegalador own={own} gift={gift} network={network} onResend={setResending} onRecover={setRecoverMaster} />}
-        <GiftCard gift={gift} giver={own !== null} frag={entropy === null ? null : encodeGiftFragment(entropy)} onReceive={() => go('palabras')} onReload={() => void load()} />
+        <GiftCard
+          gift={gift}
+          giver={own !== null}
+          frag={entropy === null ? null : encodeGiftFragment(entropy)}
+          onReceive={(conBitin) => {
+            setGuiado(true);
+            setDirecto(!conBitin);
+            go('palabras');
+          }}
+          onReload={() => void load()}
+        />
       </>
     );
   } else if (step === 'palabras') {
@@ -162,10 +188,31 @@ export function ClaimPage({ id }: { id: string }) {
     body = (
       <div class="paso">
         <StepTitle>{t('billetera.titulo')}</StepTitle>
-        <Button kind="contorno" onClick={() => go('direccion')}>
+        <Button
+          kind="contorno"
+          onClick={() => {
+            setViaExchange(false);
+            go('direccion');
+          }}
+        >
           {t('billetera.si')}
         </Button>
-        <Button kind="acento" onClick={() => go('guia')}>
+        <Button
+          kind="contorno"
+          onClick={() => {
+            setViaExchange(true);
+            go('direccion');
+          }}
+        >
+          {t('billetera.exchange')}
+        </Button>
+        <Button
+          kind="acento"
+          onClick={() => {
+            setViaExchange(false);
+            go('guia');
+          }}
+        >
           {t('billetera.no')}
         </Button>
       </div>
@@ -199,6 +246,8 @@ export function ClaimPage({ id }: { id: string }) {
       <AddressStep
         network={network}
         giftAddress={gift.direccion}
+        ayudaExchange
+        exchangeAbierto={viaExchange}
         onDone={(d) => {
           setDestination(d);
           go('confirmar');
@@ -213,6 +262,7 @@ export function ClaimPage({ id }: { id: string }) {
         wallet={wallet.current}
         destination={destination}
         onSending={setSending}
+        onCara={setCara}
         onDone={(r) => {
           wallet.current?.wipe();
           wallet.current = null;
@@ -246,14 +296,24 @@ export function ClaimPage({ id }: { id: string }) {
     body = <p class="texto-suave">{t('reclamo.cargando')}</p>;
   }
 
+  // Bitín en cada paso de quien recibe; en la tarjeta va dentro (entre el regalo y los botones).
+  let escena: BitinEscena | null = null;
+  if (error === null && gift !== null && network !== null && own === null) {
+    if (step === 'listo') escena = done === null ? null : done.modo === 'ahora' ? 'enviado' : 'programado';
+    else if (step === 'direccion') escena = viaExchange ? 'exchange' : 'direccion';
+    else if (step === 'confirmar' && wallet.current !== null && destination !== null) escena = cara ? 'cara' : 'confirmar';
+    else if (step !== 'regalo' && (step !== 'confirmar' || (wallet.current !== null && destination !== null))) escena = step;
+  }
+
   return (
     <Layout testnet={network === null ? !ALLOW_MAINNET : network.name !== 'mainnet'} onBack={back}>
+      {escena !== null && (guiado ? <Bitin escena={escena} de={gift?.de ?? null} onOcultar={() => setGuiado(false)} /> : <BitinVolver onMostrar={() => setGuiado(true)} />)}
       {body}
     </Layout>
   );
 }
 
-function GiftCard({ gift, giver, frag, onReceive, onReload }: { gift: GiftView; giver: boolean; frag: string | null; onReceive: () => void; onReload: () => void }) {
+function GiftCard({ gift, giver, frag, onReceive, onReload }: { gift: GiftView; giver: boolean; frag: string | null; onReceive: (conBitin: boolean) => void; onReload: () => void }) {
   const { t, lang } = useI18n();
   const sats = BigInt(gift.sats.confirmados) + BigInt(gift.sats.sinConfirmar);
   // Cuánto vale en plata, solo si quien regala eligió mostrarlo (25/10); si no, solo los sats.
@@ -302,7 +362,17 @@ function GiftCard({ gift, giver, frag, onReceive, onReload }: { gift: GiftView; 
           <AtesorarCorto id={gift.id} frag={frag} />
         </>
       )}
-      {gift.estado === 'activo' && <Button onClick={onReceive}>{t('reclamo.cta')}</Button>}
+      {gift.estado === 'activo' && !giver && (
+        <>
+          {/* Bitín da la bienvenida y pregunta: con su ayuda, o directo para quien ya sabe. */}
+          <Bitin escena="bienvenida" de={gift.de} />
+          <Button onClick={() => onReceive(true)}>{t('reclamo.cta')}</Button>
+          <Button kind="contorno" onClick={() => onReceive(false)}>
+            {t('bitin.directo')}
+          </Button>
+        </>
+      )}
+      {gift.estado === 'activo' && giver && <Button onClick={() => onReceive(true)}>{t('reclamo.cta')}</Button>}
       {(gift.estado === 'esperando' || gift.estado === 'en_la_red' || gift.estado === 'reclamo_programado') && (
         <Button kind="contorno" onClick={onReload}>
           {t('reclamo.actualizar')}

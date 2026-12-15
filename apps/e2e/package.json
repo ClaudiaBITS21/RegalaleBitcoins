@@ -8,7 +8,8 @@
     "avanzado": "node avanzado.ts",
     "typecheck": "tsc -p tsconfig.json",
     "signet": "node signet.ts",
-    "sin-conexion": "node sin-conexion.ts"
+    "sin-conexion": "node sin-conexion.ts",
+    "bitin": "node bitin.ts"
   },
   "dependencies": {
     "@regalale/core": "workspace:*"
