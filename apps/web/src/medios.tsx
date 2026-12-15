@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { api, type CouponCredits } from './api.ts';
+import { PRODUCT_NAME } from './comprar.tsx';
+import { couponDescription } from './cuponTexto.ts';
 import { CuponTicket } from './cuponTicket.tsx';
 import type { Key } from './i18n/index.ts';
 import { marcaDe } from './marca.ts';
@@ -18,12 +20,14 @@ import { Button, SiteFooter, SiteHeader, useI18n } from './ui.tsx';
  * cuentas, 30 días) hasta que llega la del servidor.
  */
 const DIA = 86_400_000;
-const estandar = (o: { da: CouponCredits | null; maxUsos: number; dias: number }) => ({
-  da: o.da ?? { regalos: null, listas: 1, ocasiones: [] },
+const estandar = (o: { descuento: number | null; productos: readonly string[]; da: CouponCredits | null; maxUsos: number; dias: number }) => ({
+  descuento: o.descuento,
+  productos: o.productos,
+  da: o.da ?? (o.descuento === null ? { regalos: null, listas: 1, ocasiones: [] } : null),
   maxUsos: o.maxUsos,
   hasta: new Date(Date.now() + o.dias * DIA).toISOString(),
 });
-const ESTANDAR = estandar({ da: null, maxUsos: 50, dias: 30 });
+const ESTANDAR = estandar({ descuento: null, productos: [], da: null, maxUsos: 50, dias: 30 });
 const SITIO = 'regalalebitcoin.com';
 const POR_QUE = ['w-7', 'w-8', 'w-1', 'w-2', 'w-3', 'w-4', 'w-5', 'w-6'] as const;
 const TRAYECTO = ['i-1', 'i-2', 'i-3', 'i-4'] as const;
@@ -31,7 +35,9 @@ const TRAYECTO = ['i-1', 'i-2', 'i-3', 'i-4'] as const;
 interface Datos {
   readonly codigo: string | null;
   readonly corto: string | null;
-  readonly da: CouponCredits;
+  readonly descuento: number | null;
+  readonly productos: readonly string[];
+  readonly da: CouponCredits | null;
   readonly maxUsos: number;
   readonly hasta: string;
   readonly conLogo: boolean;
@@ -67,7 +73,7 @@ export function MediaPage({ testnet, code }: { readonly testnet: boolean; readon
       if (code === null) return;
       const k = await api.mediaCoupon(code).catch(() => null);
       // Si no existe (o no está activo): la oferta estándar, con el código del medio.
-      if (vale && k !== null) setDatos({ codigo: k.codigo, corto: k.corto, da: k.da ?? std.da, maxUsos: k.maxUsos, hasta: k.hasta ?? std.hasta, conLogo: k.conLogo });
+      if (vale && k !== null) setDatos({ codigo: k.codigo, corto: k.corto, descuento: k.descuento, productos: k.productos, da: k.da, maxUsos: k.maxUsos, hasta: k.hasta ?? std.hasta, conLogo: k.conLogo });
     })();
     return () => {
       vale = false;
@@ -79,11 +85,12 @@ export function MediaPage({ testnet, code }: { readonly testnet: boolean; readon
   const fecha = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(lang, { ...o, timeZone: 'America/Argentina/Buenos_Aires' }).format(ultimoDia);
   const fechaLarga = fecha({ day: 'numeric', month: 'long', year: 'numeric' });
   const fechaCorta = lang === 'en' ? fechaLarga : fecha({ day: 'numeric', month: 'numeric', year: 'numeric' });
-  const partes = [
-    ...(datos.da.regalos === null ? [] : [datos.da.regalos === 1 ? m('unRegalo') : m('nRegalos', { n: datos.da.regalos })]),
-    ...(datos.da.listas === null ? [] : [datos.da.listas === 1 ? m('unaLista') : m('nListas', { n: datos.da.listas })]),
-  ];
-  const que = partes.length < 2 ? (partes[0] ?? '') : m('y', { a: partes.slice(0, -1).join(', '), b: partes[partes.length - 1] as string });
+  // Lo que da, con las mismas palabras que la imagen del cupón creado en el admin (Rodolfo, 14/12/2026).
+  const descripcion = couponDescription(t, lang, datos, (id) => {
+    const key = PRODUCT_NAME[id];
+    return key === undefined ? id : t(key);
+  });
+  const que = descripcion.charAt(0).toLocaleLowerCase(lang) + descripcion.slice(1);
   const codigo = datos.codigo ?? m('ejemplo');
   // El link que cuenta es el del cupón: /c/ con su código corto. Hasta que exista, el de la invitación.
   const link = datos.corto !== null ? `${SITIO}/c/${datos.corto}` : `${SITIO}/invitacion/${codigo}`;
@@ -180,29 +187,32 @@ export function MediaPage({ testnet, code }: { readonly testnet: boolean; readon
           <h2 id="medios-a">{m('a-h')}</h2>
           <p class="medios-texto">{m('a-p', { que })}</p>
           <div class="medios-cupon">
-            <CuponTicket etiqueta={m('t-pill')} da={m('t-que', { que })} hasta={m('t-meta', { fecha: fechaCorta })} socio={socio} codigoLabel={t('cupon.codigo')} codigo={codigo} />
+            <CuponTicket etiqueta={m('t-pill')} da={descripcion} hasta={m('t-meta', { fecha: fechaCorta })} socio={socio} codigoLabel={t('cupon.codigo')} codigo={codigo} />
           </div>
-          <div class="medios-subir">
-            {/* Vista previa local: la imagen queda en este navegador, no se sube. */}
-            <label class="boton boton-contorno">
-              {m('subir')}
-              <input
-                type="file"
-                class="visualmente-oculto"
-                accept="image/png,image/jpeg,image/webp,image/gif"
-                onChange={(e) => {
-                  const input = e.currentTarget as HTMLInputElement;
-                  const file = input.files?.[0];
-                  input.value = '';
-                  if (file === undefined || !/^image\/(png|jpeg|webp|gif)$/.test(file.type)) return;
-                  const reader = new FileReader();
-                  reader.onload = () => typeof reader.result === 'string' && setLogo(reader.result);
-                  reader.readAsDataURL(file);
-                }}
-              />
-            </label>
-            <small class="texto-suave">{m('subir-n')}</small>
-          </div>
+          {/* Si el cupón ya tiene el logo del medio, no hace falta probar con uno. */}
+          {!datos.conLogo && (
+            <div class="medios-subir">
+              {/* Vista previa local: la imagen queda en este navegador, no se sube. */}
+              <label class="boton boton-contorno">
+                {m('subir')}
+                <input
+                  type="file"
+                  class="visualmente-oculto"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  onChange={(e) => {
+                    const input = e.currentTarget as HTMLInputElement;
+                    const file = input.files?.[0];
+                    input.value = '';
+                    if (file === undefined || !/^image\/(png|jpeg|webp|gif)$/.test(file.type)) return;
+                    const reader = new FileReader();
+                    reader.onload = () => typeof reader.result === 'string' && setLogo(reader.result);
+                    reader.readAsDataURL(file);
+                  }}
+                />
+              </label>
+              <small class="texto-suave">{m('subir-n')}</small>
+            </div>
+          )}
           <p class="medios-texto">{m('cupos-p', { n: datos.maxUsos, fecha: fechaLarga })}</p>
           <div class="medios-cupos" role="img" aria-label={m('cupos-p', { n: datos.maxUsos, fecha: fechaLarga })}>
             {Array.from({ length: n }, (_, i) => (

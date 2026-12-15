@@ -394,7 +394,8 @@ export function registerCouponRoutes(app: Hono, deps: { sql: Sql; adminEmails: r
     if (k === undefined || !k.activo || k.email !== null || (k.hasta !== null && k.hasta.getTime() <= Date.now())) throw new ApiError(404, 'cupon_invalido');
     const [logo] = await sql`select 1 from cupones_logos where codigo = ${k.codigo}`;
     c.header('cache-control', 'no-store');
-    return c.json({ codigo: k.codigo, corto: k.corto, da: couponView(k).da, hasta: k.hasta?.toISOString() ?? null, maxUsos: k.max_usos, conLogo: logo !== undefined });
+    const v = couponView(k);
+    return c.json({ codigo: k.codigo, corto: k.corto, descuento: v.descuento, productos: v.productos, da: v.da, hasta: k.hasta?.toISOString() ?? null, maxUsos: k.max_usos, conLogo: logo !== undefined });
   });
 
   /** El logo de quien promueve el cupón (PNG con transparencia). */

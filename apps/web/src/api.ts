@@ -419,7 +419,7 @@ export const api = {
     call<CouponView & { desde: string; paraUnMail: boolean; corto?: string; socio?: string | null; socioLink?: string | null; conLogo?: boolean }>(`/api/invitacion/${encodeURIComponent(codigo)}`),
   /** La página para un medio (/medios/CODIGO): su cupón, sin contarlo como uso. 404 si no hay. */
   mediaCoupon: (code: string) =>
-    call<{ codigo: string; corto: string; da: CouponCredits | null; hasta: string | null; maxUsos: number; conLogo: boolean }>(`/api/medios/${encodeURIComponent(code)}`),
+    call<{ codigo: string; corto: string; descuento: number | null; productos: readonly string[]; da: CouponCredits | null; hasta: string | null; maxUsos: number; conLogo: boolean }>(`/api/medios/${encodeURIComponent(code)}`),
   /** La oferta estándar para medios (handoff 14/12/2026): la editan los admins en /cupones. */
   mediaOffer: () => call<MediaOffer>('/api/medios-oferta'),
   adminMediaOffer: (o: MediaOffer) => post<MediaOffer>('/api/admin/medios/oferta', o),
