@@ -6,7 +6,7 @@
 //   node apps/e2e/bitin.ts        (requiere Postgres local y la web compilada)
 
 import { type ChildProcess, spawn } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deriveBip84Key, deriveGiftSecrets, encodeGiftFragment, generateMasterMnemonic, getNetwork, masterRootFromMnemonic, openGiftWallet, sealCard } from '@regalale/core';
@@ -35,7 +35,8 @@ const sql = connect(DATABASE_URL);
 await migrate(sql);
 
 /** Un regalo como los de la web: tarjeta cifrada con el link; el servidor no la puede leer. */
-function nuevoRegalo(occasion: string, card: { para: string; de: string | null; mensaje: string }, extra: { currency?: 'USD'; amount?: number; usdPerBtc?: number; showValue?: boolean }): () => Promise<Prueba> {
+type Extra = { currency?: 'USD'; amount?: number; usdPerBtc?: number; showValue?: boolean; equivalePhoto?: { type: 'image/jpeg'; data: Uint8Array } };
+function nuevoRegalo(occasion: string, card: { para: string; de: string | null; mensaje: string; equivale?: { articulo: 'ms' | 'fs' | 'mp' | 'fp'; texto: string } }, extra: Extra): () => Promise<Prueba> {
   const root = masterRootFromMnemonic(generateMasterMnemonic());
   const s = deriveGiftSecrets(root, 0, 'es');
   const address = openGiftWallet(s.entropy, s.passphraseWords, 'es', signet).address;
@@ -59,6 +60,9 @@ for (const _ of VISTAS) {
   pending.push(nuevoRegalo('navidad', { para: 'Ana', de: 'La tía Marta', mensaje: '¡Feliz Navidad! Que este sea el primero de muchos.' }, { showValue: false }));
 }
 pending.push(nuevoRegalo('cumple', { para: 'Tomi', de: 'Rodo', mensaje: 'Los verdaderos amigos son escasos. Bitcoin también.' }, { currency: 'USD', amount: 25, usdPerBtc: 80_000 }));
+// «Equivale a…» con foto y sin mostrar el valor (lo que se elige por defecto al regalar).
+const zapas = { type: 'image/jpeg' as const, data: new Uint8Array(readFileSync(join(ROOT, 'apps', 'e2e', 'zapatillas-prueba.jpg'))) };
+pending.push(nuevoRegalo('cumple', { para: 'Tomi', de: 'Rodo', mensaje: '¡Feliz cumple!', equivale: { articulo: 'fp', texto: 'zapatillas' } }, { currency: 'USD', amount: 60, usdPerBtc: 80_000, showValue: false, equivalePhoto: zapas }));
 
 const chain = await startFakeEsplora(3994, plan);
 const regalos: Prueba[] = [];
@@ -214,6 +218,19 @@ try {
     await page.getByRole('button', { name: cta, exact: true }).click();
     await page.locator('.bitin-globo').waitFor();
     await page.screenshot({ path: join(OUT, `idioma-${n}-2-palabras.png`), fullPage: true });
+    await page.close();
+  }
+
+  // ── «Equivale a unas zapatillas», con foto y sin valor a la vista ──
+  for (const [nombre, viewport] of VISTAS) {
+    const page = await nueva(viewport);
+    await page.goto((regalos[5] as Prueba).link);
+    await page.getByText('Rodo pensó en regalarte estas zapatillas', { exact: false }).waitFor();
+    await page.locator('.equivale-foto').evaluate((img) => (img as HTMLImageElement).decode());
+    if ((await page.getByText(/\bsats\b|US\$/).count()) > 0) fail('sin «mostrar el valor», quien recibe ve un monto');
+    await bitinDice(page, '¡Qué lindo regalo! Soy Bitín.');
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: join(OUT, `${nombre}-21-equivale-sin-valor.png`), fullPage: true });
     await page.close();
   }
 
