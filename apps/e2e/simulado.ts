@@ -130,10 +130,20 @@ try {
   await page.getByText('Valía US$ 25,00 cuando te lo regalaron. Hoy vale US$ 120.').waitFor();
   if ((await page.getByText(/\bsats\b/).count()) > 0) fail('quien recibe ve sats');
   await page.getByText('Red de prueba (signet)').waitFor();
+  await page.getByText('¡Qué lindo regalo! Soy Bitín.', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Ya sé cómo hacerlo, ir directo' }).waitFor();
+  // El modo directo conserva las validaciones y se puede volver a activar la guía.
+  await page.getByRole('button', { name: 'Ya sé cómo hacerlo, ir directo' }).click();
+  await page.getByRole('heading', { name: 'Escribí las 4 palabras' }).waitFor();
+  await page.getByRole('button', { name: 'Mostrar guía de Bitín' }).click();
+  await page.getByText('Primero, abrimos tu regalo.', { exact: true }).waitFor();
+  await page.goBack();
+  await page.getByRole('heading', { name: 'Rodo te hizo un regalo' }).waitFor();
   await shot('1-regalo');
   await page.getByRole('button', { name: 'Recibir mi regalo' }).click();
 
   await page.getByRole('heading', { name: 'Escribí las 4 palabras' }).waitFor();
+  await page.getByText('Primero, abrimos tu regalo.', { exact: true }).waitFor();
   // aj-033: en el navegador (no instalado) los pasos no traen «← Atrás»: vuelve el del sistema.
   if ((await page.locator('.barra-volver').count()) > 0) fail('abrir un regalo muestra «← Atrás» en el navegador');
   // Primero palabras equivocadas: tiene que avisar sin romper nada.
