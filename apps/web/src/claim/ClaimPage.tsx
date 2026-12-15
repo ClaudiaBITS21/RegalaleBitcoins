@@ -9,6 +9,7 @@ import { GiftCardArt } from '../content/GiftCardArt.tsx';
 import { occasionLabel } from '../content/occasions.ts';
 import type { Key, UiLang } from '../i18n/index.ts';
 import { Button, Layout, Notice, StepTitle, useI18n } from '../ui.tsx';
+import { BitinGuide, type BitinScene, useBitinCopy } from './BitinGuide.tsx';
 import { AddressStep } from './AddressStep.tsx';
 import { ConfirmStep } from './ConfirmStep.tsx';
 import { WordsStep } from './WordsStep.tsx';
@@ -49,6 +50,8 @@ export function ClaimPage({ id }: { id: string }) {
   const [error, setError] = useState<LoadError | null>(entropy === null ? 'link' : null);
   // Mientras se manda el regalo a su billetera, el atrás del sistema no cambia nada.
   const [sending, setSending] = useState(false);
+  // Solo una preferencia de presentación en memoria; no cambia las validaciones del reclamo.
+  const [guided, setGuided] = useState(true);
   // Cada paso entra al historial (aj-033): el atrás del sistema vuelve un paso.
   const pasos = usePasosHistorial<Step>('reclamoPaso', ['regalo'], sending);
   const steps = pasos.steps;
@@ -153,7 +156,7 @@ export function ClaimPage({ id }: { id: string }) {
     body = (
       <>
         {own !== null && <FranjaRegalador own={own} gift={gift} network={network} onResend={setResending} onRecover={setRecoverMaster} />}
-        <GiftCard gift={gift} giver={own !== null} frag={entropy === null ? null : encodeGiftFragment(entropy)} onReceive={() => go('palabras')} onReload={() => void load()} />
+        <GiftCard gift={gift} giver={own !== null} frag={entropy === null ? null : encodeGiftFragment(entropy)} onReceive={() => { setGuided(true); go('palabras'); }} onExpert={() => { setGuided(false); go('palabras'); }} onReload={() => void load()} />
       </>
     );
   } else if (step === 'palabras') {
@@ -246,15 +249,31 @@ export function ClaimPage({ id }: { id: string }) {
     body = <p class="texto-suave">{t('reclamo.cargando')}</p>;
   }
 
+  let bitin: BitinScene | null = null;
+  if (error === null && gift !== null && network !== null && own === null && resending === null && recoverMaster === null) {
+    if (step === 'regalo') {
+      if (gift.estado === 'activo') bitin = 'bienvenida';
+    } else if (step === 'listo') {
+      if (done !== null) bitin = done.modo === 'ahora' ? 'enviado' : 'programado';
+    } else if (step !== 'confirmar' || (wallet.current !== null && destination !== null)) {
+      bitin = step;
+    }
+  }
+
   return (
     <Layout testnet={network === null ? !ALLOW_MAINNET : network.name !== 'mainnet'} onBack={back}>
+      {bitin !== null && (
+        bitin === 'bienvenida' ? <BitinGuide scene={bitin} /> :
+          <BitinGuide scene={bitin} visible={guided} onToggle={() => setGuided((v) => !v)} />
+      )}
       {body}
     </Layout>
   );
 }
 
-function GiftCard({ gift, giver, frag, onReceive, onReload }: { gift: GiftView; giver: boolean; frag: string | null; onReceive: () => void; onReload: () => void }) {
+function GiftCard({ gift, giver, frag, onReceive, onExpert, onReload }: { gift: GiftView; giver: boolean; frag: string | null; onReceive: () => void; onExpert: () => void; onReload: () => void }) {
   const { t, lang } = useI18n();
+  const bitin = useBitinCopy();
   const sats = BigInt(gift.sats.confirmados) + BigInt(gift.sats.sinConfirmar);
   // Cuánto vale en plata, solo si quien regala eligió mostrarlo (25/10); si no, solo los sats.
   const showValue = gift.mostrarValor !== false;
@@ -302,7 +321,12 @@ function GiftCard({ gift, giver, frag, onReceive, onReload }: { gift: GiftView; 
           <AtesorarCorto id={gift.id} frag={frag} />
         </>
       )}
-      {gift.estado === 'activo' && <Button onClick={onReceive}>{t('reclamo.cta')}</Button>}
+      {gift.estado === 'activo' && (
+        <>
+          <Button onClick={onReceive}>{t('reclamo.cta')}</Button>
+          {!giver && <button type="button" class="boton-texto bitin-experto" onClick={onExpert}>{bitin.experto}</button>}
+        </>
+      )}
       {(gift.estado === 'esperando' || gift.estado === 'en_la_red' || gift.estado === 'reclamo_programado') && (
         <Button kind="contorno" onClick={onReload}>
           {t('reclamo.actualizar')}

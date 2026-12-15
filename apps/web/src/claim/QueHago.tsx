@@ -8,6 +8,7 @@ import { sellBlock, useActiveExchange, useInvitingExchange } from '../exchange.t
 import { VenderExchange } from '../exchangeVender.tsx';
 import { openGiftCard } from '../tarjeta.ts';
 import { Layout, StepTitle, useI18n } from '../ui.tsx';
+import { BitinGuide } from './BitinGuide.tsx';
 import { openedByRecipient } from './abierto.ts';
 import { GuiaPasos } from './GuiaPasos.tsx';
 import { useOwnGift } from './FranjaRegalador.tsx';
@@ -169,5 +170,10 @@ export function QueHagoPage({ id }: { readonly id: string }) {
       </div>
     );
   }
-  return <Layout testnet={testnet}>{body}</Layout>;
+  return (
+    <Layout testnet={testnet}>
+      {gift !== null && openedByRecipient(gift) && own === null && <BitinGuide scene={guia ? 'guia' : 'opciones'} />}
+      {body}
+    </Layout>
+  );
 }
