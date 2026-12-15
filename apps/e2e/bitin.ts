@@ -36,11 +36,11 @@ await migrate(sql);
 
 /** Un regalo como los de la web: tarjeta cifrada con el link; el servidor no la puede leer. */
 type Extra = { currency?: 'USD'; amount?: number; usdPerBtc?: number; showValue?: boolean; equivalePhoto?: { type: 'image/jpeg'; data: Uint8Array } };
-function nuevoRegalo(occasion: string, card: { para: string; de: string | null; mensaje: string; equivale?: { articulo: 'ms' | 'fs' | 'mp' | 'fp'; texto: string } }, extra: Extra): () => Promise<Prueba> {
+function nuevoRegalo(occasion: string, card: { para: string; de: string | null; mensaje: string; equivale?: { articulo: 'ms' | 'fs' | 'mp' | 'fp'; texto: string } }, extra: Extra, sats = 150_000n): () => Promise<Prueba> {
   const root = masterRootFromMnemonic(generateMasterMnemonic());
   const s = deriveGiftSecrets(root, 0, 'es');
   const address = openGiftWallet(s.entropy, s.passphraseWords, 'es', signet).address;
-  plan.push({ address, amount: 150_000n });
+  plan.push({ address, amount: sats });
   return async () => {
     const tarjeta = await sealCard(s.entropy, address, card);
     const g = await insertGift(sql, { network: 'signet', address, lang: 'es', occasion, to: null, card: tarjeta, ...extra });
@@ -53,11 +53,11 @@ const VISTAS = [
   ['celu', { width: 390, height: 844 }],
   ['compu', { width: 1280, height: 860 }],
 ] as const;
-// Por vista: un cumpleaños con ayuda de Bitín (envío ya), una Navidad directa (envío programado)
+// Por vista: un cumpleaños con ayuda de Bitín, una Navidad directa chica (la comisión pasa del 5 %)
 // y un regalo sin abrir para ver la bienvenida en cada idioma.
 for (const _ of VISTAS) {
   pending.push(nuevoRegalo('cumple', { para: 'Tomi', de: 'Rodo', mensaje: 'Los verdaderos amigos son escasos. Bitcoin también.' }, { currency: 'USD', amount: 25, usdPerBtc: 80_000 }));
-  pending.push(nuevoRegalo('navidad', { para: 'Ana', de: 'La tía Marta', mensaje: '¡Feliz Navidad! Que este sea el primero de muchos.' }, { showValue: false }));
+  pending.push(nuevoRegalo('navidad', { para: 'Ana', de: 'La tía Marta', mensaje: '¡Feliz Navidad! Que este sea el primero de muchos.' }, { showValue: false }, 6_000n));
 }
 pending.push(nuevoRegalo('cumple', { para: 'Tomi', de: 'Rodo', mensaje: 'Los verdaderos amigos son escasos. Bitcoin también.' }, { currency: 'USD', amount: 25, usdPerBtc: 80_000 }));
 // «Equivale a…» con foto y sin mostrar el valor (lo que se elige por defecto al regalar).
@@ -143,8 +143,8 @@ try {
     await page.getByRole('heading', { name: 'Confirmá' }).waitFor();
     await page.getByText(/Vas a recibir/).waitFor();
     await bitinDice(page, 'Última revisión.');
-    // Con la opción de esperar a la vista, Bitín avisa que no podemos avisar cuando llegue.
-    await page.locator('.bitin-globo p', { hasText: 'no tenemos cómo avisarte' }).waitFor();
+    // A quien recibe ya no se le ofrece esperar (15/12): no podemos avisarle cuando sale.
+    if ((await page.getByRole('radio', { name: 'Esperar a que baje la comisión' }).count()) > 0) fail('a quien recibe se le ofrece esperar');
     await shot(page, '06-confirmar');
     await page.getByRole('main').getByRole('button', { name: 'Recibir', exact: true }).click();
     await page.getByRole('heading', { name: '¡Listo!' }).waitFor();
@@ -162,7 +162,7 @@ try {
     await shot(qh, '08-que-hago');
     await qh.close();
 
-    // ── Directo: Navidad sin monto a la vista, ya tiene billetera, envío programado ──
+    // ── Directo: Navidad sin monto a la vista, ya tiene billetera, comisión alta ──
     const p2 = await nueva(viewport);
     await p2.goto(directo.link);
     await p2.getByRole('heading', { name: 'La tía Marta te hizo un regalo' }).waitFor();
@@ -186,16 +186,18 @@ try {
     await p2.getByLabel('Coincide con mi billetera').check();
     await p2.getByRole('button', { name: 'Seguir' }).click();
     await p2.getByRole('heading', { name: 'Confirmá' }).waitFor();
-    await p2.getByRole('radio', { name: 'Esperar a que baje la comisión' }).click();
-    await shot(p2, '13-directo-confirmar-esperar');
+    // Regalo chico: la comisión pasa del 5 % y Bitín sugiere volver otro día (sin opción de esperar).
+    await p2.getByRole('button', { name: 'Ver a Bitín' }).click();
+    await bitinDice(p2, 'Hoy la red está cara.');
+    if ((await p2.getByRole('radio').count()) > 0) fail('a quien recibe se le ofrece esperar');
+    await shot(p2, '13-directo-confirmar-cara');
     await p2.getByRole('main').getByRole('button', { name: 'Recibir', exact: true }).click();
     await p2.getByRole('heading', { name: '¡Listo!' }).waitFor();
-    await p2.getByRole('button', { name: 'Ver a Bitín' }).click();
-    await bitinDice(p2, 'Quedó en la fila.');
-    await shot(p2, '14-listo-programado');
+    await bitinDice(p2, '¡Ya es tuyo!');
+    await shot(p2, '14-listo');
     await p2.close();
 
-    // Al volver al link (programado), la tarjeta muestra su estado y Bitín no da la bienvenida.
+    // Al volver al link (ya enviado), la tarjeta muestra su estado y Bitín no da la bienvenida.
     const p3 = await nueva(viewport);
     await p3.goto(directo.link);
     await p3.getByRole('heading', { name: 'La tía Marta te hizo un regalo' }).waitFor();

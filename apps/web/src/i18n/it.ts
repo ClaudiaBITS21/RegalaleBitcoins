@@ -1367,6 +1367,7 @@ export const it: Dict = {
   'lista.falta.titular': "Manca l’intestatario del conto",
   'lista.falta.compromiso': "Manca: spunta l’impegno",
   'confirmar.comisionSinMonto': "La rete Bitcoin applica una piccola commissione per spostare il regalo. Non la applichiamo noi.",
+  'confirmar.comisionSinMontoCara': "Oggi la commissione della rete Bitcoin si porta via una bella parte del regalo. Non la applichiamo noi.",
   'equivale.ampliar': "Vedi la foto più grande",
   'equivale.cerrar': "Chiudi",
   'panel.palabras.paso': "Prima chiedi il link via email, qui sopra, e aprilo. Poi, nel tuo pannello, scrivi le tue 12 parole: non escono da questo browser.",
@@ -1417,6 +1418,6 @@ export const it: Dict = {
   'billetera.exchange': "Uso un exchange o un’app di acquisto",
   'bitin.exchange.titulo': "All’exchange, allora.",
   'bitin.exchange.texto': "Funziona allo stesso modo: ci serve l’indirizzo Bitcoin del tuo conto. Tieni presente che lì i tuoi bitcoin li custodisce l’exchange. Quando vorrai che siano solo tuoi, potrai spostarli in un portafoglio tuo.",
-  'bitin.esperar.titulo': "Un ultimo controllo.",
-  'bitin.esperar.texto': "Spostare il regalo ha un costo che incassa la rete Bitcoin, non noi. Se aspetti costa meno, ma non abbiamo modo di avvisarti quando arriva: dovrai controllare il portafoglio o tornare a questo link.",
+  'bitin.cara.titulo': "Oggi la rete è cara.",
+  'bitin.cara.texto': "Oggi la commissione si porta via una bella parte del regalo. La incassa la rete Bitcoin, non noi. Se preferisci, torna un altro giorno: il tuo regalo ti aspetta a questo link.",
 };

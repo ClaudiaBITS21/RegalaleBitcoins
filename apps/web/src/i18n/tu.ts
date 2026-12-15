@@ -431,5 +431,5 @@ export const tu: Partial<Record<Key, string>> = {
   'direccion.exchange.3': "Copia la dirección. Empieza con bc1, 1 o 3.",
   'direccion.exchange.4': "Pégala aquí y compara el principio y el final con la de tu exchange.",
   'bitin.exchange.texto': "Funciona igual: necesitamos la dirección de Bitcoin de tu cuenta. Ten en cuenta que ahí tus bitcoins los cuida el exchange. Cuando quieras que sean solo tuyos, los puedes pasar a una billetera propia.",
-  'bitin.esperar.texto': "Mover el regalo tiene un costo que cobra la red de Bitcoin, no nosotros. Si esperas, sale más barato, pero no tenemos cómo avisarte cuando llegue: tendrás que mirar tu billetera o volver a este link.",
+  'bitin.cara.texto': "Hoy la comisión se lleva una parte grande del regalo. La cobra la red de Bitcoin, no nosotros. Si prefieres, vuelve otro día: tu regalo te sigue esperando en este link.",
 };

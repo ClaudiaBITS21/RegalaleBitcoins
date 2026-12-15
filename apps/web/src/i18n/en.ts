@@ -1367,6 +1367,7 @@ export const en: Dict = {
   'lista.falta.titular': "Missing: the account holder",
   'lista.falta.compromiso': "Missing: tick the commitment",
   'confirmar.comisionSinMonto': "The Bitcoin network charges a small fee to move the gift. We don’t get it.",
+  'confirmar.comisionSinMontoCara': "Today the Bitcoin network fee takes a big bite of the gift. We don’t get it.",
   'equivale.ampliar': "See the photo larger",
   'equivale.cerrar': "Close",
   'panel.palabras.paso': "First request the link to your email, just above, and open it. Then, in your panel, type your 12 words: they never leave this browser.",
@@ -1417,6 +1418,6 @@ export const en: Dict = {
   'billetera.exchange': "I use an exchange or a buying app",
   'bitin.exchange.titulo': "An exchange it is.",
   'bitin.exchange.texto': "It works the same: we need your account’s Bitcoin address. Keep in mind that there, the exchange looks after your bitcoin. Whenever you want it to be only yours, you can move it to a wallet of your own.",
-  'bitin.esperar.titulo': "One last check.",
-  'bitin.esperar.texto': "Moving the gift has a cost charged by the Bitcoin network, not by us. Waiting is cheaper, but we have no way to tell you when it arrives: you’ll need to check your wallet or come back to this link.",
+  'bitin.cara.titulo': "The network is pricey today.",
+  'bitin.cara.texto': "Today the fee takes a big bite of the gift. It’s charged by the Bitcoin network, not by us. If you’d rather, come back another day: your gift keeps waiting for you at this link.",
 };

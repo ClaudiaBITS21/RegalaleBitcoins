@@ -16,6 +16,11 @@ const FEE_WARNING_USD = 1;
 export const CLIENT_MAX_FEE_RATE = 500;
 /** Si la comisión se lleva más que esta parte del regalo, se pide una confirmación aparte. */
 const FEE_SHARE_CONFIRM = 0.1;
+/**
+ * Desde esta parte del regalo, Bitín avisa que hoy la red está cara y sugiere volver otro día
+ * (Rodolfo, 15/12: a quien recibe ya no se le ofrece dejarlo esperando, porque no podemos avisarle).
+ */
+export const FEE_SHARE_CARA = 0.05;
 
 /** Arma el plan o null si a esa tasa no queda nada para enviar (polvo). */
 function tryPlan(make: (rate: number) => SweepPlan, rate: number): SweepPlan | null {
@@ -38,7 +43,7 @@ export function ConfirmStep({
   onDone,
   onSending,
   recupero,
-  onPuedeEsperar,
+  onCara,
 }: {
   gift: GiftView;
   network: Network;
@@ -49,8 +54,8 @@ export function ConfirmStep({
   readonly onSending?: (sending: boolean) => void;
   /** aj-015: quien regaló lo recupera (con la llave si el regalo ya no está en su cuenta). */
   readonly recupero?: { readonly llave?: string };
-  /** Si se ofrece esperar a que baje la comisión (para que Bitín hable de eso solo entonces). */
-  readonly onPuedeEsperar?: (puede: boolean) => void;
+  /** Avisa si hoy la comisión se lleva una parte grande del regalo (para que Bitín lo diga). */
+  readonly onCara?: (cara: boolean) => void;
 }) {
   const { t, lang } = useI18n();
   const [plans, setPlans] = useState<Plans | null>(null);
@@ -73,8 +78,11 @@ export function ConfirmStep({
       // "Ahora" y "esperar" se arman por separado: si a la tasa rápida no alcanza, igual se puede
       // dejar programado a la económica o, como último recurso, a la mínima.
       const ahora = tryPlan(plan, fees.halfHour);
-      let esperar = fees.economy < fees.halfHour || ahora === null ? tryPlan(plan, fees.economy) : null;
-      if (ahora === null && esperar === null && fees.minimum < fees.economy) esperar = tryPlan(plan, fees.minimum);
+      // A quien recibe no se le ofrece esperar (15/12): no podemos avisarle cuando sale. Si hoy está
+      // cara, Bitín le sugiere volver otro día. El recupero de quien regaló sigue igual.
+      const conEspera = recupero !== undefined;
+      let esperar = !conEspera ? null : fees.economy < fees.halfHour || ahora === null ? tryPlan(plan, fees.economy) : null;
+      if (conEspera && ahora === null && esperar === null && fees.minimum < fees.economy) esperar = tryPlan(plan, fees.minimum);
       if (ahora === null && esperar === null) {
         setError('confirmar.polvo');
         return;
@@ -82,7 +90,7 @@ export function ConfirmStep({
       setMode(ahora === null ? 'esperar' : 'ahora');
       setFeeAccepted(false);
       setPlans({ ahora, esperar });
-      onPuedeEsperar?.(esperar !== null);
+      onCara?.(ahora !== null && Number(ahora.fee) > Number(ahora.total) * FEE_SHARE_CARA);
     } catch (e) {
       if (e instanceof ApiFailure && (e.status === 0 || e.status >= 500)) setError('reclamo.sinRed');
       else setError('confirmar.error');
@@ -142,7 +150,7 @@ export function ConfirmStep({
             </div>
           )}
           {/* aj-005 (handoff 3/12): sin montos, pero que se sepa que la red cobra una comisión. */}
-          {usd === null && recupero === undefined && <p class="texto-suave">{t('confirmar.comisionSinMonto')}</p>}
+          {usd === null && recupero === undefined && <p class="texto-suave">{t(Number(selected.fee) > Number(selected.total) * FEE_SHARE_CARA ? 'confirmar.comisionSinMontoCara' : 'confirmar.comisionSinMonto')}</p>}
           {usd !== null && satsToUsd(selected.fee, usd) > FEE_WARNING_USD && <Notice>{t('confirmar.comisionAlta')}</Notice>}
           {choices.length > 1 && (
             <div class="opciones" role="radiogroup" aria-label={t('confirmar.titulo')}>

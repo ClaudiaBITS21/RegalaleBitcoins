@@ -1367,6 +1367,7 @@ export const es = {
   'lista.falta.titular': "Falta el titular de la cuenta",
   'lista.falta.compromiso': "Falta tildar el compromiso",
   'confirmar.comisionSinMonto': "La red de Bitcoin cobra una comisión chica por mover el regalo. No la cobramos nosotros.",
+  'confirmar.comisionSinMontoCara': "Hoy la comisión de la red de Bitcoin se lleva una parte grande del regalo. No la cobramos nosotros.",
   'equivale.ampliar': "Ver la foto más grande",
   'equivale.cerrar': "Cerrar",
   'panel.palabras.paso': "Primero pedí el link al mail, acá arriba, y abrilo. Después, en tu panel, escribís tus 12 palabras: no salen de este navegador.",
@@ -1418,8 +1419,8 @@ export const es = {
   'billetera.exchange': "Uso un exchange o una app de compra",
   'bitin.exchange.titulo': "Al exchange, entonces.",
   'bitin.exchange.texto': "Funciona igual: necesitamos la dirección de Bitcoin de tu cuenta. Tené en cuenta que ahí tus bitcoins los cuida el exchange. Cuando quieras que sean solo tuyos, los podés pasar a una billetera propia.",
-  'bitin.esperar.titulo': "Última revisión.",
-  'bitin.esperar.texto': "Mover el regalo tiene un costo que cobra la red de Bitcoin, no nosotros. Si esperás, sale más barato, pero no tenemos cómo avisarte cuando llegue: vas a tener que mirar tu billetera o volver a este link.",
+  'bitin.cara.titulo': "Hoy la red está cara.",
+  'bitin.cara.texto': "Hoy la comisión se lleva una parte grande del regalo. La cobra la red de Bitcoin, no nosotros. Si preferís, volvé otro día: tu regalo te sigue esperando en este link.",
 } as const;
 
 export type Key = keyof typeof es;

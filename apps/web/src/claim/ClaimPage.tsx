@@ -56,8 +56,8 @@ export function ClaimPage({ id }: { id: string }) {
   const [guiado, setGuiado] = useState(true);
   // Eligió recibir en un exchange (15/12/2026): la dirección con la ayuda abierta y Bitín acorde.
   const [viaExchange, setViaExchange] = useState(false);
-  // Con la opción de esperar a la vista, Bitín avisa que no podemos avisar cuando llegue (15/12/2026).
-  const [puedeEsperar, setPuedeEsperar] = useState(false);
+  // Hoy la comisión se lleva una parte grande del regalo: Bitín sugiere volver otro día (15/12/2026).
+  const [cara, setCara] = useState(false);
   const steps = pasos.steps;
   const [destination, setDestination] = useState<Destination | null>(null);
   const [done, setDone] = useState<{ txid: string; modo: 'ahora' | 'esperar' } | null>(null);
@@ -252,7 +252,7 @@ export function ClaimPage({ id }: { id: string }) {
         wallet={wallet.current}
         destination={destination}
         onSending={setSending}
-        onPuedeEsperar={setPuedeEsperar}
+        onCara={setCara}
         onDone={(r) => {
           wallet.current?.wipe();
           wallet.current = null;
@@ -291,7 +291,7 @@ export function ClaimPage({ id }: { id: string }) {
   if (error === null && gift !== null && network !== null && own === null) {
     if (step === 'listo') escena = done === null ? null : done.modo === 'ahora' ? 'enviado' : 'programado';
     else if (step === 'direccion') escena = viaExchange ? 'exchange' : 'direccion';
-    else if (step === 'confirmar' && wallet.current !== null && destination !== null) escena = puedeEsperar ? 'esperar' : 'confirmar';
+    else if (step === 'confirmar' && wallet.current !== null && destination !== null) escena = cara ? 'cara' : 'confirmar';
     else if (step !== 'regalo' && (step !== 'confirmar' || (wallet.current !== null && destination !== null))) escena = step;
   }
 

@@ -27,3 +27,10 @@ Origen: Drive, carpeta «Claude y GPT», archivo «2026-12-15 GPT - Regalale Bit
   (si no tiene) → dirección → confirmar → ¡Listo! (enviado o programado) → ¿Qué hago…?
 - Sin barra de progreso: la cantidad de pasos cambia según tenga billetera o no.
 - Capturas: `node apps/e2e/bitin.ts` (cadena simulada, tarjeta cifrada como la arma la web).
+
+## Cambio del 15/12 (Rodolfo, tarjeta «Sacar esperar: volver otro día»)
+
+A quien recibe ya no se le ofrece «Esperar a que baje la comisión», porque no tenemos cómo avisarle
+cuando sale. Si la comisión pasa del 5 % del regalo (`FEE_SHARE_CARA` en `ConfirmStep.tsx`), Bitín
+dice que hoy la red está cara y sugiere volver otro día (el regalo sigue en el link). La casilla
+de confirmación del 10 % sigue igual. El recupero de quien regaló conserva la opción de esperar.

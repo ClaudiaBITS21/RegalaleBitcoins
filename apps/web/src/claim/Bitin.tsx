@@ -9,7 +9,7 @@ import { useI18n } from '../ui.tsx';
  * pantalla. Es solo presentación: no ve el regalo, ni las palabras, ni la dirección, y no cambia
  * ninguna validación. Solo la versión 2D Confeti (el 3D queda para redes).
  */
-export type BitinEscena = 'entrada' | 'bienvenida' | 'palabras' | 'billetera' | 'guia' | 'direccion' | 'exchange' | 'confirmar' | 'esperar' | 'enviado' | 'programado' | 'opciones';
+export type BitinEscena = 'entrada' | 'bienvenida' | 'palabras' | 'billetera' | 'guia' | 'direccion' | 'exchange' | 'confirmar' | 'cara' | 'enviado' | 'programado' | 'opciones';
 
 // Saluda al recibir y al terminar; camina mientras acompaña los pasos.
 const POSE: Record<BitinEscena, 'saludo' | 'camina'> = {
@@ -21,7 +21,7 @@ const POSE: Record<BitinEscena, 'saludo' | 'camina'> = {
   direccion: 'camina',
   exchange: 'camina',
   confirmar: 'camina',
-  esperar: 'camina',
+  cara: 'camina',
   enviado: 'saludo',
   programado: 'camina',
   opciones: 'saludo',

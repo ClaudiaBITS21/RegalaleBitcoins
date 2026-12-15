@@ -1368,6 +1368,7 @@ export const pt: Dict = {
   'lista.falta.titular': "Falta o titular da conta",
   'lista.falta.compromiso': "Falta marcar o compromisso",
   'confirmar.comisionSinMonto': "A rede do Bitcoin cobra uma taxa pequena para mover o presente. Não somos nós que cobramos.",
+  'confirmar.comisionSinMontoCara': "Hoje a taxa da rede do Bitcoin leva uma parte grande do presente. Não somos nós que cobramos.",
   'equivale.ampliar': "Ver a foto maior",
   'equivale.cerrar': "Fechar",
   'panel.palabras.paso': "Primeiro peça o link por e-mail, aqui em cima, e abra. Depois, no seu painel, escreva suas 12 palavras: elas não saem deste navegador.",
@@ -1418,6 +1419,6 @@ export const pt: Dict = {
   'billetera.exchange': "Uso uma exchange ou um app de compra",
   'bitin.exchange.titulo': "Para a exchange, então.",
   'bitin.exchange.texto': "Funciona igual: precisamos do endereço de Bitcoin da sua conta. Lembre que ali quem guarda seus bitcoins é a exchange. Quando quiser que sejam só seus, você pode passá-los para uma carteira própria.",
-  'bitin.esperar.titulo': "Última conferida.",
-  'bitin.esperar.texto': "Mover o presente tem um custo cobrado pela rede Bitcoin, não por nós. Se esperar, sai mais barato, mas não temos como avisar quando chegar: você vai ter que olhar sua carteira ou voltar a este link.",
+  'bitin.cara.titulo': "Hoje a rede está cara.",
+  'bitin.cara.texto': "Hoje a taxa leva uma parte grande do presente. Quem cobra é a rede Bitcoin, não nós. Se preferir, volte outro dia: seu presente continua esperando neste link.",
 };
