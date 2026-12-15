@@ -1392,7 +1392,7 @@ export const en: Dict = {
   'bitin.bienvenida.titulo': "Hi! I’m Bitín.",
   'bitin.bienvenida.texto': "Lucky you! Someone who loves you gave you the best gift for your future; I’ll tell you why later. First time with bitcoin? If you already have a wallet, go ahead on your own; if not, I’ll guide you step by step.",
   'bitin.palabras.titulo': "First, we need to open your gift.",
-  'bitin.palabras.texto': "Enter the 4 words that reached you separately. If you don’t have them, ask your friend to send them again. They only work for this gift.",
+  'bitin.palabras.texto': "Enter the 4 words that reached you separately. If you don’t have them, ask whoever gave you the gift to send them again. They only work for this gift.",
   'bitin.billetera.titulo': "Opened! Now, where will you keep it?",
   'bitin.billetera.texto': "To make it truly yours, we recommend moving it to a wallet only you control. From there, nobody else can move it, not even us.",
   'bitin.guia.titulo': "Most important: your 12 words.",
