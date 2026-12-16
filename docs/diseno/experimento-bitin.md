@@ -9,3 +9,6 @@ Rama de revisión visual, no fusionar ni desplegar a producción sin aprobación
 - Las pantallas de gestión y seguridad conservan sus componentes y jerarquía: reciben solo los ajustes generales de color de fondo, borde y tarjetas. No se añaden scripts ni dependencias.
 - Textos incorporados en es vos/tú, en, pt, it. Revisar traducciones y contraste con QA.
 - El prototipo no representa un nuevo flujo de fondos. Validar con CI, móvil y escritorio y regalos simulados antes de cualquier publicación.
+
+## Variante híbrida 3D
+La portada usa un WebP transparente de Bitín 3D con regalo, optimizado y autoalojado. Las ayudas de pasos conservan el 2D de la versión ya aprobada. La alternativa íntegramente Confeti 2D está en la rama experimento/bitin-confeti-web. La variante híbrida no altera los procesos y no se publica.

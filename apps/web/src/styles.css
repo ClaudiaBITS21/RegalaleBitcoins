@@ -4446,3 +4446,9 @@ a.chip {
 @media (max-width: 359px) {
   .bitin-portada-globo { font-size: 12px; padding: 8px; }
 }
+
+/* Variante 3D: Bitín con su regalo en portada; guías Confeti 2D en los pasos. */
+.bitin-portada-3d .bitin-portada-personaje { width: 98%; margin: 0; filter: drop-shadow(0 8px 10px #1a15301a); }
+.bitin-portada-3d .bitin-portada-halo { background: radial-gradient(circle at 40% 30%, #ffe2b5, #ffc175); }
+.hero-bitin-navidad .bitin-portada-3d .bitin-portada-halo { background: radial-gradient(circle at 40% 30%, #377b5a, #104d39); }
+.bitin-portada-3d .bitin-portada-globo { top: -2%; right: -1%; }
