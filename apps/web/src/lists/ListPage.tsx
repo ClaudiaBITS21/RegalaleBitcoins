@@ -39,7 +39,6 @@ function ReportList({ id, nombre, onDone }: { id: string; nombre: string; onDone
   const [reason, setReason] = useState('');
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
-  const [guiaBitin, setGuiaBitin] = useState(true);
   const [result, setResult] = useState<Key | null>(null);
   const ok = reason.trim() !== '' && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
   return (
@@ -88,6 +87,7 @@ export function ListPage({ id }: { id: string }) {
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [guiaBitin, setGuiaBitin] = useState(true);
   // Cada paso entra al historial (aj-033): el atrás del sistema vuelve un paso. Pagar y transferir
   // no tienen vuelta atrás (el aporte ya está creado): desde ahí el atrás sale de la pantalla.
   const pasos = usePasosHistorial<Step>('listaPaso', ['lista'], busy);
