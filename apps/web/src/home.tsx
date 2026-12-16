@@ -1,3 +1,5 @@
+import saludo from './bitin/bitin-saludo.webp';
+import camina from './bitin/bitin-camina.webp';
 import { useState } from 'preact/hooks';
 import { BitcoinB } from './content/BitcoinB.tsx';
 import { choiceLabel, giveHref, type OccasionChoice, OccasionPicker } from './content/OccasionPicker.tsx';
@@ -136,12 +138,12 @@ export function Home({ testnet }: { testnet: boolean }) {
           {t('red.prueba')}
         </p>
       )}
-      <section class="hero">
+      <section class={`hero hero-bitin${season === null ? "" : ` hero-bitin-${season}`}`}>
         <div class="hero-fondo">
           {season === null ? <Confetti /> : <SeasonSky />}
         </div>
         <div class="hero-contenido">
-          <SiteHeader onOrange />
+          <SiteHeader />
           <div class="hero-cuerpo">
             <div class="hero-texto">
               {season !== null && <p class="hero-temporada">{t(`home.${season}.kicker`)}</p>}
@@ -159,7 +161,12 @@ export function Home({ testnet }: { testnet: boolean }) {
                 {t('home.lista')} →
               </a>
             </div>
-            <GiftBox label={t(season === null ? 'home.caja' : `home.${season}.caja`)} season={season} />
+            <div class="bitin-portada">
+              <div class="bitin-portada-halo" aria-hidden="true" />
+              <img class="bitin-portada-personaje" src={saludo} alt="Bitín" width={318} height={360} decoding="async" />
+              <div class="bitin-portada-regalo"><GiftBox label={t(season === null ? 'home.caja' : `home.${season}.caja`)} season={season} /></div>
+              <div class="bitin-portada-globo">{t('bitin.home.texto')}</div>
+            </div>
           </div>
         </div>
       </section>
@@ -201,7 +208,8 @@ export function Home({ testnet }: { testnet: boolean }) {
           <p class="razones-aviso">{t('razones.aviso')}</p>
         </section>
 
-        <section class="seccion grande">
+        <section class="seccion grande grande-bitin">
+          <img src={camina} class="grande-bitin-figura" alt="" width={300} height={360} loading="lazy" />
           <h2>{t('home.grande')}</h2>
           <p class="texto-suave">{t('home.grande.texto')}</p>
           <a class="boton boton-rosa" href="/listas/nueva">

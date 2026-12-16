@@ -1,3 +1,4 @@
+import { Bitin, BitinVolver } from '../claim/Bitin.tsx';
 import { BienvenidaPendiente } from '../bienvenidaPendiente.tsx';
 import { deriveGift, deriveMultisigGift, editKeyHash, encodeGiftFragment, giftEditKey, sealCard, generateMasterMnemonic, getNetwork, type Equivale, type Lang, masterRootFromMnemonic, type Network, type RecoveryKey } from '@regalale/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -240,6 +241,7 @@ export function GivePage() {
   // Créditos de la cuenta al crear el regalo (para «Te quedan…»); null sin sesión o si falla.
   const [credits, setCredits] = useState<Credits | null>(null);
   const [busy, setBusy] = useState(false);
+  const [guiaBitin, setGuiaBitin] = useState(true);
   const [error, setError] = useState<Key | null>(null);
   // Tope diario de la cuenta (28/10/2026): cuánto es, y si el último intento lo pasó, cuánto queda y desde cuándo.
   const [dailyUsd, setDailyUsd] = useState<number | null>(null);
@@ -574,6 +576,7 @@ export function GivePage() {
         </Notice>
       )}
       {recoveryNotSaved && step === 'pagar' && <Notice kind="info">{t('avanzado.error.guardar')}</Notice>}
+      {network !== null && netError === null && !busy && (step === 'ocasion' || step === 'para') && (guiaBitin ? <Bitin escena={step === 'ocasion' ? 'regalar' : 'personalizar'} onOcultar={() => setGuiaBitin(false)} /> : <BitinVolver onMostrar={() => setGuiaBitin(true)} />)}
       {body}
     </Layout>
   );

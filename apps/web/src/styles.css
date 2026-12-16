@@ -4376,3 +4376,73 @@ a.chip {
   flex-direction: column;
   gap: 6px;
 }
+
+
+/* Experimento Bitín: regalo primero, ayuda cuando hace falta.
+   La identidad Confeti se mantiene; las pantallas de seguridad no incorporan adornos. */
+:root {
+  --fondo: #fffaf4;
+  --borde: #e5d9cc;
+}
+.hero.hero-bitin {
+  background: #fff1df;
+  border-bottom: 1px solid #f0dac3;
+}
+.hero-bitin .cabecera { padding: 0; }
+.hero-bitin .hero-contenido { gap: 24px; }
+.hero-bitin .hero-fondo { opacity: .5; }
+.hero-bitin .hero-cuerpo { gap: 22px; }
+.hero-bitin .hero-texto { position: relative; z-index: 1; }
+.hero-bitin .hero-temporada { color: #9d3d12; }
+.hero-bitin .hero h1, .hero-bitin h1 { color: var(--tinta); line-height: 1.02; }
+.hero-bitin .bajada { color: var(--suave); }
+.hero-bitin .boton-primario { background: var(--tinta); color: var(--blanco); }
+.hero-bitin .boton-blanco { border: 2px solid var(--tinta); }
+.hero-bitin .hero-botones a:hover { box-shadow: 0 4px 0 #e7b98f; }
+.hero-bitin .link-lista { display: inline-flex; align-items: center; justify-content: center; }
+.bitin-portada {
+  position: relative; isolation: isolate; display: grid; place-items: center;
+  width: min(100%, 380px); aspect-ratio: 1.14; align-self: center; margin: 0 auto;
+}
+.bitin-portada-halo {
+  position: absolute; z-index: -1; width: 78%; aspect-ratio: 1; border-radius: 50%;
+  background: #ffc976; border: 1px solid #f2b661; transform: translateY(-3%);
+}
+.hero-bitin-navidad .bitin-portada-halo { background: #1d674e; border-color: #164b38; }
+.hero-bitin-reyes .bitin-portada-halo { background: #dcc7f4; border-color: #c9a9e8; }
+.bitin-portada-personaje { width: 58%; height: auto; z-index: 1; margin-right: 14%; margin-top: 8%; filter: drop-shadow(0 8px 0 #1a153014); }
+.bitin-portada-regalo { position: absolute; width: 31%; bottom: 7%; right: 0; z-index: 2; }
+.bitin-portada-regalo .caja-regalo { width: 100%; display: block; margin: 0; }
+.bitin-portada-globo {
+  position: absolute; right: 1%; top: 0; max-width: 47%; z-index: 3;
+  padding: 10px 13px; background: white; border: 2px solid var(--tinta);
+  border-radius: 17px 17px 17px 4px; box-shadow: 3px 3px 0 #e5b880;
+  font: 700 clamp(13px, 3.5vw, 16px)/1.3 var(--texto);
+}
+.home-secciones .seccion-centrada { padding-top: 32px; }
+.home-secciones .paso-home { border: 1px solid #e9dbce; border-radius: 24px; padding: 22px; }
+.home-secciones .razones { box-shadow: 0 12px 36px #1a153012; }
+.grande-bitin { position: relative; margin: 28px auto; padding-bottom: 24px; text-align: center; }
+.grande-bitin-figura { width: 104px; height: auto; align-self: center; }
+.grande-bitin .boton-rosa { background: #ffd23f; }
+.pagina:not(.pagina-home) > .contenido .caja { border: 1px solid var(--borde); }
+.pagina:not(.pagina-home) > .contenido .tarjeta { box-shadow: 0 8px 24px #1a153012; }
+.bitin-globo { background: #fff; border-color: var(--tinta); box-shadow: 3px 3px 0 #ffd8a6; }
+.bitin-globo::before { background: #fff; }
+.bitin-alternar, .bitin-volver { min-height: 44px; }
+@media (min-width: 720px) {
+  .hero-bitin .hero-contenido { gap: 52px; padding-bottom: 56px; }
+  .hero-bitin .hero-cuerpo { gap: 48px; }
+  .hero-bitin .hero-texto { flex: 1 1 52%; min-width: 0; }
+  .hero-bitin h1 { font-size: clamp(42px, 5.6vw, 72px); }
+  .bitin-portada { width: min(42%, 490px); flex: 0 1 490px; }
+  .bitin-portada-globo { padding: 14px 17px; font-size: 18px; }
+  .home-secciones .seccion-centrada { padding-top: 48px; }
+  .grande-bitin { max-width: 940px; display: grid; grid-template-columns: 150px 1fr; text-align: left; column-gap: 28px; padding: 32px; background: #ffedd6; border-radius: 30px; }
+  .grande-bitin-figura { width: 140px; grid-row: 1 / 4; }
+  .grande-bitin h2, .grande-bitin p { margin: 0; }
+  .grande-bitin .boton { justify-self: start; }
+}
+@media (max-width: 359px) {
+  .bitin-portada-globo { font-size: 12px; padding: 8px; }
+}

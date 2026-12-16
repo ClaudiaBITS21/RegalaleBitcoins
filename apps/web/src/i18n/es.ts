@@ -1423,6 +1423,17 @@ export const es = {
   'bitin.exchange.texto': "Funciona igual: necesitamos la dirección de Bitcoin de tu cuenta. Tené en cuenta que ahí tus bitcoins los cuida el exchange. Cuando quieras que sean solo tuyos, los podés pasar a una billetera propia.",
   'bitin.cara.titulo': "Hmm, hoy la red está cara.",
   'bitin.cara.texto': "Parece que la red de Bitcoin te cobrará más del 5 % de tu regalo para que salga hoy. Quizás quieras reintentar otro día: tu regalo te seguirá esperando con el mismo link.",
+  'bitin.home.texto': "¡Hola! Soy Bitín, tu compañero de regalos.",
+  'bitin.regalar.titulo': "Cada ocasión es única.",
+  'bitin.regalar.texto': "El bitcoin es parte del regalo. La ocasión y tu mensaje lo hacen personal.",
+  'bitin.personalizar.titulo': "Un detalle muy tuyo.",
+  'bitin.personalizar.texto': "Una dedicatoria puede acompañar este regalo durante muchos años.",
+  'bitin.listaInvitado.titulo': "¡Qué lindo que te hayan invitado!",
+  'bitin.listaInvitado.texto': "No hace falta ser experto. La lista te muestra las formas de regalar que eligió su creador.",
+  'bitin.listaMonto.titulo': "Cada aporte cuenta.",
+  'bitin.listaMonto.texto': "Elegí el monto que quieras regalar. No hace falta regalar un bitcoin entero.",
+  'bitin.listaPesos.titulo': "También podés regalar con una transferencia.",
+  'bitin.listaPesos.texto': "La transferencia va a quien armó la lista, que se encargará de convertirla a bitcoin.",
 } as const;
 
 export type Key = keyof typeof es;
