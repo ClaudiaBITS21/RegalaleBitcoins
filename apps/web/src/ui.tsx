@@ -463,7 +463,7 @@ export function SiteHeader({ onOrange = false, appBack = true }: { onOrange?: bo
   );
 }
 
-export function SiteFooter() {
+export function SiteFooter({ conPreferenciaBitin = true }: { conPreferenciaBitin?: boolean } = {}) {
   const { t, lang, trato } = useI18n();
   const { oculto, setOculto } = useBitinPreference();
   return (
@@ -481,7 +481,7 @@ export function SiteFooter() {
             páginas, también en la de inicio (Res. 424/2020), y en Precios y al comprar. */}
         <a href="/arrepentimiento">{t('pie.arrepentimiento')}</a>
       </nav>
-      <button type="button" class="boton-texto bitin-preferencia-pie" onClick={() => setOculto(!oculto)}>{t(oculto ? 'bitin.mostrar' : 'bitin.ocultarSiempre')}</button>
+      {conPreferenciaBitin && <button type="button" class="boton-texto bitin-preferencia-pie" onClick={() => setOculto(!oculto)}>{t(oculto ? 'bitin.mostrar' : 'bitin.ocultarSiempre')}</button>}
       <InstallButton />
       {/* Pie legal: la leyenda de Defensa del Consumidor es la de la Res. 38/2017. */}
       <small class="pie-legal">

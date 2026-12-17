@@ -4457,8 +4457,6 @@ a.chip {
 .bitin-preferencias { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0 14px; }
 .bitin-preferencias .bitin-alternar { margin: 0; font-size: 12px; color: var(--suave); }
 .bitin-preferencia-pie { min-height: 44px; font-size: 13px; }
-.bitin-portada-ocultar { display: block; min-height: 44px; font-size: 11px; text-align: left; color: var(--suave); }
-.grande-bitin-sin-guia { grid-template-columns: 1fr; }
 .pagina:not(.pagina-home) > .cabecera { border-bottom: 1px solid #f0dac3; }
 .pagina:not(.pagina-home) > .contenido .titulo-paso { letter-spacing: -.025em; }
 .pagina:not(.pagina-home) > .contenido .caja { border-radius: 22px; }
@@ -4470,5 +4468,4 @@ a.chip {
 .pie { border-top: 1px solid #e5d9cc; }
 @media (max-width: 480px) {
   .bitin-portada-globo { max-width: 49%; }
-  .bitin-portada-ocultar { min-height: 44px; }
 }
