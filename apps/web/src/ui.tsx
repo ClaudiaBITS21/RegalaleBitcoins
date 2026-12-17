@@ -1,4 +1,3 @@
-import { useBitinPreference } from './bitin/preferencia.ts';
 import { type ComponentChildren, createContext, Fragment } from 'preact';
 import { useContext, useEffect, useRef, useState } from 'preact/hooks';
 import { type Key, LANG_NAMES, translate, type Trato, UI_LANGS, type UiLang } from './i18n/index.ts';
@@ -463,9 +462,8 @@ export function SiteHeader({ onOrange = false, appBack = true }: { onOrange?: bo
   );
 }
 
-export function SiteFooter({ conPreferenciaBitin = true }: { conPreferenciaBitin?: boolean } = {}) {
+export function SiteFooter() {
   const { t, lang, trato } = useI18n();
-  const { oculto, setOculto } = useBitinPreference();
   return (
     <footer class="pie">
       <Wordmark />
@@ -481,7 +479,6 @@ export function SiteFooter({ conPreferenciaBitin = true }: { conPreferenciaBitin
             páginas, también en la de inicio (Res. 424/2020), y en Precios y al comprar. */}
         <a href="/arrepentimiento">{t('pie.arrepentimiento')}</a>
       </nav>
-      {conPreferenciaBitin && <button type="button" class="boton-texto bitin-preferencia-pie" onClick={() => setOculto(!oculto)}>{t(oculto ? 'bitin.mostrar' : 'bitin.ocultarSiempre')}</button>}
       <InstallButton />
       {/* Pie legal: la leyenda de Defensa del Consumidor es la de la Res. 38/2017. */}
       <small class="pie-legal">

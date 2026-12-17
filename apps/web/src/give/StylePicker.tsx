@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { CARD_STYLES, type CardStyle, DRAWN_STYLES, GiftCardArt } from '../content/GiftCardArt.tsx';
+import { OFFERED_STYLES, type CardStyle, DRAWN_STYLES, GiftCardArt } from '../content/GiftCardArt.tsx';
 import { occasionLabel } from '../content/occasions.ts';
 import type { Key } from '../i18n/index.ts';
 import { Notice, PlanesLink, useI18n } from '../ui.tsx';
@@ -15,6 +15,7 @@ import { OwnImageError, processOwnImage } from './ownImage.ts';
 
 const STYLE_KEYS: Readonly<Record<CardStyle, Key>> = {
   ilustracion: 'regalar.estilo.ilustracion',
+  bitin: 'regalar.estilo.bitin',
   mano: 'regalar.estilo.mano',
   elegante: 'regalar.estilo.elegante',
   propia: 'regalar.estilo.ia',
@@ -63,7 +64,7 @@ export function StylePicker({ draft, onChange, conPlan }: { draft: Draft; onChan
     <fieldset class="campo">
       <legend>{t('regalar.estilo.titulo')}</legend>
       <div class="estilos" role="radiogroup" aria-label={t('regalar.estilo.titulo')}>
-        {CARD_STYLES.map((s) => {
+        {(draft.style === 'mano' || draft.style === 'elegante' ? [...OFFERED_STYLES, draft.style] : OFFERED_STYLES).map((s) => {
           // La imagen con IA viene con los planes: en lo gratis va con candado (Rodolfo, 20/10).
           const locked = s === 'propia' && conPlan === false;
           return (

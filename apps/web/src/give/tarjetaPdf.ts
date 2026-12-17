@@ -113,6 +113,27 @@ export async function artImage(el: Element | null): Promise<HTMLImageElement | n
     if (svg === null) return null;
     const clone = svg.cloneNode(true) as SVGSVGElement;
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    // El SVG serializado no carga referencias externas. Incluimos solo nuestros recursos de Bitín
+    // del mismo origen para que la misma tarjeta salga en PDF y en la vista previa de WhatsApp.
+    for (const asset of clone.querySelectorAll('image[data-bitin-asset]')) {
+      const href = asset.getAttribute('href');
+      if (href === null) continue;
+      try {
+        const url = new URL(href, window.location.href);
+        if (url.origin !== window.location.origin) return null;
+        const response = await fetch(url, { credentials: 'same-origin' });
+        if (!response.ok) return null;
+        const blob = await response.blob();
+        if (!blob.type.startsWith('image/')) return null;
+        const data = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = () => reject(reader.error);
+          reader.readAsDataURL(blob);
+        });
+        asset.setAttribute('href', data);
+      } catch { return null; }
+    }
     const [, , vw, vh] = (clone.getAttribute('viewBox') ?? '0 0 320 250').split(/\s+/).map(Number);
     clone.setAttribute('width', String((vw ?? 320) * 4));
     clone.setAttribute('height', String((vh ?? 250) * 4));

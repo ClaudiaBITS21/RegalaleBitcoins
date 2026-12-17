@@ -4,7 +4,7 @@ import type { Sql } from './db.ts';
 export type ClaimKind = 'reclamo' | 'recupero';
 
 /** Estilo de la tarjeta: los dibujos de la web, una foto del banco o una imagen propia. */
-export const CARD_STYLES = ['ilustracion', 'mano', 'elegante', 'realista', 'propia'] as const;
+export const CARD_STYLES = ['ilustracion', 'mano', 'elegante', 'realista', 'propia', 'bitin'] as const;
 export type CardStyle = (typeof CARD_STYLES)[number];
 
 /** Imagen propia de la tarjeta, ya achicada y sin metadatos en el navegador. */

@@ -1,3 +1,4 @@
+import { useBitinEscena } from './bitin/config.ts';
 import bitin3d from './bitin/bitin-hero-3d.webp';
 import camina from './bitin/bitin-camina.webp';
 import { useState } from 'preact/hooks';
@@ -89,6 +90,8 @@ export function Home({ testnet }: { testnet: boolean }) {
   const [occasion, setOccasion] = useState<OccasionChoice | null>(null);
   const steps = [1, 2, 3] as const;
   const season = HOME_SEASON;
+  const bitinHome = useBitinEscena('home');
+  const bitinLista = useBitinEscena('homeLista');
 
   return (
     <div class="pagina pagina-home">
@@ -103,7 +106,7 @@ export function Home({ testnet }: { testnet: boolean }) {
         </div>
         <div class="hero-contenido">
           <SiteHeader />
-          <div class="hero-cuerpo">
+          <div class={`hero-cuerpo${bitinHome.visible ? '' : ' hero-sin-bitin'}`}>
             <div class="hero-texto">
               {season !== null && <p class="hero-temporada">{t(`home.${season}.kicker`)}</p>}
               <h1>{t(season === null ? 'home.titulo' : `home.${season}.titulo`)}</h1>
@@ -120,11 +123,11 @@ export function Home({ testnet }: { testnet: boolean }) {
                 {t('home.lista')} →
               </a>
             </div>
-            <div class="bitin-portada bitin-portada-3d">
+            {bitinHome.visible && <div class="bitin-portada bitin-portada-3d">
               <div class="bitin-portada-halo" aria-hidden="true" />
               <img class="bitin-portada-personaje" src={bitin3d} alt="Bitín" width={640} height={640} decoding="async" />
-              <div class="bitin-portada-globo">{t('bitin.home.texto')}</div>
-            </div>
+              <div class="bitin-portada-globo">{bitinHome.texto()}</div>
+            </div>}
           </div>
         </div>
       </section>
@@ -166,8 +169,8 @@ export function Home({ testnet }: { testnet: boolean }) {
           <p class="razones-aviso">{t('razones.aviso')}</p>
         </section>
 
-        <section class="seccion grande grande-bitin">
-          <img src={camina} class="grande-bitin-figura" alt="" width={300} height={360} loading="lazy" />
+        <section class={`seccion grande grande-bitin${bitinLista.visible ? '' : ' grande-bitin-sin-guia'}`}>
+          {bitinLista.visible && <img src={camina} class="grande-bitin-figura" alt="" width={300} height={360} loading="lazy" />}
           <h2>{t('home.grande')}</h2>
           <p class="texto-suave">{t('home.grande.texto')}</p>
           <a class="boton boton-rosa" href="/listas/nueva">
@@ -175,7 +178,7 @@ export function Home({ testnet }: { testnet: boolean }) {
           </a>
         </section>
       </main>
-      <SiteFooter conPreferenciaBitin={false} />
+      <SiteFooter />
     </div>
   );
 }

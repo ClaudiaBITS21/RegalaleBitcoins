@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useId } from 'preact/hooks';
+import { BitinDibujo } from '../bitin/Personaje.tsx';
 import { BitcoinB } from './BitcoinB.tsx';
 import { isOccasion, type OccasionKey } from './occasions.ts';
 
@@ -382,12 +383,14 @@ function Coin({ cx, cy, r }: { cx: number; cy: number; r: number }) {
 }
 
 /** Estilos que ofrece la web. 'realista' (banco de fotos) se suma cuando haya fotos. */
-export type CardStyle = 'ilustracion' | 'mano' | 'elegante' | 'propia';
-export const CARD_STYLES: readonly CardStyle[] = ['ilustracion', 'mano', 'elegante', 'propia'];
+export type CardStyle = 'ilustracion' | 'mano' | 'elegante' | 'propia' | 'bitin';
+export const CARD_STYLES: readonly CardStyle[] = ['ilustracion', 'mano', 'elegante', 'propia', 'bitin'];
+/** Nuevos regalos: preservamos la lectura de mano y elegante ya publicados. */
+export const OFFERED_STYLES: readonly CardStyle[] = ['ilustracion', 'bitin', 'propia'];
 export const isCardStyle = (s: unknown): s is CardStyle => typeof s === 'string' && (CARD_STYLES as readonly string[]).includes(s);
 
 /** Estilos que se recorren tocando la imagen («Con tu IA» queda afuera: no hay qué mostrar). */
-export const DRAWN_STYLES: readonly CardStyle[] = ['ilustracion', 'mano', 'elegante'];
+export const DRAWN_STYLES: readonly CardStyle[] = ['ilustracion', 'bitin'];
 
 /** Fondo papel y garabatos de fibra para el estilo "Dibujo a mano". */
 const PAPEL = '#FBF6EA';
@@ -426,6 +429,7 @@ export function GiftCardArt({
 }) {
   const id = useId().replace(/[^A-Za-z0-9_-]/g, '');
   if (estilo === 'propia' && src) return <OwnCard src={src} className={className} />;
+  if (estilo === 'bitin') return <BitinCard occasion={occasion} name={name} className={className} />;
   if (estilo === 'elegante') return <ElegantCard occasion={occasion} name={name} className={className} />;
   if (estilo === 'mano') return <HandCard occasion={occasion} name={name} className={className} fid={`mano-${id}`} />;
   const motif = MOTIFS[isOccasion(occasion) ? occasion : 'otra'];
@@ -539,4 +543,23 @@ function ElegantCard({ occasion, name, className }: { occasion: string; name?: s
       )}
     </svg>
   );
+}
+
+/** Variante automática: el mismo personaje que acompaña, junto al motivo original de la ocasión. */
+function BitinCard({ occasion, name, className }: { occasion: string; name?: string | undefined; className?: string | undefined }) {
+  const motif = MOTIFS[isOccasion(occasion) ? occasion : 'otra'];
+  const label = name?.trim() ?? '';
+  const chars = [...label].length;
+  const size = Math.min(20, 250 / Math.max(1, chars * 0.58));
+  const pill = chars * size * 0.58 + 32;
+  return <svg class={`arte-tarjeta arte-bitin${className ? ` ${className}` : ''}`} viewBox="0 0 320 250" aria-hidden="true" focusable="false">
+    <rect width="320" height="250" fill="#fff1df"/>
+    <circle cx="128" cy="120" r="97" fill="#ffd39a"/>
+    <Confeti p={PALETA}/>
+    <ellipse cx="132" cy="210" rx="92" ry="10" fill={TINTA} opacity=".1"/>
+    <g transform="translate(20 6) scale(1)"><BitinDibujo ocasion={occasion}/></g>
+    <g transform="translate(165 70) scale(.56)">{motif(PALETA)}</g>
+    {label !== '' && <g><rect x={160-pill/2} y="211" width={pill} height="33" rx="16" fill="white" stroke={TINTA} stroke-width="2"/>
+      <text x="160" y={227+size*.36} text-anchor="middle" font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="800" font-size={size} fill={TINTA}>{label}</text></g>}
+  </svg>;
 }

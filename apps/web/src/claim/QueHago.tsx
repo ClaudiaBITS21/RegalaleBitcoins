@@ -132,7 +132,7 @@ export function QueHagoPage({ id }: { readonly id: string }) {
     );
     body = (
       <div class="paso que-hago">
-        {own === null && <Bitin escena="opciones" />}
+        {own === null && <Bitin escena="opciones" ocasion={gift?.ocasion} />}
         <StepTitle>{t('que.titulo')}</StepTitle>
         <section class="caja que-atesorar">
           <p class="kicker">{t('que.atesorar.etiqueta')}</p>

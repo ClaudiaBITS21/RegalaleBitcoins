@@ -132,6 +132,7 @@ describe('Cuentas con passkey', () => {
     await sql`delete from cupon_lotes`;
     await sql`delete from usuarios`;
     await sql`delete from ajustes`;
+    await sql`delete from bitin_escenas`;
     await sql`delete from admins`;
     await sql`update productos set regalos = 5, listas_otras = 0, ia = false, tarjeta = false, saludo = false where codigo = 'bienvenida'`;
     funded.clear();
@@ -630,6 +631,27 @@ describe('Cuentas con passkey', () => {
     await req('/api/cuenta/pendientes', { n: 0 }, cookie);
     await sql`update usuarios set aviso_generico = now() - interval '200 days', pendientes_desde = now() - interval '200 days'`;
     assert.equal(await run(), 0);
+  });
+
+  it('Bitín: contenido público, edición de admin con passkey, validación y persistencia', async () => {
+    const row = { escena: 'bienvenida', visible: false, titulo: 'Hola', texto: 'Te acompaño', texto_de: 'Te regaló {de}' };
+    assert.deepEqual(await (await req('/api/bitin')).json(), { escenas: [] });
+    assert.equal((await req('/api/admin/bitin', row)).status, 401);
+    const ana = await signUp('ana@example.com');
+    assert.equal((await req('/api/admin/bitin', row, ana.cookie)).status, 404);
+    const admin = await signUp('admin@example.com');
+    assert.equal((await req('/api/admin/bitin', { ...row, escena: 'inexistente' }, admin.cookie)).status, 400);
+    assert.equal((await req('/api/admin/bitin', { ...row, texto: '{secreto}' }, admin.cookie)).status, 400);
+    assert.equal((await req('/api/admin/bitin', row, admin.cookie)).status, 200);
+    assert.deepEqual(await (await req('/api/bitin')).json(), { escenas: [row] });
+    assert.equal((await req('/api/admin/bitin', undefined, ana.cookie)).status, 404);
+    assert.equal((await req('/api/admin/bitin', { ...row, visible: true, titulo: null, texto: null, texto_de: null }, admin.cookie)).status, 200);
+    const root = masterRootFromMnemonic(MASTER);
+    const gift = deriveGift(root, 0, 'es', signet);
+    const res = await req('/api/gifts', { direccion: gift.address, idioma: 'es', ocasion: 'cumple', para: 'Tomi', mensaje: 'Feliz cumple', imagen: 1, estilo: 'bitin', moneda: 'SAT', monto: 30000, sats: '30000', indice: 0 }, ana.cookie);
+    assert.equal(res.status, 201);
+    const rows = await sql<{ estilo: string }[]>`select estilo from regalos where direccion = ${gift.address}`;
+    assert.equal(rows[0]?.estilo, 'bitin');
   });
 
   it('panel de admin: solo para los mails autorizados, y solo números agregados', async () => {

@@ -1,11 +1,10 @@
-# Experimento híbrido de Bitín (17/12/2026)
+# Bitín en la aplicación real — 17/12/2026
 
-Rama independiente `experimento/bitin-3d-web`. No publicar mainnet ni modificar contratos, montos, claves o validaciones.
+Rama independiente `experimento/bitin-3d-web`. No publicar mainnet ni modificar fondos, montos, claves, custodia ni validaciones.
 
-- Portada: Bitín 3D como anfitrión, Confeti y fondo cálido. La temporada conserva su identidad.
-- Interfaz: Bitín 2D para sugerencias contextuales al abrir un regalo, regalar, crear listas y aportar.
-- La ayuda no sustituye instrucciones ni controles de seguridad. El modo directo sigue disponible.
-- «Ocultar siempre a Bitín» oculta la guía y sus globos en los recorridos internos del mismo navegador; el pie de esas pantallas permite reactivarla. La home conserva todo Bitín (3D, 2D y globo), no consulta la preferencia y no muestra ningún control de ocultación. No requiere login ni envía información.
-- Conserva tarjetas reales, traducciones, unidades y flujos existentes. No es un chat ni un agente con acceso a datos.
-- Revisar en escritorio y móvil: abrir regalo de prueba, Navidad/Reyes, donar mediante lista, crear lista, ocultar y navegar, recargar y reactivar desde el pie.
-- Probar exclusivamente en signet, con el entorno de desarrollo del proyecto. Para una URL remota, preparar un hosting/canal aislado del sitio de producción, con API de prueba y sin datos reales. No modificar el workflow de deploy mainnet para habilitar esta rama.
+- Home 3D, guía 2D. La guía sigue en el recorrido real y se caracteriza por la ocasión del regalo incluso si se eligió otro estilo.
+- Admin → Bitín: 21 ubicaciones; cambia visibilidad global y textos de español (vos), con alternativa de nombre de remitente en bienvenida/palabras. Persistencia en Postgres, permisos de admin con passkey, registro de auditoría. No hay controles de ocultación para visitantes. Los demás idiomas conservan sus traducciones. Sin cambios en el paso directo para quien ya tiene billetera.
+- Nuevos regalos: Confeti (ilustración existente), Con Bitín (arte automático con la pose, accesorios y motivo de ocasión), Personalizada (imagen propia / IA, según plan existente). Se conserva la representación de las tarjetas históricas mano/elegante/realista. La variante usa los mismos mecanismos de persistencia, recepción, vista previa social y PDF.
+- Las caracterizaciones son una primera biblioteca de accesorios ilustrados, no un catálogo final de renders independientes.
+- La migración 058 añade únicamente contenido editorial y la opción de estilo. Desplegar primero API de prueba y después web de prueba. No utilizar el deploy mainnet.
+- Pruebas: verificar permisos, edición y recarga, retirar guía sin alterar navegación y abrir regalo con cada estilo; comprobar vista social y PDF.

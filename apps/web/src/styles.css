@@ -4469,3 +4469,14 @@ a.chip {
 @media (max-width: 480px) {
   .bitin-portada-globo { max-width: 49%; }
 }
+
+/* Bitín editorial: la pantalla permanece operativa cuando el admin lo retira. */
+.hero-bitin .hero-sin-bitin { justify-content: center; text-align: center; }
+.hero-bitin .hero-sin-bitin .hero-texto { flex: 0 1 730px; }
+.hero-bitin .hero-sin-bitin .hero-botones { justify-content: center; }
+.grande-bitin-sin-guia { grid-template-columns: 1fr; }
+.admin-bitin { display: grid; gap: 14px; }
+.admin-bitin .campo textarea { width: 100%; padding: 12px; border: 2px solid var(--borde); border-radius: 12px; font: inherit; background: white; color: var(--tinta); }
+.admin-bitin .campo input[type="checkbox"] { width: 20px; min-height: 20px; vertical-align: middle; }
+.admin-bitin .bitin-globo::before { display: none; }
+.arte-bitin { background: #fff1df; }

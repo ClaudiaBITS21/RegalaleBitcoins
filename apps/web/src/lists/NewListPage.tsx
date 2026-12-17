@@ -412,5 +412,5 @@ export function NewListPage() {
       </div>
     );
   }
-  return <Layout testnet={network === null ? !ALLOW_MAINNET : network.name !== 'mainnet'}>{network !== null && !busy && step === 'datos' && <Bitin escena="listaCrear" />}{body}</Layout>;
+  return <Layout testnet={network === null ? !ALLOW_MAINNET : network.name !== 'mainnet'}>{network !== null && !busy && step === 'datos' && <Bitin escena="listaCrear" ocasion={occasion?.key} />}{body}</Layout>;
 }

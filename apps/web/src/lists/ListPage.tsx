@@ -1,4 +1,4 @@
-import { Bitin, BitinVolver } from '../claim/Bitin.tsx';
+import { Bitin } from '../claim/Bitin.tsx';
 import { useEffect, useState } from 'preact/hooks';
 import { ApiFailure } from '../api.ts';
 import { ALLOW_MAINNET } from '../config.ts';
@@ -87,7 +87,6 @@ export function ListPage({ id }: { id: string }) {
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
-  const [guiaBitin, setGuiaBitin] = useState(true);
   // Cada paso entra al historial (aj-033): el atrás del sistema vuelve un paso. Pagar y transferir
   // no tienen vuelta atrás (el aporte ya está creado): desde ahí el atrás sale de la pantalla.
   const pasos = usePasosHistorial<Step>('listaPaso', ['lista'], busy);
@@ -244,7 +243,7 @@ export function ListPage({ id }: { id: string }) {
             {list.fecha !== null && <p class="texto-suave">{new Date(`${list.fecha}T12:00:00`).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' })}</p>}
           </div>
         </article>
-        {list.estado === 'activa' && list.abierta && (guiaBitin ? <Bitin escena="listaInvitado" onOcultar={() => setGuiaBitin(false)} /> : <BitinVolver onMostrar={() => setGuiaBitin(true)} />)}
+        {list.estado === 'activa' && list.abierta && <Bitin escena="listaInvitado" ocasion={list.ocasion} />}
         <p class="texto-suave">{t('lista.invitado.texto')}</p>
         {list.estado !== 'activa' ? (
           <Notice>{t('lista.revision')}</Notice>
@@ -391,7 +390,7 @@ export function ListPage({ id }: { id: string }) {
       testnet={network === null ? !ALLOW_MAINNET : network.name !== 'mainnet'}
       onBack={(step === 'cuanto' || step === 'pesos' || step === 'firma') && !busy ? pasos.back : undefined}
     >
-      {list !== null && network !== null && !busy && (step === 'cuanto' || step === 'pesos') && (guiaBitin ? <Bitin escena={step === 'pesos' ? 'listaPesos' : 'listaMonto'} onOcultar={() => setGuiaBitin(false)} /> : <BitinVolver onMostrar={() => setGuiaBitin(true)} />)}
+      {list !== null && network !== null && !busy && (step === 'cuanto' || step === 'pesos') && <Bitin escena={step === 'pesos' ? 'listaPesos' : 'listaMonto'} ocasion={list.ocasion} />}
       {body}
     </Layout>
   );
