@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useId } from 'preact/hooks';
-import { BitinDibujo } from '../bitin/Personaje.tsx';
+import { arteBitin3D } from '../bitin/tarjetas3d.ts';
 import { BitcoinB } from './BitcoinB.tsx';
 import { isOccasion, type OccasionKey } from './occasions.ts';
 
@@ -545,20 +545,15 @@ function ElegantCard({ occasion, name, className }: { occasion: string; name?: s
   );
 }
 
-/** Variante automática: el mismo personaje que acompaña, junto al motivo original de la ocasión. */
+/** Variante 3D: una escena de Bitín distinta por ocasión y nombre editable superpuesto. */
 function BitinCard({ occasion, name, className }: { occasion: string; name?: string | undefined; className?: string | undefined }) {
-  const motif = MOTIFS[isOccasion(occasion) ? occasion : 'otra'];
   const label = name?.trim() ?? '';
   const chars = [...label].length;
   const size = Math.min(20, 250 / Math.max(1, chars * 0.58));
   const pill = chars * size * 0.58 + 32;
   return <svg class={`arte-tarjeta arte-bitin${className ? ` ${className}` : ''}`} viewBox="0 0 320 250" aria-hidden="true" focusable="false">
-    <rect width="320" height="250" fill="#fff1df"/>
-    <circle cx="128" cy="120" r="97" fill="#ffd39a"/>
-    <Confeti p={PALETA}/>
-    <ellipse cx="132" cy="210" rx="92" ry="10" fill={TINTA} opacity=".1"/>
-    <g transform="translate(20 6) scale(1)"><BitinDibujo ocasion={occasion}/></g>
-    <g transform="translate(165 70) scale(.56)">{motif(PALETA)}</g>
+    {/* El exportador artImage incrusta este recurso del mismo origen para PDF y vista compartida. */}
+    <image data-bitin-asset="true" href={arteBitin3D(occasion)} width="320" height="250" preserveAspectRatio="xMidYMid slice" />
     {label !== '' && <g><rect x={160-pill/2} y="211" width={pill} height="33" rx="16" fill="white" stroke={TINTA} stroke-width="2"/>
       <text x="160" y={227+size*.36} text-anchor="middle" font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="800" font-size={size} fill={TINTA}>{label}</text></g>}
   </svg>;
