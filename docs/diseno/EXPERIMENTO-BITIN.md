@@ -8,3 +8,16 @@ Rama independiente `experimento/bitin-3d-web`. No publicar mainnet ni modificar 
 - Las caracterizaciones son una primera biblioteca de accesorios ilustrados, no un catálogo final de renders independientes.
 - La migración 058 añade únicamente contenido editorial y la opción de estilo. Desplegar primero API de prueba y después web de prueba. No utilizar el deploy mainnet.
 - Pruebas: verificar permisos, edición y recarga, retirar guía sin alterar navegación y abrir regalo con cada estilo; comprobar vista social y PDF.
+
+## Canal de vista previa «bitin» (17/12/2026)
+
+Decisión de Rodolfo: no se crea un proyecto nuevo de Firebase; se usa un canal de vista previa del
+sitio `regalalebitcoins`. Lo publica el workflow «Vista previa Bitín»
+(`.github/workflows/preview-bitin.yml`) con cada push a esta rama; nunca toca la versión en vivo.
+
+- Un canal de vista previa no aísla el backend. Por eso se publica con la configuración de signet
+  (`scripts/config-canal-bitin.mjs`): web compilada con `pnpm build` (sin mainnet) y `/api/**` hacia
+  `regalalebitcoins-api` (signet, base `regalale`). El script corta si algo apunta a mainnet.
+- La API de pruebas sigue en la versión del 13/10/2026: hasta actualizarla con esta rama (migración
+  058 incluida) no andan Admin → Bitín, el estilo «Con Bitín» ni lo que la API sumó desde entonces.
+  Para cuentas y passkeys, además, hay que agregar la URL del canal a `ALLOWED_ORIGINS` de ese servicio.

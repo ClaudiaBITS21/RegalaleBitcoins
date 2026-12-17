@@ -1,0 +1,53 @@
+name: Vista previa Bitín
+
+# Publica la rama experimento/bitin-3d-web en el canal de vista previa «bitin» de Firebase Hosting
+# (sitio regalalebitcoins). No toca la versión en vivo ni la API. El canal usa la web de signet y la
+# API de pruebas: ver scripts/config-canal-bitin.mjs.
+on:
+  push:
+    branches:
+      - experimento/bitin-3d-web
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # para la federación de identidades con Google (sin claves guardadas)
+
+concurrency:
+  group: preview-bitin
+  cancel-in-progress: true
+
+jobs:
+  canal:
+    if: github.ref == 'refs/heads/experimento/bitin-3d-web'
+    runs-on: ubuntu-latest
+    steps:
+      # Actions fijadas por commit, no por tag.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      # Compilación de signet: sin VITE_ALLOW_MAINNET, la web no abre regalos de mainnet.
+      - run: pnpm build
+      - name: Comprobar que la web no es la de mainnet
+        run: |
+          if [ -e apps/web/dist/version.json ] || [ -e apps/web/dist/herramienta-sin-conexion.html ]; then
+            echo "apps/web/dist parece la compilación de mainnet: no se publica." >&2
+            exit 1
+          fi
+      - name: Configuración del canal
+        run: node scripts/config-canal-bitin.mjs "$RUNNER_TEMP/firebase.bitin.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: projects/522829661671/locations/global/workloadIdentityPools/github/providers/github-oidc
+          service_account: deploy-hosting@regalalebitcoins.iam.gserviceaccount.com
+      # Solo el canal «bitin»: hosting:channel:deploy nunca publica en vivo.
+      - name: Publicar en el canal bitin
+        run: |
+          cp "$RUNNER_TEMP/firebase.bitin.json" firebase.bitin.json
+          npx --yes firebase-tools@15.33.0 hosting:channel:deploy bitin --config firebase.bitin.json --project regalalebitcoins --expires 30d --non-interactive --json > "$RUNNER_TEMP/canal.json"
+          node -e "const r=require(process.argv[1]); const u=Object.values(r.result??{}).map(s=>s.url).filter(Boolean); if(u.length===0){console.error(JSON.stringify(r));process.exit(1)} console.log('URL de pruebas: '+u.join(' '))" "$RUNNER_TEMP/canal.json" | tee -a "$GITHUB_STEP_SUMMARY"
