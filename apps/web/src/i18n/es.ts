@@ -1434,6 +1434,11 @@ export const es = {
   'bitin.listaMonto.texto': "Elegí el monto que quieras regalar. No hace falta regalar un bitcoin entero.",
   'bitin.listaPesos.titulo': "También podés regalar con una transferencia.",
   'bitin.listaPesos.texto': "La transferencia va a quien armó la lista, que se encargará de convertirla a bitcoin.",
+  'bitin.ocultarSiempre': "Ocultar siempre a Bitín",
+  'bitin.montoRegalo.titulo': "Un regalo a tu medida.",
+  'bitin.montoRegalo.texto': "Elegí cuánto querés regalar. También podés regalar una pequeña fracción de bitcoin.",
+  'bitin.listaCrear.titulo': "Una lista para compartir.",
+  'bitin.listaCrear.texto': "Elegí la ocasión y contales a tus invitados para quién es el regalo.",
 } as const;
 
 export type Key = keyof typeof es;

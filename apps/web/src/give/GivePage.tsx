@@ -576,7 +576,7 @@ export function GivePage() {
         </Notice>
       )}
       {recoveryNotSaved && step === 'pagar' && <Notice kind="info">{t('avanzado.error.guardar')}</Notice>}
-      {network !== null && netError === null && !busy && (step === 'ocasion' || step === 'para') && (guiaBitin ? <Bitin escena={step === 'ocasion' ? 'regalar' : 'personalizar'} onOcultar={() => setGuiaBitin(false)} /> : <BitinVolver onMostrar={() => setGuiaBitin(true)} />)}
+      {network !== null && netError === null && !busy && (step === 'ocasion' || step === 'para' || step === 'cuanto') && (guiaBitin ? <Bitin escena={step === 'ocasion' ? 'regalar' : step === 'cuanto' ? 'montoRegalo' : 'personalizar'} onOcultar={() => setGuiaBitin(false)} /> : <BitinVolver onMostrar={() => setGuiaBitin(true)} />)}
       {body}
     </Layout>
   );

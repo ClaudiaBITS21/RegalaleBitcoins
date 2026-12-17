@@ -1,3 +1,4 @@
+import { useBitinPreference } from './bitin/preferencia.ts';
 import bitin3d from './bitin/bitin-hero-3d.webp';
 import camina from './bitin/bitin-camina.webp';
 import { useState } from 'preact/hooks';
@@ -89,6 +90,7 @@ export function Home({ testnet }: { testnet: boolean }) {
   const [occasion, setOccasion] = useState<OccasionChoice | null>(null);
   const steps = [1, 2, 3] as const;
   const season = HOME_SEASON;
+  const { oculto, setOculto } = useBitinPreference();
 
   return (
     <div class="pagina pagina-home">
@@ -123,7 +125,7 @@ export function Home({ testnet }: { testnet: boolean }) {
             <div class="bitin-portada bitin-portada-3d">
               <div class="bitin-portada-halo" aria-hidden="true" />
               <img class="bitin-portada-personaje" src={bitin3d} alt="Bitín" width={640} height={640} decoding="async" />
-              <div class="bitin-portada-globo">{t('bitin.home.texto')}</div>
+              {!oculto && <div class="bitin-portada-globo">{t('bitin.home.texto')}<button type="button" class="boton-texto bitin-portada-ocultar" onClick={() => setOculto(true)}>{t('bitin.ocultarSiempre')}</button></div>}
             </div>
           </div>
         </div>
@@ -166,8 +168,8 @@ export function Home({ testnet }: { testnet: boolean }) {
           <p class="razones-aviso">{t('razones.aviso')}</p>
         </section>
 
-        <section class="seccion grande grande-bitin">
-          <img src={camina} class="grande-bitin-figura" alt="" width={300} height={360} loading="lazy" />
+        <section class={`seccion grande grande-bitin${oculto ? ' grande-bitin-sin-guia' : ''}`}>
+          {!oculto && <img src={camina} class="grande-bitin-figura" alt="" width={300} height={360} loading="lazy" />}
           <h2>{t('home.grande')}</h2>
           <p class="texto-suave">{t('home.grande.texto')}</p>
           <a class="boton boton-rosa" href="/listas/nueva">

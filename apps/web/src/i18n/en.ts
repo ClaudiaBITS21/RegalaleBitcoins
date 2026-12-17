@@ -1433,4 +1433,9 @@ export const en: Dict = {
   'bitin.listaMonto.texto': "Choose the amount you'd like to give. You don't need to give a whole bitcoin.",
   'bitin.listaPesos.titulo': "You can also give by bank transfer.",
   'bitin.listaPesos.texto': "The transfer goes to the list owner, who will convert it to bitcoin.",
+  'bitin.ocultarSiempre': "Always hide Bitín",
+  'bitin.montoRegalo.titulo': "A gift that suits you.",
+  'bitin.montoRegalo.texto': "Choose how much to give. Even a small fraction of bitcoin makes a gift.",
+  'bitin.listaCrear.titulo': "A list to share.",
+  'bitin.listaCrear.texto': "Choose the occasion and tell your guests who the gift is for.",
 };

@@ -1433,4 +1433,9 @@ export const it: Dict = {
   'bitin.listaMonto.texto': "Scegli l’importo che vuoi regalare. Non serve regalare un bitcoin intero.",
   'bitin.listaPesos.titulo': "Puoi regalare anche tramite bonifico.",
   'bitin.listaPesos.texto': "Il bonifico va a chi ha creato la lista, che lo convertirà in bitcoin.",
+  'bitin.ocultarSiempre': "Nascondi sempre Bitín",
+  'bitin.montoRegalo.titulo': "Un regalo su misura.",
+  'bitin.montoRegalo.texto': "Scegli quanto regalare. Anche una piccola frazione di bitcoin è un regalo.",
+  'bitin.listaCrear.titulo': "Una lista da condividere.",
+  'bitin.listaCrear.texto': "Scegli l’occasione e racconta agli invitati per chi è il regalo.",
 };

@@ -4452,3 +4452,23 @@ a.chip {
 .bitin-portada-3d .bitin-portada-halo { background: radial-gradient(circle at 40% 30%, #ffe2b5, #ffc175); }
 .hero-bitin-navidad .bitin-portada-3d .bitin-portada-halo { background: radial-gradient(circle at 40% 30%, #377b5a, #104d39); }
 .bitin-portada-3d .bitin-portada-globo { top: -2%; right: -1%; }
+
+/* Identidad compartida: interfaz cálida, regalo protagonista y guía opcional. */
+.bitin-preferencias { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0 14px; }
+.bitin-preferencias .bitin-alternar { margin: 0; font-size: 12px; color: var(--suave); }
+.bitin-preferencia-pie { min-height: 44px; font-size: 13px; }
+.bitin-portada-ocultar { display: block; min-height: 44px; font-size: 11px; text-align: left; color: var(--suave); }
+.grande-bitin-sin-guia { grid-template-columns: 1fr; }
+.pagina:not(.pagina-home) > .cabecera { border-bottom: 1px solid #f0dac3; }
+.pagina:not(.pagina-home) > .contenido .titulo-paso { letter-spacing: -.025em; }
+.pagina:not(.pagina-home) > .contenido .caja { border-radius: 22px; }
+.pagina:not(.pagina-home) > .contenido .campo input:not([type="checkbox"]):not([type="radio"]),
+.pagina:not(.pagina-home) > .contenido .campo textarea,
+.pagina:not(.pagina-home) > .contenido .campo select { border-radius: 12px; }
+.pagina:not(.pagina-home) > .contenido .boton { border-radius: 14px; }
+.pagina:not(.pagina-home) > .contenido .bitin { margin-block: 8px; }
+.pie { border-top: 1px solid #e5d9cc; }
+@media (max-width: 480px) {
+  .bitin-portada-globo { max-width: 49%; }
+  .bitin-portada-ocultar { min-height: 44px; }
+}
