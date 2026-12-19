@@ -126,7 +126,10 @@ export function Home({ testnet }: { testnet: boolean }) {
             </div>
             {bitinHome.visible && <div class="bitin-portada bitin-portada-3d">
               {season === 'navidad'
-                ? <img class="bitin-portada-arbol" src={arbolNavidad} alt="" decoding="async" aria-hidden="true" />
+                ? <div class="bitin-portada-arbol" aria-hidden="true">
+                    <img class="bitin-arbol-base" src={arbolNavidad} alt="" decoding="async" />
+                    <img class="bitin-arbol-luces" src={arbolNavidad} alt="" decoding="async" />
+                  </div>
                 : <div class="bitin-portada-halo" aria-hidden="true" />}
               <img class="bitin-portada-personaje" src={bitin3d} alt="Bitín" width={640} height={640} decoding="async" />
               <div class="bitin-portada-globo">{bitinHome.texto()}</div>
