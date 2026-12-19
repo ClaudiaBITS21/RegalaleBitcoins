@@ -4408,7 +4408,6 @@ a.chip {
   position: absolute; z-index: -1; width: 78%; aspect-ratio: 1; border-radius: 50%;
   background: #ffc976; border: 1px solid #f2b661; transform: translateY(-3%);
 }
-.hero-bitin-navidad .bitin-portada-halo { background: #1d674e; border-color: #164b38; }
 .hero-bitin-reyes .bitin-portada-halo { background: #dcc7f4; border-color: #c9a9e8; }
 .bitin-portada-personaje { width: 58%; height: auto; z-index: 1; margin-right: 14%; margin-top: 8%; filter: drop-shadow(0 8px 0 #1a153014); }
 .bitin-portada-regalo { position: absolute; width: 31%; bottom: 7%; right: 0; z-index: 2; }
@@ -4450,7 +4449,17 @@ a.chip {
 /* Variante 3D: Bitín con su regalo en portada; guías Confeti 2D en los pasos. */
 .bitin-portada-3d .bitin-portada-personaje { width: 98%; margin: 0; filter: drop-shadow(0 8px 10px #1a15301a); }
 .bitin-portada-3d .bitin-portada-halo { background: radial-gradient(circle at 40% 30%, #ffe2b5, #ffc175); }
-.hero-bitin-navidad .bitin-portada-3d .bitin-portada-halo { background: radial-gradient(circle at 40% 30%, #377b5a, #104d39); }
+/* En Navidad el árbol sustituye al halo; Bitín queda por delante sin alterar su ilustración. */
+.hero-bitin-navidad .bitin-portada { aspect-ratio: 1.12; }
+.hero-bitin-navidad .bitin-portada-arbol {
+  position: absolute; z-index: 0; left: 0; bottom: 2%;
+  width: 68%; height: 98%; object-fit: contain; object-position: left bottom;
+  pointer-events: none;
+}
+.hero-bitin-navidad .bitin-portada-3d .bitin-portada-personaje {
+  position: absolute; width: 77%; height: auto; right: -1%; bottom: 0; margin: 0;
+}
+.hero-bitin-navidad .bitin-portada-3d .bitin-portada-globo { top: 0; right: 0; }
 .bitin-portada-3d .bitin-portada-globo { top: -2%; right: -1%; }
 
 /* Identidad compartida: interfaz cálida, regalo protagonista y guía opcional. */

@@ -1,5 +1,6 @@
 import { useBitinEscena } from './bitin/config.ts';
 import bitin3d from './bitin/bitin-hero-3d.webp';
+import arbolNavidad from './bitin/arbol-navidad-portada.webp';
 import camina from './bitin/bitin-camina.webp';
 import { useState } from 'preact/hooks';
 import { choiceLabel, giveHref, type OccasionChoice, OccasionPicker } from './content/OccasionPicker.tsx';
@@ -124,7 +125,9 @@ export function Home({ testnet }: { testnet: boolean }) {
               </a>
             </div>
             {bitinHome.visible && <div class="bitin-portada bitin-portada-3d">
-              <div class="bitin-portada-halo" aria-hidden="true" />
+              {season === 'navidad'
+                ? <img class="bitin-portada-arbol" src={arbolNavidad} alt="" decoding="async" aria-hidden="true" />
+                : <div class="bitin-portada-halo" aria-hidden="true" />}
               <img class="bitin-portada-personaje" src={bitin3d} alt="Bitín" width={640} height={640} decoding="async" />
               <div class="bitin-portada-globo">{bitinHome.texto()}</div>
             </div>}
