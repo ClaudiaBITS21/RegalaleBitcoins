@@ -1,5 +1,7 @@
 import saludo from './bitin-saludo.webp';
 import camina from './bitin-camina.webp';
+import saludoNavidad from './bitin-saludo-navidad.webp';
+import caminaNavidad from './bitin-camina-navidad.webp';
 
 const T = '#1a1530';
 const R = '#e2483d';
@@ -14,8 +16,6 @@ export function AccesoriosBitin({ ocasion }: { ocasion?: string | undefined }) {
       return <g {...stroke}><path d="M34 43 L67 4 L90 44 Z" fill={R}/><path d="M47 29 L79 27" stroke={Y} stroke-width="5"/><circle cx="67" cy="5" r="6" fill={Y}/></g>;
     case 'egresados': case 'graduacion': case 'recibido': case 'maestro':
       return <g {...stroke}><path d="M34 28 L68 41 L100 28 V43 Q68 57 34 43 Z" fill={T}/><path d="M16 24 L68 4 L119 24 L68 44 Z" fill={T}/><path d="M118 25 V52" fill="none" stroke={Y}/><circle cx="118" cy="55" r="4" fill={Y}/></g>;
-    case 'navidad': 
-      return <g {...stroke}><path d="M31 40 Q31 3 66 4 Q95 3 111 30 L102 40 Q81 25 77 43 Z" fill={R}/><rect x="25" y="33" width="67" height="17" rx="8" fill="white"/><circle cx="109" cy="33" r="9" fill="white"/></g>;
     case 'reyes':
       return <g {...stroke}><path d="M28 16 L48 28 L68 4 L87 28 L108 16 L101 48 L35 48 Z" fill={Y}/><circle cx="68" cy="32" r="5" fill={R}/></g>;
     case 'casamiento': case 'aniversario':
@@ -32,6 +32,8 @@ export function AccesoriosBitin({ ocasion }: { ocasion?: string | undefined }) {
 
 /** Para arte de tarjeta y para la guía; no recibe información sensible. */
 export function BitinDibujo({ ocasion, pose = 'saludo' }: { ocasion?: string | undefined; pose?: 'saludo' | 'camina' }) {
+  // En Navidad usamos una ilustración completa: el gorro está dibujado sobre Bitín, no superpuesto.
+  if (ocasion === 'navidad') return <image data-bitin-asset="true" href={pose === 'saludo' ? saludoNavidad : caminaNavidad} x="0" y="0" width="180" height="210" preserveAspectRatio="xMidYMid meet" />;
   return <g><image data-bitin-asset="true" href={pose === 'saludo' ? saludo : camina} x="0" y="34" width="180" height="174" preserveAspectRatio="xMidYMid meet" /><AccesoriosBitin ocasion={ocasion}/></g>;
 }
 export function BitinFigura({ ocasion, pose, className }: { ocasion?: string | undefined; pose: 'saludo' | 'camina'; className?: string }) {
