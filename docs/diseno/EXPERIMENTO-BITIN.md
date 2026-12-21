@@ -1,6 +1,8 @@
 # Bitín en la aplicación real — 17/12/2026
 
-Rama independiente `experimento/bitin-3d-web`. No publicar mainnet ni modificar fondos, montos, claves, custodia ni validaciones.
+**Publicado en mainnet el 21/12/2026** (PR #257, commit f94fa2d) por decisión de Rodolfo, después de probarlo de punta a punta (tests, `simulado.ts` y `bitin.ts` con la migración 058). Se publicó primero la API y después la web. Sigue valiendo: no modificar fondos, montos, claves, custodia ni validaciones.
+
+Nació en la rama `experimento/bitin-3d-web`.
 
 - Home 3D, guía 2D. La guía sigue en el recorrido real y se caracteriza por la ocasión del regalo incluso si se eligió otro estilo.
 - Admin → Bitín: 21 ubicaciones; cambia visibilidad global y textos de español (vos), con alternativa de nombre de remitente en bienvenida/palabras. Persistencia en Postgres, permisos de admin con passkey, registro de auditoría. No hay controles de ocultación para visitantes. Los demás idiomas conservan sus traducciones. Sin cambios en el paso directo para quien ya tiene billetera.
