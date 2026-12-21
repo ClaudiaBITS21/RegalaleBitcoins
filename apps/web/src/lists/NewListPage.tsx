@@ -1,3 +1,4 @@
+import { Bitin } from '../claim/Bitin.tsx';
 import { accountKeyText, deriveListAddress, generateMasterMnemonic, isCoreError, masterRootFromMnemonic, parseAccountKey } from '@regalale/core';
 import { useEffect, useState } from 'preact/hooks';
 import { accessErrorCode, accessErrorKey, accountApi, createAccess, signIn } from '../account.ts';
@@ -411,5 +412,5 @@ export function NewListPage() {
       </div>
     );
   }
-  return <Layout testnet={network === null ? !ALLOW_MAINNET : network.name !== 'mainnet'}>{body}</Layout>;
+  return <Layout testnet={network === null ? !ALLOW_MAINNET : network.name !== 'mainnet'}>{network !== null && !busy && step === 'datos' && <Bitin escena="listaCrear" ocasion={occasion?.key} />}{body}</Layout>;
 }

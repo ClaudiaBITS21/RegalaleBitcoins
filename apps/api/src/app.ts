@@ -18,6 +18,7 @@ import { registerReportRoutes } from './reports.ts';
 import { checkAmount, clientIp, text } from './validate.ts';
 import { checkDailyLimit, giftUsd, purgeDailyLimits, recordAccountGift } from './topes.ts';
 import { consoleMailer } from './mail.ts';
+import { registerBitinRoutes } from './bitin.ts';
 import { registerAdminCobroRoutes } from './adminCobro.ts';
 import { registerExchangeRoutes } from './exchanges.ts';
 import { isAdmin, registerAdminUserRoutes } from './admins.ts';
@@ -194,6 +195,7 @@ export function createApp(deps: AppDeps): Hono {
   registerListRoutes(app, { sql, chain, price, arsPrice: deps.arsPrice, network, ceilingUsd, listCeilingUsd, occasions: OCCASIONS, ...(deps.listContributionsPerHour === undefined ? {} : { contributionsPerHour: deps.listContributionsPerHour }) });
   registerAdminRoutes(app, { sql, chain, price, network: network.name, adminEmails: deps.adminEmails ?? [] });
   registerReportRoutes(app, { sql, network: network.name, adminEmails: deps.adminEmails ?? [], mailer: accounts.mailer, publicUrl: accounts.publicUrl });
+  registerBitinRoutes(app, sql, deps.adminEmails ?? []);
   registerAdminCobroRoutes(app, { sql, network, adminEmails: deps.adminEmails ?? [], mailer: accounts.mailer });
   registerRefundRoutes(app, { sql, network, adminEmails: deps.adminEmails ?? [], mailer: accounts.mailer });
   registerAdminUserRoutes(app, { sql, fixed: deps.adminEmails ?? [], mailer: accounts.mailer });

@@ -264,9 +264,9 @@ try {
   await page.getByText('Te pasaste por 1 caracteres.').waitFor();
   await page.getByLabel('Tu mensaje').fill('Feliz Navidad, Ana. 🎄');
   // Una imagen por estilo, con el nombre puesto: tocarla pasa al estilo siguiente.
-  await page.getByRole('button', { name: 'Estilo: Ilustración. Tocá para ver otro estilo' }).click();
-  await page.getByRole('button', { name: 'Estilo: Dibujo a mano. Tocá para ver otro estilo' }).waitFor();
-  if ((await page.getByRole('radio', { name: 'Dibujo a mano' }).getAttribute('aria-checked')) !== 'true') fail('tocar la imagen no cambió el estilo');
+  await page.getByRole('button', { name: 'Estilo: Confeti. Tocá para ver otro estilo' }).click();
+  await page.getByRole('button', { name: 'Estilo: Con Bitín. Tocá para ver otro estilo' }).waitFor();
+  if ((await page.getByRole('radio', { name: 'Con Bitín' }).getAttribute('aria-checked')) !== 'true') fail('tocar la imagen no cambió el estilo');
   if (!(await page.locator('.imagen-estilo text').innerHTML()).includes('Ana')) fail('la imagen no lleva el nombre de quien recibe');
   await page.getByLabel('Idioma de quien lo recibe').selectOption('pt');
   await shot('r2-para');
@@ -452,7 +452,7 @@ try {
   if ((await page.getByRole('link', { name: 'Volver al inicio' }).count()) !== 1 || (await page.getByRole('link', { name: 'Ver mis regalos' }).count()) !== 1) fail('falta el cierre con Volver al inicio y Ver mis regalos');
   // La tarjeta viaja cifrada con el link (08/11): el servidor no tiene el nombre ni el mensaje.
   const created = (await sql`select id, para, de, mensaje, tarjeta, idioma, ocasion, imagen, estilo, moneda, monto, sats_esperados from regalos where direccion = ${payAddress}`)[0];
-  if (created === undefined || created.para !== null || created.mensaje !== '' || !String(created.tarjeta).startsWith('t1.') || String(created.tarjeta).includes('Ana') || created.idioma !== 'pt' || created.imagen !== 1 || created.estilo !== 'mano' || created.sats_esperados !== '30500') {
+  if (created === undefined || created.para !== null || created.mensaje !== '' || !String(created.tarjeta).startsWith('t1.') || String(created.tarjeta).includes('Ana') || created.idioma !== 'pt' || created.imagen !== 1 || created.estilo !== 'bitin' || created.sats_esperados !== '30500') {
     fail(`el regalo quedó mal registrado: ${JSON.stringify(created)}`);
   }
   newGiftId = created.id as string;
@@ -504,7 +504,7 @@ try {
   await giver.getByRole('heading', { name: '¿Para quién es?' }).waitFor();
   await giver.getByLabel('Su nombre').fill('Lupe');
   // Estilo "Con tu IA": el pedido nombra la ocasión y la imagen se sube procesada en el navegador.
-  await giver.getByRole('radio', { name: 'Con tu IA' }).click();
+  await giver.getByRole('radio', { name: 'Personalizada' }).click();
   const pedido = await giver.locator('.ia-pedido').inputValue();
   if (!pedido.includes('Cumpleaños') || !pedido.includes('«Lupe»')) fail('el pedido para la IA no nombra la ocasión y a quien recibe');
   if (!(await giver.getByRole('button', { name: 'Seguir' }).isDisabled())) fail('con "Con tu IA" y sin imagen no debería poder seguir');

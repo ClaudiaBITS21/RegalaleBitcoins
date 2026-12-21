@@ -1,3 +1,4 @@
+import { Bitin } from '../claim/Bitin.tsx';
 import { BienvenidaPendiente } from '../bienvenidaPendiente.tsx';
 import { deriveGift, deriveMultisigGift, editKeyHash, encodeGiftFragment, giftEditKey, sealCard, generateMasterMnemonic, getNetwork, type Equivale, type Lang, masterRootFromMnemonic, type Network, type RecoveryKey } from '@regalale/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -574,6 +575,7 @@ export function GivePage() {
         </Notice>
       )}
       {recoveryNotSaved && step === 'pagar' && <Notice kind="info">{t('avanzado.error.guardar')}</Notice>}
+      {network !== null && netError === null && !busy && (step === 'ocasion' || step === 'para' || step === 'cuanto') && <Bitin escena={step === 'ocasion' ? 'regalar' : step === 'cuanto' ? 'montoRegalo' : 'personalizar'} ocasion={draft.occasion} />}
       {body}
     </Layout>
   );

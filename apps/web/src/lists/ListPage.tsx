@@ -1,3 +1,4 @@
+import { Bitin } from '../claim/Bitin.tsx';
 import { useEffect, useState } from 'preact/hooks';
 import { ApiFailure } from '../api.ts';
 import { ALLOW_MAINNET } from '../config.ts';
@@ -242,6 +243,7 @@ export function ListPage({ id }: { id: string }) {
             {list.fecha !== null && <p class="texto-suave">{new Date(`${list.fecha}T12:00:00`).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' })}</p>}
           </div>
         </article>
+        {list.estado === 'activa' && list.abierta && <Bitin escena="listaInvitado" ocasion={list.ocasion} />}
         <p class="texto-suave">{t('lista.invitado.texto')}</p>
         {list.estado !== 'activa' ? (
           <Notice>{t('lista.revision')}</Notice>
@@ -388,6 +390,7 @@ export function ListPage({ id }: { id: string }) {
       testnet={network === null ? !ALLOW_MAINNET : network.name !== 'mainnet'}
       onBack={(step === 'cuanto' || step === 'pesos' || step === 'firma') && !busy ? pasos.back : undefined}
     >
+      {list !== null && network !== null && !busy && (step === 'cuanto' || step === 'pesos') && <Bitin escena={step === 'pesos' ? 'listaPesos' : 'listaMonto'} ocasion={list.ocasion} />}
       {body}
     </Layout>
   );

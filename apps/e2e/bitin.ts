@@ -180,17 +180,14 @@ try {
     await shot(p2, '12-directo-palabras');
     await palabras(p2, directo.words);
     await p2.getByRole('heading', { name: 'Pegá tu dirección' }).waitFor();
-    if ((await globo(p2).count()) > 0) fail('en modo directo Bitín sigue hablando después de las palabras');
-    // Se puede volver a ver a Bitín en cualquier paso, y ocultarlo de nuevo.
-    await p2.getByRole('button', { name: 'Ver a Bitín' }).click();
+    // Ir directo salta pasos, no permite ocultar la guía editorial.
     await bitinDice(p2, 'Ya casi.');
-    await p2.getByRole('button', { name: 'Ocultar a Bitín' }).click();
+    if (await p2.getByRole('button', { name: /Ocultar.*Bitín|Ver a Bitín/ }).count()) fail('control de ocultación visible a un visitante');
     await p2.getByLabel('Dirección de tu billetera').fill(destino());
     await p2.getByLabel('Coincide con mi billetera').check();
     await p2.getByRole('button', { name: 'Seguir' }).click();
     await p2.getByRole('heading', { name: 'Confirmá' }).waitFor();
     // Regalo chico: la comisión pasa del 5 % y Bitín sugiere volver otro día (sin opción de esperar).
-    await p2.getByRole('button', { name: 'Ver a Bitín' }).click();
     await bitinDice(p2, 'Hmm, hoy la red está cara.');
     if ((await p2.getByRole('radio').count()) > 0) fail('a quien recibe se le ofrece esperar');
     await shot(p2, '13-directo-confirmar-cara');

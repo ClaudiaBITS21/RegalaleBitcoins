@@ -4,6 +4,7 @@ import { ALLOW_MAINNET } from '../config.ts';
 import { occasionLabel } from '../content/occasions.ts';
 import { formatSats, formatUsd, satsToUsd } from '../format.ts';
 import { Button, Layout, Notice, StepTitle, useI18n } from '../ui.tsx';
+import { AdminBitinPanel } from './AdminBitin.tsx';
 import { AdminAdminsPanel } from './AdminAdmins.tsx';
 import { AdminCobroPanel } from './AdminCobro.tsx';
 import { AdminCuentasPanel } from './AdminCuentas.tsx';
@@ -28,6 +29,7 @@ const SECCIONES = [
   ['cobro', 'Cobro y precios'],
   ['denuncias', 'Denuncias'],
   ['exchanges', 'Exchanges'],
+  ['bitin', 'Bitín'],
   ['admins', 'Admins'],
 ] as const;
 type Seccion = (typeof SECCIONES)[number][0];
@@ -48,7 +50,8 @@ const STATE_LABELS: Readonly<Record<string, string>> = {
 };
 
 const STYLE_LABELS: Readonly<Record<string, string>> = {
-  ilustracion: 'Ilustración',
+  ilustracion: 'Confeti',
+  bitin: 'Bitín',
   mano: 'Dibujo a mano',
   elegante: 'Elegante',
   propia: 'Con IA / imagen propia',
@@ -359,6 +362,7 @@ export function AdminPage() {
         {seccion === 'cobro' && <AdminCobroPanel />}
         {seccion === 'denuncias' && <AdminDenunciasPanel />}
         {seccion === 'exchanges' && <AdminExchangesPanel />}
+        {seccion === 'bitin' && <AdminBitinPanel />}
         {seccion === 'admins' && <AdminAdminsPanel />}
       </div>
     );

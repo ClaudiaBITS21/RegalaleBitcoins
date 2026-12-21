@@ -1,3 +1,4 @@
+import type { BitinConfig, BitinFila } from './bitin/escenas.ts';
 import type { Equivale, FundingUtxo, Lang, NetworkName } from '@regalale/core';
 
 // Cliente de la API propia (mismo origen). Nunca se manda la semilla ni las palabras:
@@ -390,6 +391,9 @@ export interface Purchase {
 const post = <T>(path: string, body: unknown) => call<T>(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 
 export const api = {
+  bitin: () => call<BitinConfig>('/api/bitin'),
+  adminBitin: () => call<BitinConfig>('/api/admin/bitin'),
+  adminSetBitin: (config: BitinFila) => post<BitinConfig>('/api/admin/bitin', config),
   products: () => call<Products>('/api/productos'),
   /** Contador de regalos realizados: solo el hito, o null mientras no cruce el piso. */
   counter: () => call<{ hito: string | null }>('/api/contador'),

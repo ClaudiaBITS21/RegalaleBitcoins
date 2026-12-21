@@ -434,4 +434,10 @@ export const tu: Partial<Record<Key, string>> = {
   'bitin.palabras.texto': "Pon las 4 palabras que te dieron por otro lado. Si no las tienes, quien te lo regaló te las puede reenviar desde su panel. Ojo: sirven solo para este regalo.",
   'bitin.palabras.textoDe': "Pon las 4 palabras que te dio {de} por otro lado. Si no las tienes, te las puede reenviar entrando a su panel. Ojo: sirven solo para este regalo.",
   'billetera.no': "No, ayúdame a crearla",
+  'bitin.listaInvitado.titulo': "¡Qué bien que te hayan invitado!",
+  'bitin.listaMonto.texto': "Elige el importe que quieras regalar. No hace falta regalar un bitcoin entero.",
+  'bitin.listaPesos.titulo': "También puedes regalar con una transferencia.",
+  'bitin.listaPesos.texto': "La transferencia va a quien creó la lista, que se encargará de convertirla a bitcoin.",
+  'bitin.montoRegalo.texto': "Elige cuánto quieres regalar. También puedes regalar una pequeña fracción de bitcoin.",
+  'bitin.listaCrear.texto': "Elige la ocasión y cuéntales a tus invitados para quién es el regalo.",
 };

@@ -1,8 +1,11 @@
+import { useBitinEscena } from './bitin/config.ts';
+import bitin3d from './bitin/bitin-hero-3d.webp';
+import arbolNavidad from './bitin/arbol-navidad-portada.webp';
+import camina from './bitin/bitin-camina.webp';
 import { useState } from 'preact/hooks';
-import { BitcoinB } from './content/BitcoinB.tsx';
 import { choiceLabel, giveHref, type OccasionChoice, OccasionPicker } from './content/OccasionPicker.tsx';
 import { ReasonsFan } from './content/ReasonsFan.tsx';
-import { HOME_SEASON, type HomeSeason } from './content/temporadaHome.ts';
+import { HOME_SEASON } from './content/temporadaHome.ts';
 import { SiteFooter, SiteHeader, useI18n } from './ui.tsx';
 
 // Home "Confeti" (docs/diseno/DISENO.md §2): hero naranja → ¿Qué festejamos? → Así de
@@ -83,51 +86,13 @@ function SeasonSky() {
   );
 }
 
-function GiftBox({ label, season }: { label: string; season: HomeSeason | null }) {
-  const box = season === 'navidad' ? '#e63946' : season === 'reyes' ? '#8e5bd8' : '#ff5d8f';
-  const ribbon = season === null ? '#ffffff' : '#ffd23f';
-  return (
-    <svg class="caja-regalo" viewBox={season === null ? '0 0 220 200' : '0 -24 220 224'} role="img" aria-label={label}>
-      <g class="moneda-salta">
-        <circle cx="110" cy="52" r="40" fill="#ffd23f" stroke="#1a1530" stroke-width="5" />
-        <BitcoinB cx={110} cy={52} h={42} color="#1a1530" />
-        {season === 'navidad' && (
-          <g transform="rotate(14 110 20)">
-            <path d="M74 22 C80 -6 112 -16 136 -2 C148 6 152 20 155 33 C146 20 136 14 125 15 C121 19 110 22 95 23 Z" fill="#e63946" stroke="#1a1530" stroke-width="4" stroke-linejoin="round" />
-            <rect x="69" y="15" width="70" height="15" rx="7.5" fill="#ffffff" stroke="#1a1530" stroke-width="4" />
-            <circle cx="156" cy="35" r="9" fill="#ffffff" stroke="#1a1530" stroke-width="4" />
-          </g>
-        )}
-        {season === 'reyes' && (
-          <g>
-            <path d="M80 20 L84 -6 L98 8 L110 -12 L122 8 L136 -6 L140 20 Z" fill="#ffd23f" stroke="#1a1530" stroke-width="4" stroke-linejoin="round" />
-            <circle cx="84" cy="-7" r="4.5" fill="#e63946" stroke="#1a1530" stroke-width="2.5" />
-            <circle cx="110" cy="-13" r="5" fill="#4cc9f0" stroke="#1a1530" stroke-width="2.5" />
-            <circle cx="136" cy="-7" r="4.5" fill="#2a9d5c" stroke="#1a1530" stroke-width="2.5" />
-          </g>
-        )}
-      </g>
-      <path d="M60 40 l-14 -10 M160 40 l14 -10" stroke="#1a1530" stroke-width="5" stroke-linecap="round" />
-      <rect x="34" y="104" width="152" height="90" rx="10" fill={box} stroke="#1a1530" stroke-width="5" />
-      <rect x="24" y="86" width="172" height="30" rx="8" fill={box} stroke="#1a1530" stroke-width="5" transform="rotate(-8 110 101)" />
-      <rect x="98" y="104" width="24" height="90" fill={ribbon} stroke="#1a1530" stroke-width="5" />
-      {season === 'navidad' && (
-        <g transform="translate(52 122)">
-          <path d="M0 0c6-9 18-9 21 0-7-1-9 6-21 0z" fill="#2a9d5c" stroke="#1a1530" stroke-width="2.5" />
-          <path d="M0 0c-4-10 4-18 11-15-6 3-2 10-11 15z" fill="#2a9d5c" stroke="#1a1530" stroke-width="2.5" />
-          <circle cx="1" cy="3" r="4.5" fill="#e63946" stroke="#1a1530" stroke-width="2" />
-          <circle cx="8" cy="5" r="4.5" fill="#e63946" stroke="#1a1530" stroke-width="2" />
-        </g>
-      )}
-    </svg>
-  );
-}
-
 export function Home({ testnet }: { testnet: boolean }) {
   const { t, lang } = useI18n();
   const [occasion, setOccasion] = useState<OccasionChoice | null>(null);
   const steps = [1, 2, 3] as const;
   const season = HOME_SEASON;
+  const bitinHome = useBitinEscena('home');
+  const bitinLista = useBitinEscena('homeLista');
 
   return (
     <div class="pagina pagina-home">
@@ -136,13 +101,13 @@ export function Home({ testnet }: { testnet: boolean }) {
           {t('red.prueba')}
         </p>
       )}
-      <section class="hero">
+      <section class={`hero hero-bitin${season === null ? "" : ` hero-bitin-${season}`}`}>
         <div class="hero-fondo">
           {season === null ? <Confetti /> : <SeasonSky />}
         </div>
         <div class="hero-contenido">
-          <SiteHeader onOrange />
-          <div class="hero-cuerpo">
+          <SiteHeader />
+          <div class={`hero-cuerpo${bitinHome.visible ? '' : ' hero-sin-bitin'}`}>
             <div class="hero-texto">
               {season !== null && <p class="hero-temporada">{t(`home.${season}.kicker`)}</p>}
               <h1>{t(season === null ? 'home.titulo' : `home.${season}.titulo`)}</h1>
@@ -159,7 +124,16 @@ export function Home({ testnet }: { testnet: boolean }) {
                 {t('home.lista')} →
               </a>
             </div>
-            <GiftBox label={t(season === null ? 'home.caja' : `home.${season}.caja`)} season={season} />
+            {bitinHome.visible && <div class="bitin-portada bitin-portada-3d">
+              {season === 'navidad'
+                ? <div class="bitin-portada-arbol" aria-hidden="true">
+                    <img class="bitin-arbol-base" src={arbolNavidad} alt="" decoding="async" />
+                    <img class="bitin-arbol-luces" src={arbolNavidad} alt="" decoding="async" />
+                  </div>
+                : <div class="bitin-portada-halo" aria-hidden="true" />}
+              <img class="bitin-portada-personaje" src={bitin3d} alt="Bitín" width={640} height={640} decoding="async" />
+              <div class="bitin-portada-globo">{bitinHome.texto()}</div>
+            </div>}
           </div>
         </div>
       </section>
@@ -201,7 +175,8 @@ export function Home({ testnet }: { testnet: boolean }) {
           <p class="razones-aviso">{t('razones.aviso')}</p>
         </section>
 
-        <section class="seccion grande">
+        <section class={`seccion grande grande-bitin${bitinLista.visible ? '' : ' grande-bitin-sin-guia'}`}>
+          {bitinLista.visible && <img src={camina} class="grande-bitin-figura" alt="" width={300} height={360} loading="lazy" />}
           <h2>{t('home.grande')}</h2>
           <p class="texto-suave">{t('home.grande.texto')}</p>
           <a class="boton boton-rosa" href="/listas/nueva">

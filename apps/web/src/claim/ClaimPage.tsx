@@ -10,7 +10,7 @@ import { occasionLabel } from '../content/occasions.ts';
 import type { Key, UiLang } from '../i18n/index.ts';
 import { Button, Layout, Notice, StepTitle, useI18n } from '../ui.tsx';
 import { AddressStep } from './AddressStep.tsx';
-import { Bitin, type BitinEscena, BitinVolver } from './Bitin.tsx';
+import { Bitin, type BitinEscena } from './Bitin.tsx';
 import { ConfirmStep } from './ConfirmStep.tsx';
 import { WordsStep } from './WordsStep.tsx';
 import { GuiaPasos } from './GuiaPasos.tsx';
@@ -52,10 +52,8 @@ export function ClaimPage({ id }: { id: string }) {
   const [sending, setSending] = useState(false);
   // Cada paso entra al historial (aj-033): el atrás del sistema vuelve un paso.
   const pasos = usePasosHistorial<Step>('reclamoPaso', ['regalo'], sending);
-  // Con Bitín (guiado) o directo: solo presentación, en memoria; no toca ninguna validación.
-  const [guiado, setGuiado] = useState(true);
   // «Ir directo» (15/12/2026): ya tiene billetera. Bitín acompaña hasta las palabras y después se
-  // salta la pregunta de la billetera y va a la dirección, con Bitín oculto (se puede volver a ver).
+  // salta la pregunta de la billetera y va a la dirección, sin cambiar la visibilidad editorial de Bitín.
   const [directo, setDirecto] = useState(false);
   // Eligió recibir en un exchange (15/12/2026): la dirección con la ayuda abierta y Bitín acorde.
   const [viaExchange, setViaExchange] = useState(false);
@@ -132,7 +130,6 @@ export function ClaimPage({ id }: { id: string }) {
       countEvent('palabras_ok', id);
       if (directo) {
         setViaExchange(false);
-        setGuiado(false);
         go('direccion');
       } else {
         go('billetera');
@@ -174,7 +171,6 @@ export function ClaimPage({ id }: { id: string }) {
           giver={own !== null}
           frag={entropy === null ? null : encodeGiftFragment(entropy)}
           onReceive={(conBitin) => {
-            setGuiado(true);
             setDirecto(!conBitin);
             go('palabras');
           }}
@@ -307,7 +303,7 @@ export function ClaimPage({ id }: { id: string }) {
 
   return (
     <Layout testnet={network === null ? !ALLOW_MAINNET : network.name !== 'mainnet'} onBack={back}>
-      {escena !== null && (guiado ? <Bitin escena={escena} de={gift?.de ?? null} onOcultar={() => setGuiado(false)} /> : <BitinVolver onMostrar={() => setGuiado(true)} />)}
+      {escena !== null && <Bitin escena={escena} de={gift?.de ?? null} ocasion={gift?.ocasion} />}
       {body}
     </Layout>
   );
@@ -365,7 +361,7 @@ function GiftCard({ gift, giver, frag, onReceive, onReload }: { gift: GiftView; 
       {gift.estado === 'activo' && !giver && (
         <>
           {/* Bitín da la bienvenida y pregunta: con su ayuda, o directo para quien ya sabe. */}
-          <Bitin escena="bienvenida" de={gift.de} />
+          <Bitin escena="bienvenida" de={gift.de} ocasion={gift.ocasion} />
           <Button onClick={() => onReceive(true)}>{t('reclamo.cta')}</Button>
           <Button kind="contorno" onClick={() => onReceive(false)}>
             {t('bitin.directo')}
