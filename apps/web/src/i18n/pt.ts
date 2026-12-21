@@ -800,6 +800,7 @@ export const pt: Dict = {
   'custodia.verificar.paso2': "Os testes automáticos do GitHub também a calculam a cada mudança e a deixam no registro: é uma testemunha que não depende de nós.",
   'custodia.verificar.paso3': "Ou gere você mesmo: com o código dessa versão, compile o site e deve dar a mesma impressão.",
   'custodia.verificar.limite': "Atenção: uma página alterada poderia mostrar uma impressão falsa aqui. Por isso o que vale é comparar fora (GitHub, ou gerando você mesmo).",
+  'custodia.verificar.giftem': "giftembitcoin.com é uma porta de entrada para este mesmo site: muda só o idioma das páginas públicas sem prefixo. A impressão e a verificação são as de regalalebitcoin.com.",
   'custodia.offline.titulo': "Ferramenta offline",
   'custodia.offline.p1': "Um arquivo que você baixa uma vez, confere e abre sem internet. Não depende do nosso servidor nem de esta página continuar existindo.",
   'custodia.offline.abrir': "Com o link e as 4 palavras de um presente, dá as 12 palavras e a senha para levá-lo ao Sparrow ou Electrum.",

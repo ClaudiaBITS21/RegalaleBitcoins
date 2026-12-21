@@ -799,6 +799,7 @@ export const en: Dict = {
   'custodia.verificar.paso2': "GitHub’s automatic tests also compute it on every change and leave it in their log: a witness that doesn’t depend on us.",
   'custodia.verificar.paso3': "Or build it yourself: with that version’s code, build the site and you should get the same fingerprint.",
   'custodia.verificar.limite': "Note: a tampered page could show a fake fingerprint here. That’s why what counts is comparing it elsewhere (GitHub, or building it yourself).",
+  'custodia.verificar.giftem': "giftembitcoin.com is a front door to this same website: only the language of the public pages without a language prefix changes. The fingerprint and the check are those of regalalebitcoin.com.",
   'custodia.offline.titulo': "Offline tool",
   'custodia.offline.p1': "A file you download once, check and open without internet. It doesn’t depend on our server or on this page still existing.",
   'custodia.offline.abrir': "With a gift’s link and 4 words, it gives you the 12 words and passphrase to take it to Sparrow or Electrum.",
