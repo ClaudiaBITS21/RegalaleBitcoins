@@ -1,6 +1,8 @@
 name: Deploy web mainnet
 
-# Publica la web de mainnet en Firebase Hosting (sitio regalalebitcoins). Solo a mano y solo
+# Publica la web de mainnet en Firebase Hosting: el sitio regalalebitcoins (regalalebitcoin.com) y el
+# sitio giftembitcoin (giftembitcoin.com, la misma web con las páginas públicas sin prefijo en
+# inglés), siempre juntos y desde la misma compilación (handoff 21/12/2026). Solo a mano y solo
 # desde main: no hay deploy automático por push. La API no se toca (ver docs/deploy.md).
 on:
   workflow_dispatch:
@@ -39,7 +41,24 @@ jobs:
         with:
           workload_identity_provider: projects/522829661671/locations/global/workloadIdentityPools/github/providers/github-oidc
           service_account: deploy-hosting@regalalebitcoins.iam.gserviceaccount.com
-      - run: npx --yes firebase-tools@15.33.0 deploy --only hosting:mainnet --project regalalebitcoins --non-interactive
+      # Las dos webs en el mismo comando: no hay forma de publicar una sola.
+      - run: npx --yes firebase-tools@15.33.0 deploy --only hosting:mainnet,hosting:giftem --project regalalebitcoins --non-interactive
+      # Si Firebase publicó una y falló en la otra, el workflow queda en rojo.
+      - name: Comprobar que las dos webs muestran el mismo commit
+        run: |
+          for url in https://regalalebitcoin.com/version.json https://giftembitcoin.com/version.json https://giftembitcoin.web.app/version.json; do
+            commit=""
+            for intento in 1 2 3 4 5 6; do
+              commit=$(curl -fsS -H 'Cache-Control: no-cache' "$url?c=$GITHUB_SHA-$intento" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).commit))" || true)
+              [ "$commit" = "$GITHUB_SHA" ] && break
+              sleep 10
+            done
+            echo "$url: ${commit:-sin respuesta}" | tee -a "$GITHUB_STEP_SUMMARY"
+            if [ "$commit" != "$GITHUB_SHA" ]; then
+              echo "$url no muestra el commit publicado ($GITHUB_SHA)." >&2
+              exit 1
+            fi
+          done
 
   # Copia de la herramienta sin conexión en GitHub (Claudia, 08/11/2026): si el sitio desaparece,
   # quien no la bajó la encuentra en las versiones publicadas del repo. Se vuelve a compilar acá

@@ -7,6 +7,7 @@ Todo vive en el proyecto de Google Cloud `regalalebitcoins`, región `southameri
 | Pieza | Dónde |
 |---|---|
 | Web | Firebase Hosting, sitio `regalalebitcoins` → https://regalalebitcoins.web.app |
+| Web de giftembitcoin.com | Firebase Hosting, sitio `giftembitcoin` (destino `giftem`) → https://giftembitcoin.web.app |
 | API | Cloud Run `regalalebitcoins-api` (imagen en Artifact Registry `regalalebitcoins/api`) |
 | Base | Cloud SQL Postgres 16 `regalalebitcoins-db`, base y usuario `regalale` |
 | Secretos | Secret Manager: `db-password`, `tareas-token`, `resend-api-key` |
@@ -57,12 +58,17 @@ público con el control de invocador desactivado (`--no-invoker-iam-check`), sol
 
 ```sh
 pnpm build && pnpm build:mainnet
-npx firebase deploy --only hosting:signet,hosting:mainnet --project regalalebitcoins
+npx firebase deploy --only hosting:signet,hosting:mainnet,hosting:giftem --project regalalebitcoins
 ```
+
+`mainnet` y `giftem` van siempre juntos en el mismo comando (ver «giftembitcoin.com»).
 
 **Mainnet desde GitHub Actions (desde el 18/10/2026):** workflow «Deploy web mainnet»
 (`.github/workflows/deploy.yml`), solo a mano (*Run workflow*) y solo desde `main`. Compila con
-`pnpm build:mainnet`, deja la huella en el resumen de la corrida y publica `hosting:mainnet`.
+`pnpm build:mainnet`, deja la huella en el resumen de la corrida y publica `hosting:mainnet` y
+`hosting:giftem` en el mismo comando. Después pide `version.json` a `regalalebitcoin.com`,
+`giftembitcoin.com` y `giftembitcoin.web.app`: si alguna no muestra el commit publicado, la corrida
+queda en rojo.
 Se autentica con federación de identidades (pool `github`, proveedor `github-oidc`) como la cuenta
 de servicio `deploy-hosting@regalalebitcoins.iam.gserviceaccount.com`: no hay claves guardadas.
 
@@ -107,15 +113,39 @@ cupones y la vista previa en inglés y portugués ya muestran `giftembitcoin.com
 4. Probar: `https://giftembitcoin.com/` lleva a `/en/` (o `/pt/`), `https://giftembitcoin.com/precios`
    a `/en/precios`, y un link de regalo `giftembitcoin.com/r/…#…` abre el regalo.
 
-Mejora posible, sin urgencia: un sitio de Firebase aparte para `giftembitcoin.com` que solo
-redirija con 301 desde el servidor (hoy, por un instante, se ve la página en castellano antes de
-pasar a la otra dirección).
+**Sitio propio (handoff 21/12/2026).** `giftembitcoin.com` tiene su sitio de Firebase,
+`giftembitcoin` (destino `giftem` en `.firebaserc`), que sirve la misma web con las páginas
+públicas sin prefijo en inglés: así la vista previa al pegar `giftembitcoin.com` en WhatsApp, X o
+Telegram (que no corren JavaScript) dice Gift’em Bitcoin, con la imagen en inglés. El paso a
+`regalalebitcoin.com/en/` o `/pt/` lo sigue haciendo `entradaGiftem` en el navegador.
+
+- No se compila dos veces: al final de `pnpm build:mainnet`, `apps/web/scripts/giftem.mjs` copia
+  `dist-mainnet` a `dist-giftem` y reemplaza cada página pública en castellano por la de inglés
+  (`en/index.html` → `index.html`, `en/precios.html` → `precios.html`…), recorriendo las mismas
+  páginas que el prerender. Canónicas, `og:url` y `hreflang` siguen en `regalalebitcoin.com/en/…`.
+  `version.json` es el mismo: una sola huella, la de `regalalebitcoin.com`.
+- En `firebase.json` las entradas `mainnet` y `giftem` son iguales salvo `target` y `public`; un
+  test (`apps/web/test/giftem.test.ts`) falla si difieren en otra cosa. Al cambiar una, cambiar la
+  otra.
+- Las dos webs se publican siempre juntas (ver «Web»). Signet no tiene segundo sitio.
+
+Pasos en la consola de Firebase, en este orden para que el dominio no quede sin sitio: crear el
+sitio `giftembitcoin`; si el permiso de `deploy-hosting@` es por sitio, dárselo también en el nuevo;
+publicar una vez con el workflow; recién ahí quitar `giftembitcoin.com` y `www.giftembitcoin.com`
+del sitio `regalalebitcoins` y agregarlos al nuevo (los registros DNS no cambian; puede pedir de
+nuevo el TXT de verificación y tardar en emitir el certificado).
+
+Probar: `curl -s https://giftembitcoin.com/ | grep -E 'og:(title|image|site_name)'` da Gift’em
+Bitcoin y `og-…-en.jpg` (lo mismo con `/precios`); `regalalebitcoin.com/` sigue con Regalale
+Bitcoin. WhatsApp guarda la vista previa por link: para verla nueva, pegar
+`https://giftembitcoin.com/?v=2`.
 
 ## Huella de cada versión (desde el 18/10/2026)
 
 `pnpm build:mainnet` compila el sitio, arma la herramienta sin conexión
 (`herramienta-sin-conexion.html`) y escribe `version.json` con la huella. Después de cada
-`firebase deploy --only hosting:mainnet`, agregar una fila a `docs/versiones.md` con la fecha, el
+publicación (`hosting:mainnet` y `hosting:giftem`, juntos), comprobar que las dos webs muestran el
+mismo commit (el workflow lo hace solo) y agregar una fila a `docs/versiones.md` con la fecha, el
 commit, la huella del sitio y la de la herramienta, y subirla. `/sin-custodia` explica cómo
 comprobarla.
 

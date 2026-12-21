@@ -1,5 +1,7 @@
 # Handoff 21/12/2026: vista previa de giftembitcoin.com (sitio propio, misma web)
 
+Estado: INTEGRADO (rama `claude/project-thread-h1d125`). Sitio `giftembitcoin` creado por Rodolfo el 21/12/2026; destino `giftem`. Los dos puntos ABIERTO siguen sin decidir: no se implementaron.
+
 Pedido de Rodolfo, 21/12/2026. Base: `main` 2528c45.
 
 ## El problema

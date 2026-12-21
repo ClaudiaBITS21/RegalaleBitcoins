@@ -1,6 +1,7 @@
 node_modules/
 dist/
 dist-mainnet/
+dist-giftem/
 dist-offline/
 dist-ssr/
 dist-ssr-mainnet/
