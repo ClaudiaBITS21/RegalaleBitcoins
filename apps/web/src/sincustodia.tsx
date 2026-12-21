@@ -99,6 +99,7 @@ pnpm build:mainnet`}</code>
           </li>
         </ol>
         <p class="texto-suave">{t('custodia.verificar.limite')}</p>
+        <p class="texto-suave">{t('custodia.verificar.giftem')}</p>
 
         <h3>{t('custodia.offline.titulo')}</h3>
         <p>{t('custodia.offline.p1')}</p>

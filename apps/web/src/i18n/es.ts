@@ -798,6 +798,7 @@ export const es = {
   'custodia.verificar.paso2': "Las pruebas automáticas de GitHub también la calculan en cada cambio y la dejan en su registro: es un testigo que no depende de nosotros.",
   'custodia.verificar.paso3': "O armala vos: con el código de esa versión, compilá el sitio y te tiene que dar la misma huella.",
   'custodia.verificar.limite': "Ojo: una página alterada podría mostrar una huella falsa acá. Por eso lo que vale es compararla afuera (GitHub, o armándola vos).",
+  'custodia.verificar.giftem': "giftembitcoin.com es una puerta de entrada a esta misma web: cambia solo el idioma de las páginas públicas sin prefijo. La huella y la comprobación son las de regalalebitcoin.com.",
   'custodia.offline.titulo': "Herramienta sin conexión",
   'custodia.offline.p1': "Un archivo que bajás una vez, comprobás y abrís sin internet. No depende de nuestro servidor ni de que esta página siga existiendo.",
   'custodia.offline.abrir': "Con el link y las 4 palabras de un regalo, te da las 12 palabras y la contraseña para llevarlo a Sparrow o Electrum.",
