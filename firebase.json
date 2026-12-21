@@ -304,6 +304,309 @@
       ]
     },
     {
+      "target": "giftem",
+      "public": "apps/web/dist-giftem",
+      "ignore": [
+        "**/.*"
+      ],
+      "redirects": [
+        {
+          "regex": "^/(?P<pagina>((en|pt|it)/)?(por-que|regalar|listas/nueva|precios|comparativa|empresas|exchange|sin-custodia|mediakit|privacidad))/$",
+          "destination": "/:pagina",
+          "type": 301
+        }
+      ],
+      "rewrites": [
+        {
+          "source": "/api/**",
+          "run": {
+            "serviceId": "regalalebitcoins-api-mainnet",
+            "region": "southamerica-east1"
+          }
+        },
+        {
+          "source": "/.well-known/oauth-protected-resource/**",
+          "run": {
+            "serviceId": "regalalebitcoins-api-mainnet",
+            "region": "southamerica-east1"
+          }
+        },
+        {
+          "source": "/.well-known/oauth-protected-resource",
+          "run": {
+            "serviceId": "regalalebitcoins-api-mainnet",
+            "region": "southamerica-east1"
+          }
+        },
+        {
+          "source": "/.well-known/oauth-authorization-server/**",
+          "run": {
+            "serviceId": "regalalebitcoins-api-mainnet",
+            "region": "southamerica-east1"
+          }
+        },
+        {
+          "source": "/.well-known/openid-configuration/**",
+          "run": {
+            "serviceId": "regalalebitcoins-api-mainnet",
+            "region": "southamerica-east1"
+          }
+        },
+        {
+          "source": "/r/**",
+          "run": {
+            "serviceId": "regalalebitcoins-api-mainnet",
+            "region": "southamerica-east1"
+          }
+        },
+        {
+          "source": "/c/**",
+          "run": {
+            "serviceId": "regalalebitcoins-api-mainnet",
+            "region": "southamerica-east1"
+          }
+        },
+        {
+          "source": "/cupones",
+          "destination": "/cupones.html"
+        },
+        {
+          "source": "/por-que",
+          "destination": "/por-que.html"
+        },
+        {
+          "source": "/regalar",
+          "destination": "/regalar.html"
+        },
+        {
+          "source": "/listas/nueva",
+          "destination": "/listas/nueva.html"
+        },
+        {
+          "source": "/precios",
+          "destination": "/precios.html"
+        },
+        {
+          "source": "/comparativa",
+          "destination": "/comparativa.html"
+        },
+        {
+          "source": "/empresas",
+          "destination": "/empresas.html"
+        },
+        {
+          "source": "/exchange",
+          "destination": "/exchange.html"
+        },
+        {
+          "source": "/sin-custodia",
+          "destination": "/sin-custodia.html"
+        },
+        {
+          "source": "/mediakit",
+          "destination": "/mediakit.html"
+        },
+        {
+          "source": "/privacidad",
+          "destination": "/privacidad.html"
+        },
+        {
+          "source": "/en/por-que",
+          "destination": "/en/por-que.html"
+        },
+        {
+          "source": "/en/regalar",
+          "destination": "/en/regalar.html"
+        },
+        {
+          "source": "/en/listas/nueva",
+          "destination": "/en/listas/nueva.html"
+        },
+        {
+          "source": "/en/precios",
+          "destination": "/en/precios.html"
+        },
+        {
+          "source": "/en/comparativa",
+          "destination": "/en/comparativa.html"
+        },
+        {
+          "source": "/en/empresas",
+          "destination": "/en/empresas.html"
+        },
+        {
+          "source": "/en/exchange",
+          "destination": "/en/exchange.html"
+        },
+        {
+          "source": "/en/sin-custodia",
+          "destination": "/en/sin-custodia.html"
+        },
+        {
+          "source": "/en/mediakit",
+          "destination": "/en/mediakit.html"
+        },
+        {
+          "source": "/en/privacidad",
+          "destination": "/en/privacidad.html"
+        },
+        {
+          "source": "/pt/por-que",
+          "destination": "/pt/por-que.html"
+        },
+        {
+          "source": "/pt/regalar",
+          "destination": "/pt/regalar.html"
+        },
+        {
+          "source": "/pt/listas/nueva",
+          "destination": "/pt/listas/nueva.html"
+        },
+        {
+          "source": "/pt/precios",
+          "destination": "/pt/precios.html"
+        },
+        {
+          "source": "/pt/comparativa",
+          "destination": "/pt/comparativa.html"
+        },
+        {
+          "source": "/pt/empresas",
+          "destination": "/pt/empresas.html"
+        },
+        {
+          "source": "/pt/exchange",
+          "destination": "/pt/exchange.html"
+        },
+        {
+          "source": "/pt/sin-custodia",
+          "destination": "/pt/sin-custodia.html"
+        },
+        {
+          "source": "/pt/mediakit",
+          "destination": "/pt/mediakit.html"
+        },
+        {
+          "source": "/pt/privacidad",
+          "destination": "/pt/privacidad.html"
+        },
+        {
+          "source": "/it/por-que",
+          "destination": "/it/por-que.html"
+        },
+        {
+          "source": "/it/regalar",
+          "destination": "/it/regalar.html"
+        },
+        {
+          "source": "/it/listas/nueva",
+          "destination": "/it/listas/nueva.html"
+        },
+        {
+          "source": "/it/precios",
+          "destination": "/it/precios.html"
+        },
+        {
+          "source": "/it/comparativa",
+          "destination": "/it/comparativa.html"
+        },
+        {
+          "source": "/it/empresas",
+          "destination": "/it/empresas.html"
+        },
+        {
+          "source": "/it/exchange",
+          "destination": "/it/exchange.html"
+        },
+        {
+          "source": "/it/sin-custodia",
+          "destination": "/it/sin-custodia.html"
+        },
+        {
+          "source": "/it/mediakit",
+          "destination": "/it/mediakit.html"
+        },
+        {
+          "source": "/it/privacidad",
+          "destination": "/it/privacidad.html"
+        },
+        {
+          "regex": "^/medios(/[A-Za-z0-9]{4,20})?/?$",
+          "destination": "/medios.html"
+        },
+        {
+          "regex": "^/(por-que|regalar|listas/nueva|precios|comparativa|empresas|exchange|sin-custodia|mediakit|privacidad|aporte|admin|admin/conector|panel|abrir|arrepentimiento|vincular|comprar)/?$",
+          "destination": "/app.html"
+        },
+        {
+          "regex": "^/(l/[A-Za-z0-9_-]{22}|invitacion/[A-Za-z0-9]{4,24}|de/[a-z0-9-]{1,32})/?$",
+          "destination": "/app.html"
+        }
+      ],
+      "headers": [
+        {
+          "source": "**",
+          "headers": [
+            {
+              "key": "Content-Security-Policy",
+              "value": "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; require-trusted-types-for 'script'; upgrade-insecure-requests"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "no-referrer"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            },
+            {
+              "key": "X-Frame-Options",
+              "value": "DENY"
+            },
+            {
+              "key": "Cross-Origin-Opener-Policy",
+              "value": "same-origin"
+            },
+            {
+              "key": "Permissions-Policy",
+              "value": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+            },
+            {
+              "key": "Strict-Transport-Security",
+              "value": "max-age=63072000; includeSubDomains"
+            }
+          ]
+        },
+        {
+          "source": "/assets/**",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "public, max-age=31536000, immutable"
+            }
+          ]
+        },
+        {
+          "source": "/**/*.html",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        },
+        {
+          "source": "**/!(*.*)",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "target": "signet",
       "public": "apps/web/dist",
       "ignore": [
