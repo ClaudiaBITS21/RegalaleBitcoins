@@ -38,6 +38,8 @@ const SUAVE = '#4b4660';
 const NARANJA = '#ff8a1f';
 const AMARILLO = '#ffd23f';
 const ROSA = '#ff5d8f';
+const CELESTE = '#4cc9f0';
+const CREMA = '#fff4d6';
 const TITULOS = '"Bricolage Grotesque", system-ui, sans-serif';
 const TEXTO = '"DM Sans", system-ui, sans-serif';
 
@@ -103,7 +105,7 @@ function centered(ctx: Ctx, lines: readonly string[], cx: number, top: number, l
 }
 
 /** La ilustración de la tapa como imagen: un <svg> de la página o la <img> de la imagen propia. */
-export async function artImage(el: Element | null): Promise<HTMLImageElement | null> {
+export async function artImage(el: Element | null, paraPapel = false): Promise<HTMLImageElement | null> {
   if (el === null) return null;
   const img = new Image();
   const own = el.querySelector('img');
@@ -134,6 +136,9 @@ export async function artImage(el: Element | null): Promise<HTMLImageElement | n
         asset.setAttribute('href', data);
       } catch { return null; }
     }
+    // El dibujo plano trae un fondo naranja entero: en papel va en crema, que gasta menos tinta y
+    // en blanco y negro no sale como un bloque gris.
+    if (paraPapel) clone.querySelector('[data-fondo]')?.setAttribute('fill', CREMA);
     const [, , vw, vh] = (clone.getAttribute('viewBox') ?? '0 0 320 250').split(/\s+/).map(Number);
     clone.setAttribute('width', String((vw ?? 320) * 4));
     clone.setAttribute('height', String((vh ?? 250) * 4));
@@ -147,51 +152,164 @@ export async function artImage(el: Element | null): Promise<HTMLImageElement | n
   }
 }
 
-function tapa(ctx: Ctx, t: CardTexts, art: HTMLImageElement | null, x: number, y: number, w: number, h: number) {
-  ctx.fillStyle = NARANJA;
-  ctx.fillRect(x, y, w, h);
-  const cx = x + w / 2;
-  const top = y + 11 * MM;
-  const bottom = y + h - 11 * MM;
-  // Ocasión en una píldora.
-  font(ctx, 700, 11, TEXTO);
-  const pw = Math.min(ctx.measureText(t.ocasion).width + 8 * MM, w - 20 * MM);
-  const ph = 11 * PT * 1.3 + 4 * MM;
-  roundRect(ctx, cx - pw / 2, top, pw, ph, ph / 2);
-  ctx.fillStyle = TINTA;
-  ctx.fill();
-  ctx.fillStyle = AMARILLO;
-  ctx.textAlign = 'center';
-  ctx.fillText(t.ocasion, cx, top + ph / 2 + 11 * PT * 0.35, pw - 6 * MM);
-  ctx.textAlign = 'left';
-  // Abajo: «Para», el nombre y «adentro hay un regalo».
-  font(ctx, 800, 30, TITULOS);
-  let size = 30;
-  while (size > 14 && ctx.measureText(t.nombre).width > w - 20 * MM) font(ctx, 800, --size, TITULOS);
-  const block = 12 * PT * 1.4 + 1 * MM + size * PT * 1.05 + 3 * MM + 11 * PT * 1.4;
-  let yy = bottom - block;
-  ctx.fillStyle = TINTA;
-  font(ctx, 400, 12, TEXTO);
-  yy += centered(ctx, [t.para], cx, yy, 12 * PT * 1.4) + 1 * MM;
+/** Lo más cerca del borde (y de los dobleces) que se imprime algo en la tapa. */
+const AIRE = 11 * MM;
+
+/** Rellena y contornea con tinta: así la forma se distingue también en blanco y negro. */
+function entintar(ctx: Ctx, path: Path2D, fill: string, line = 0.7 * MM) {
+  ctx.fillStyle = fill;
+  ctx.fill(path);
+  ctx.lineWidth = line;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = TINTA;
+  ctx.stroke(path);
+}
+
+/** Papelitos: [x, y, forma, color, giro], en mm desde el centro de la tapa y desde arriba. */
+type Papelito = readonly [number, number, 'tira' | 'punto' | 'estrella', string, number];
+const PAPELITOS: readonly Papelito[] = [
+  [-37, 14.5, 'estrella', AMARILLO, 0.2],
+  [-29.5, 20, 'tira', ROSA, 0.6],
+  [-25, 13, 'punto', CELESTE, 0],
+  [-18, 18.5, 'tira', NARANJA, -0.4],
+  [-10.5, 13.5, 'estrella', ROSA, -0.15],
+  [-4, 20, 'punto', AMARILLO, 0],
+  [2, 13.5, 'tira', CELESTE, 0.5],
+  [9.5, 19, 'estrella', NARANJA, 0.25],
+  [16.5, 13, 'punto', ROSA, 0],
+  [22.5, 18.5, 'tira', AMARILLO, -0.6],
+  [29, 13.5, 'tira', CELESTE, 0.4],
+  [37, 18, 'estrella', ROSA, -0.2],
+];
+
+function papelito(ctx: Ctx, x: number, y: number, [, , forma, color, giro]: Papelito) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(MM, MM);
+  ctx.rotate(giro);
+  const p = new Path2D();
+  if (forma === 'punto') p.arc(0, 0, 1.3, 0, Math.PI * 2);
+  else if (forma === 'tira') p.roundRect(-2.2, -0.9, 4.4, 1.8, 0.5);
+  else {
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? 2.9 : 1.3;
+      const ang = (Math.PI / 5) * i - Math.PI / 2;
+      p.lineTo(r * Math.cos(ang), r * Math.sin(ang));
+    }
+    p.closePath();
+  }
+  entintar(ctx, p, color, 0.5);
+  ctx.restore();
+}
+
+/** La ocasión en una cinta con las puntas cortadas, centrada en (cx, cy). */
+function cinta(ctx: Ctx, texto: string, cx: number, cy: number, maxW: number) {
+  const alto = 10 * MM;
+  const punta = 6 * MM;
+  let size = 15;
   font(ctx, 800, size, TITULOS);
-  yy += centered(ctx, [t.nombre], cx, yy, size * PT * 1.05) + 3 * MM;
-  font(ctx, 500, 11, TEXTO);
-  centered(ctx, [t.adentro], cx, yy, 11 * PT * 1.4);
-  // La ilustración, centrada en el espacio del medio.
+  while (size > 9 && ctx.measureText(texto).width > maxW - 2 * punta - 10 * MM) font(ctx, 800, --size, TITULOS);
+  const w = Math.min(ctx.measureText(texto).width + 10 * MM, maxW - 2 * punta);
+  for (const s of [1, -1]) {
+    const x0 = cx + s * (w / 2 - 3 * MM);
+    const x1 = cx + s * (w / 2 + punta);
+    const cola = new Path2D();
+    cola.moveTo(x0, cy - alto / 2 + 2 * MM);
+    cola.lineTo(x1, cy - alto / 2 + 2 * MM);
+    cola.lineTo(x1 - s * 2.6 * MM, cy + 2 * MM);
+    cola.lineTo(x1, cy + alto / 2 + 2 * MM);
+    cola.lineTo(x0, cy + alto / 2 + 2 * MM);
+    cola.closePath();
+    entintar(ctx, cola, NARANJA);
+  }
+  const frente = new Path2D();
+  frente.roundRect(cx - w / 2, cy - alto / 2, w, alto, 1.2 * MM);
+  entintar(ctx, frente, AMARILLO);
+  ctx.fillStyle = TINTA;
+  ctx.textAlign = 'center';
+  ctx.fillText(texto, cx, cy + size * PT * 0.34, w - 6 * MM);
+  ctx.textAlign = 'left';
+}
+
+/** El nombre lo más grande que entre: en un renglón o, si es largo, en dos. */
+function nombreEnRenglones(ctx: Ctx, nombre: string, width: number): { size: number; lines: string[] } {
+  const entra = (lines: string[], size: number) => {
+    font(ctx, 800, size, TITULOS);
+    return lines.every((l) => ctx.measureText(l).width <= width);
+  };
+  for (let size = 44; size >= 26; size--) if (entra([nombre], size)) return { size, lines: [nombre] };
+  for (let size = 26; size >= 14; size--) {
+    font(ctx, 800, size, TITULOS);
+    const lines = wrap(ctx, nombre, width);
+    if (lines.length <= 2 && entra(lines, size)) return { size, lines };
+  }
+  let size = 14;
+  while (size > 8 && !entra([nombre], size)) size--;
+  return { size, lines: [nombre] };
+}
+
+/**
+ * La tapa (25/12/2026): sobre el blanco del papel y sin nada cerca de los bordes, porque las
+ * impresoras no llegan al borde de la hoja y, al doblarla, un fondo o un marco dejaba una raya
+ * blanca en dos de los cuatro costados. Arriba de la ilustración, papelitos; abajo, la ocasión en una cinta. Todo
+ * lleva contorno de tinta y ningún texto depende del color: se lee igual en blanco y negro.
+ */
+function tapa(ctx: Ctx, t: CardTexts, art: HTMLImageElement | null, x: number, y: number, w: number, h: number) {
+  const cx = x + w / 2;
+  const width = w - 2 * AIRE;
+  const bottom = y + h - AIRE;
+  // De abajo hacia arriba: la bajada, el nombre y «Para».
+  const nombre = nombreEnRenglones(ctx, t.nombre, width);
+  const lhNombre = nombre.size * PT * 1.05;
+  font(ctx, 500, 11.5, TEXTO);
+  const bajada = wrap(ctx, t.adentro, width);
+  const lhBajada = 11.5 * PT * 1.35;
+  const lhPara = 13 * PT * 1.3;
+  const block = lhPara + nombre.lines.length * lhNombre + 6 * MM + bajada.length * lhBajada;
+
+  // La ilustración, enmarcada, entre los papelitos y la cinta.
+  const techo = y + AIRE + 13 * MM;
+  const piso = bottom - block - 9 * MM;
+  const k = art === null ? 0 : Math.min(width / art.naturalWidth, (piso - techo) / art.naturalHeight);
+  const aw = art === null ? width : art.naturalWidth * k;
+  const ah = art === null ? piso - techo : art.naturalHeight * k;
+  const sobra = (piso - techo - ah) / 2;
+  const ay = techo + sobra;
+  const caja = new Path2D();
+  caja.roundRect(cx - aw / 2, ay, aw, ah, 4 * MM);
   if (art !== null) {
-    const area = { top: top + ph + 6 * MM, bottom: bottom - block - 6 * MM };
-    const maxW = 75 * MM;
-    const maxH = Math.min(62 * MM, area.bottom - area.top);
-    const k = Math.min(maxW / art.naturalWidth, maxH / art.naturalHeight);
-    const aw = art.naturalWidth * k;
-    const ah = art.naturalHeight * k;
-    const ay = area.top + (area.bottom - area.top - ah) / 2;
     ctx.save();
-    roundRect(ctx, cx - aw / 2, ay, aw, ah, 4 * MM);
-    ctx.clip();
+    ctx.clip(caja);
     ctx.drawImage(art, cx - aw / 2, ay, aw, ah);
     ctx.restore();
   }
+  ctx.lineWidth = 0.9 * MM;
+  ctx.strokeStyle = TINTA;
+  ctx.stroke(caja);
+  for (const p of PAPELITOS) papelito(ctx, cx + p[0] * MM, y + sobra + p[1] * MM, p);
+  cinta(ctx, t.ocasion, cx, ay + ah, width);
+
+  let yy = bottom - block;
+  ctx.fillStyle = TINTA;
+  font(ctx, 500, 13, TEXTO);
+  yy += centered(ctx, [t.para], cx, yy, lhPara);
+  font(ctx, 800, nombre.size, TITULOS);
+  const ancho = Math.max(...nombre.lines.map((l) => ctx.measureText(l).width));
+  yy += centered(ctx, nombre.lines, cx, yy, lhNombre);
+  // Subrayado a mano alzada.
+  const sw = Math.min(Math.max(ancho * 0.8, 26 * MM), width) / 2;
+  ctx.beginPath();
+  ctx.moveTo(cx - sw, yy + 2.4 * MM);
+  ctx.bezierCurveTo(cx - sw * 0.4, yy + 0.6 * MM, cx + sw * 0.4, yy + 0.8 * MM, cx + sw, yy + 1.6 * MM);
+  ctx.lineWidth = 1.3 * MM;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = NARANJA;
+  ctx.stroke();
+  yy += 6 * MM;
+  font(ctx, 500, 11.5, TEXTO);
+  ctx.fillStyle = TINTA;
+  centered(ctx, bajada, cx, yy, lhBajada);
 }
 
 function contratapa(ctx: Ctx, t: CardTexts, x: number, y: number, w: number, h: number) {

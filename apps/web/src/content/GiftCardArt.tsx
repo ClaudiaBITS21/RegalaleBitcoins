@@ -441,7 +441,7 @@ export function GiftCardArt({
   const pill = chars * size * 0.58 + 32;
   return (
     <svg class={`arte-tarjeta${className ? ` ${className}` : ''}`} viewBox="0 0 320 250" aria-hidden="true" focusable="false">
-      <rect width="320" height="250" fill={FONDO} />
+      <rect data-fondo="true" width="320" height="250" fill={FONDO} />
       <Confeti p={PALETA} />
       <ellipse cx="160" cy="222" rx="100" ry="12" fill={TINTA} opacity=".2" />
       {motif(PALETA)}
