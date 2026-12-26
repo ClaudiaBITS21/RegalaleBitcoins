@@ -417,12 +417,12 @@ function ThanksMessage({ de, equivale }: { readonly de: string | null; readonly 
   const [copied, setCopied] = useState(false);
   return (
     <div class="caja agradecer">
-      <strong>{t('listo.gracias.titulo')}</strong>
-      <p>{t('listo.gracias.texto')}</p>
+      <strong>{t('listo.gracias.titulo', { de: name })}</strong>
+      <p>{t('listo.gracias.texto', { de: name })}</p>
       <textarea
         rows={3}
         value={text}
-        aria-label={t('listo.gracias.titulo')}
+        aria-label={t('listo.gracias.titulo', { de: name })}
         onInput={(e) => {
           setText((e.target as HTMLTextAreaElement).value);
           setCopied(false);

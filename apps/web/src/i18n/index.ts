@@ -4,6 +4,7 @@ import { it } from './it.ts';
 import { pt } from './pt.ts';
 import type { Trato } from './trato.ts';
 import { tu } from './tu.ts';
+import { formaVarios } from './varios.ts';
 
 export type UiLang = 'es' | 'pt' | 'en' | 'it';
 export type { Key, Trato };
@@ -17,8 +18,13 @@ export function format(template: string, vars: Readonly<Record<string, string | 
   return template.replace(/\{(\w+)\}/g, (match, name: string) => (name in vars ? String(vars[name]) : match));
 }
 
-/** En castellano con tú, la versión de tu.ts si la clave cambia; si no, la de siempre. */
+/**
+ * En castellano con tú, la versión de tu.ts si la clave cambia; si no, la de siempre. Si el nombre
+ * que va en la frase es de varias personas, la versión en plural (varios.ts).
+ */
 export function translate(lang: UiLang, key: Key, vars?: Readonly<Record<string, string | number>>, trato: Trato = 'vos'): string {
+  const plural = vars === undefined ? null : formaVarios(lang, key, vars, lang === 'es' && trato === 'tu');
+  if (plural !== null) return format(plural, vars);
   const text = lang === 'es' && trato === 'tu' ? (tu[key] ?? es[key]) : DICTS[lang][key];
   return format(text, vars);
 }

@@ -358,7 +358,7 @@ const MOTIFS: Readonly<Record<OccasionKey, Motif>> = {
 
 function Confeti({ p }: { p: Palette }) {
   return (
-    <>
+    <g data-confeti="true">
       <circle cx="40" cy="40" r="6" fill={AMARILLO} />
       <circle cx="282" cy="60" r="5" fill={p.d} />
       <rect x="258" y="160" width="8" height="16" rx="2" fill={p.c} transform="rotate(30 262 168)" />
@@ -367,7 +367,7 @@ function Confeti({ p }: { p: Palette }) {
       <circle cx="244" cy="112" r="5" fill={p.a} />
       <rect x="216" y="30" width="8" height="15" rx="2" fill={p.d} transform="rotate(-20 220 37)" />
       <circle cx="30" cy="210" r="4" fill={p.c} />
-    </>
+    </g>
   );
 }
 

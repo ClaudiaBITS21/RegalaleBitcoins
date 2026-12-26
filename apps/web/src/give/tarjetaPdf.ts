@@ -138,7 +138,11 @@ export async function artImage(el: Element | null, paraPapel = false): Promise<H
     }
     // El dibujo plano trae un fondo naranja entero: en papel va en crema, que gasta menos tinta y
     // en blanco y negro no sale como un bloque gris.
-    if (paraPapel) clone.querySelector('[data-fondo]')?.setAttribute('fill', CREMA);
+    // Tampoco lleva confeti (26/12/2026).
+    if (paraPapel) {
+      clone.querySelector('[data-fondo]')?.setAttribute('fill', CREMA);
+      clone.querySelector('[data-confeti]')?.remove();
+    }
     const [, , vw, vh] = (clone.getAttribute('viewBox') ?? '0 0 320 250').split(/\s+/).map(Number);
     clone.setAttribute('width', String((vw ?? 320) * 4));
     clone.setAttribute('height', String((vh ?? 250) * 4));
@@ -164,43 +168,6 @@ function entintar(ctx: Ctx, path: Path2D, fill: string, line = 0.7 * MM) {
   ctx.lineCap = 'round';
   ctx.strokeStyle = TINTA;
   ctx.stroke(path);
-}
-
-/** Papelitos: [x, y, forma, color, giro], en mm desde el centro de la tapa y desde arriba. */
-type Papelito = readonly [number, number, 'tira' | 'punto' | 'estrella', string, number];
-const PAPELITOS: readonly Papelito[] = [
-  [-37, 14.5, 'estrella', AMARILLO, 0.2],
-  [-29.5, 20, 'tira', ROSA, 0.6],
-  [-25, 13, 'punto', CELESTE, 0],
-  [-18, 18.5, 'tira', NARANJA, -0.4],
-  [-10.5, 13.5, 'estrella', ROSA, -0.15],
-  [-4, 20, 'punto', AMARILLO, 0],
-  [2, 13.5, 'tira', CELESTE, 0.5],
-  [9.5, 19, 'estrella', NARANJA, 0.25],
-  [16.5, 13, 'punto', ROSA, 0],
-  [22.5, 18.5, 'tira', AMARILLO, -0.6],
-  [29, 13.5, 'tira', CELESTE, 0.4],
-  [37, 18, 'estrella', ROSA, -0.2],
-];
-
-function papelito(ctx: Ctx, x: number, y: number, [, , forma, color, giro]: Papelito) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(MM, MM);
-  ctx.rotate(giro);
-  const p = new Path2D();
-  if (forma === 'punto') p.arc(0, 0, 1.3, 0, Math.PI * 2);
-  else if (forma === 'tira') p.roundRect(-2.2, -0.9, 4.4, 1.8, 0.5);
-  else {
-    for (let i = 0; i < 10; i++) {
-      const r = i % 2 === 0 ? 2.9 : 1.3;
-      const ang = (Math.PI / 5) * i - Math.PI / 2;
-      p.lineTo(r * Math.cos(ang), r * Math.sin(ang));
-    }
-    p.closePath();
-  }
-  entintar(ctx, p, color, 0.5);
-  ctx.restore();
 }
 
 /** La ocasión en una cinta con las puntas cortadas, centrada en (cx, cy). */
@@ -252,7 +219,8 @@ function nombreEnRenglones(ctx: Ctx, nombre: string, width: number): { size: num
 /**
  * La tapa (25/12/2026): sobre el blanco del papel y sin nada cerca de los bordes, porque las
  * impresoras no llegan al borde de la hoja y, al doblarla, un fondo o un marco dejaba una raya
- * blanca en dos de los cuatro costados. Arriba de la ilustración, papelitos; abajo, la ocasión en una cinta. Todo
+ * blanca en dos de los cuatro costados. Debajo de la ilustración, la ocasión en una cinta; sin confeti
+ * (26/12/2026). Todo
  * lleva contorno de tinta y ningún texto depende del color: se lee igual en blanco y negro.
  */
 function tapa(ctx: Ctx, t: CardTexts, art: HTMLImageElement | null, x: number, y: number, w: number, h: number) {
@@ -268,8 +236,8 @@ function tapa(ctx: Ctx, t: CardTexts, art: HTMLImageElement | null, x: number, y
   const lhPara = 13 * PT * 1.3;
   const block = lhPara + nombre.lines.length * lhNombre + 6 * MM + bajada.length * lhBajada;
 
-  // La ilustración, enmarcada, entre los papelitos y la cinta.
-  const techo = y + AIRE + 13 * MM;
+  // La ilustración, enmarcada, centrada entre el aire de arriba y el texto.
+  const techo = y + AIRE;
   const piso = bottom - block - 9 * MM;
   const k = art === null ? 0 : Math.min(width / art.naturalWidth, (piso - techo) / art.naturalHeight);
   const aw = art === null ? width : art.naturalWidth * k;
@@ -287,7 +255,6 @@ function tapa(ctx: Ctx, t: CardTexts, art: HTMLImageElement | null, x: number, y
   ctx.lineWidth = 0.9 * MM;
   ctx.strokeStyle = TINTA;
   ctx.stroke(caja);
-  for (const p of PAPELITOS) papelito(ctx, cx + p[0] * MM, y + sobra + p[1] * MM, p);
   cinta(ctx, t.ocasion, cx, ay + ah, width);
 
   let yy = bottom - block;
