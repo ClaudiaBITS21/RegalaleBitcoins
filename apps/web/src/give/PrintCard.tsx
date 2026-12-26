@@ -7,7 +7,6 @@ import { examplesFor, looksLikeLink, pickExample, REMATE_MAX, useExamples } from
 import { occasionLabel } from '../content/occasions.ts';
 import { type Key, translate } from '../i18n/index.ts';
 import { Button, useI18n } from '../ui.tsx';
-import { giftValueText } from '../valorRegalo.ts';
 import { marcaDe } from '../marca.ts';
 import { artImage, type CardTexts, canvasJpeg, drawCard, jpegToPdf, previewUrl } from './tarjetaPdf.ts';
 import { seedFromLink, useOpenedView } from '../tarjeta.ts';
@@ -57,13 +56,12 @@ export function PrintCard({ link, view: raw, conPlan }: { link: string; view: Gi
   const isLink = looksLikeLink(remate);
   const ok = !tooLong && !isLink;
 
-  const valor = giftValueText(view, lang);
   const texts: CardTexts = {
     ocasion: occasionLabel(view.ocasion, lang, view.ocasionLibre),
     para: r('tarjeta.para'),
     nombre: view.para ?? '',
-    // Con el valor, si quien regala eligió mostrarlo (25/10).
-    adentro: valor === null ? r('tarjeta.adentro') : r('tarjeta.adentroValor', { valor }),
+    // La misma frase en todas, sin el valor (Rodolfo, 25/12/2026): el monto se ve al abrirlo.
+    adentro: r('tarjeta.adentro'),
     remate: ok ? remate.trim() : '',
     hecho: r('tarjeta.hecho'),
     dominio: marcaDe(lang).dominio,
@@ -87,7 +85,7 @@ export function PrintCard({ link, view: raw, conPlan }: { link: string; view: Gi
     let alive = true;
     const timer = window.setTimeout(async () => {
       try {
-        const art = await artImage(artRef.current);
+        const art = await artImage(artRef.current, true);
         // data: y no blob:, que la política de seguridad del sitio no deja mostrar como imagen.
         const url = previewUrl(await drawCard(texts, link, art, marca));
         if (!alive) return;
@@ -107,7 +105,7 @@ export function PrintCard({ link, view: raw, conPlan }: { link: string; view: Gi
     countEvent('regalo_compartido', view.id);
     setBusy(true);
     try {
-      const art = await artImage(artRef.current);
+      const art = await artImage(artRef.current, true);
       const pdf = await jpegToPdf(await canvasJpeg(await drawCard(texts, link, art)));
       const url = URL.createObjectURL(pdf);
       const a = document.createElement('a');

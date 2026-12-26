@@ -46,7 +46,7 @@ export function SendStep({ gift, ceilingUsd, onAnother }: { gift: MadeGift; ceil
   const r = (key: Key, vars?: Record<string, string>) => translate(gift.lang as UiLang, key, vars, trato);
 
   const reason = occasionReason(gift.occasion, gift.lang as UiLang, gift.occasionFree);
-  const linkText = r('regalar.mandar.mensajeLink', { para: gift.to, link: gift.link, motivo: reason === '' ? '' : ` ${reason}` });
+  const linkText = r('regalar.mandar.mensajeLink', { de: view?.de ?? '', para: gift.to, link: gift.link, motivo: reason === '' ? '' : ` ${reason}` });
   const wordsText = r('regalar.mandar.mensajePalabras', { palabras: numberedWords(gift.words) });
   const href = (channel: 'whatsapp' | 'mail', text: string, subject: string) =>
     channel === 'whatsapp'

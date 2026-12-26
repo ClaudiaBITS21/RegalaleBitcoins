@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { api } from '../api.ts';
 import { format, type Key } from '../i18n/index.ts';
+import { pluralizarEditado, sonVarios } from '../i18n/varios.ts';
 import { useI18n } from '../ui.tsx';
 import type { BitinConfig, EscenaBitin } from './escenas.ts';
 
@@ -42,7 +43,7 @@ export function useBitinEscena(escena: EscenaBitin) {
       if (escena === 'homeLista') return '';
       const named = Boolean(de) && (escena === 'bienvenida' || escena === 'palabras');
       const override = vos ? (named ? row?.texto_de : row?.texto) : null;
-      return override != null ? format(override, { de: de ?? '' }) : t(`bitin.${escena}.${named ? 'textoDe' : 'texto'}` as Key, { de: de ?? '' });
+      return override != null ? format(named && sonVarios(de) ? pluralizarEditado(override) : override, { de: de ?? '' }) : t(`bitin.${escena}.${named ? 'textoDe' : 'texto'}` as Key, { de: de ?? '' });
     },
   };
 }
