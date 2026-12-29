@@ -5,4 +5,4 @@
 
 export type HomeSeason = 'navidad' | 'reyes';
 
-export const HOME_SEASON: HomeSeason | null = 'navidad';
+export const HOME_SEASON: HomeSeason | null = 'reyes';
