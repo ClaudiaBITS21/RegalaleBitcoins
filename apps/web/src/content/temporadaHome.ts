@@ -1,8 +1,16 @@
-// Tema de temporada de la home y de la vista previa al compartir (pedido de Rodolfo, 5/12/2026):
-// Navidad hasta el 28/12 inclusive, Reyes del 29/12 al 6/1 y, desde el 7/1, la de siempre. Se
-// cambia a mano con un PR en cada fecha: el build no mira el reloj, así la huella sigue siendo
-// reproducible y la página prerenderizada es igual a la que arma el navegador.
+import type { OccasionKey } from './occasions.ts';
+import { type Country, upcomingOccasion } from './temporada.ts';
 
+// Las dos portadas con arte y textos propios conservan sus ventanas originales.
+// Para las demás fechas, mostramos la portada normal con el acceso a la ocasión
+// solamente en los siete días anteriores (inclusive el mismo día).
+// Fecha local y país inyectados: sin reloj en el build ni servicios de geolocalización.
 export type HomeSeason = 'navidad' | 'reyes';
 
-export const HOME_SEASON: HomeSeason | null = 'navidad';
+export function homeOccasion(date: Date, country: Country): OccasionKey | null {
+  const month = date.getMonth();
+  const day = date.getDate();
+  if (month === 11 && day >= 5 && day <= 28) return 'navidad';
+  if (upcomingOccasion(date, country, 8, 'reyes') !== null) return 'reyes';
+  return upcomingOccasion(date, country, 7)?.key ?? null;
+}

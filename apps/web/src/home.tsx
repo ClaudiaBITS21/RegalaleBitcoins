@@ -2,10 +2,12 @@ import { useBitinEscena } from './bitin/config.ts';
 import bitin3d from './bitin/bitin-hero-3d.webp';
 import arbolNavidad from './bitin/arbol-navidad-portada.webp';
 import camina from './bitin/bitin-camina.webp';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { choiceLabel, giveHref, type OccasionChoice, OccasionPicker } from './content/OccasionPicker.tsx';
 import { ReasonsFan } from './content/ReasonsFan.tsx';
-import { HOME_SEASON } from './content/temporadaHome.ts';
+import { homeOccasion } from './content/temporadaHome.ts';
+import { browserCountry } from './content/temporada.ts';
+import type { OccasionKey } from './content/occasions.ts';
 import { SiteFooter, SiteHeader, useI18n } from './ui.tsx';
 
 // Home "Confeti" (docs/diseno/DISENO.md §2): hero naranja → ¿Qué festejamos? → Así de
@@ -90,7 +92,20 @@ export function Home({ testnet }: { testnet: boolean }) {
   const { t, lang } = useI18n();
   const [occasion, setOccasion] = useState<OccasionChoice | null>(null);
   const steps = [1, 2, 3] as const;
-  const season = HOME_SEASON;
+  // La primera vista (incluido el HTML prerenderizado) es la portada habitual.
+  // La ocasión local se resuelve en el navegador; no se persiste ni requiere un deploy.
+  const [nearby, setNearby] = useState<OccasionKey | null>(null);
+  useEffect(() => {
+    const update = () => setNearby(homeOccasion(new Date(), browserCountry('INT')));
+    update();
+    const timer = window.setInterval(update, 60_000);
+    window.addEventListener('focus', update);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', update);
+    };
+  }, []);
+  const season = nearby === 'navidad' || nearby === 'reyes' ? nearby : null;
   const bitinHome = useBitinEscena('home');
   const bitinLista = useBitinEscena('homeLista');
 
@@ -113,8 +128,8 @@ export function Home({ testnet }: { testnet: boolean }) {
               <h1>{t(season === null ? 'home.titulo' : `home.${season}.titulo`)}</h1>
               <p class="bajada">{t(season === null ? 'home.bajada' : `home.${season}.bajada`)}</p>
               <div class="hero-botones">
-                <a class="boton boton-primario boton-grande" href={season === null ? '/regalar' : giveHref({ key: season })}>
-                  {t(season === null ? 'home.regalar' : `home.${season}.regalar`)}
+                <a class="boton boton-primario boton-grande" href={nearby === null ? '/regalar' : giveHref({ key: nearby })}>
+                  {season !== null ? t(`home.${season}.regalar`) : nearby !== null ? t('home.regalarPara', { ocasion: choiceLabel({ key: nearby }, lang) }) : t('home.regalar')}
                 </a>
                 <a class="boton boton-blanco" href="/abrir">
                   {t('home.reclamar')}

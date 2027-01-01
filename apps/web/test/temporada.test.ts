@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { isOccasion, seasonalOccasion } from '../src/content/occasions.ts';
+import { homeOccasion } from '../src/content/temporadaHome.ts';
 import { COUNTRIES, detectCountry, easterSunday, upcomingOccasion } from '../src/content/temporada.ts';
 
 // Fecha local, como la ve la persona (mes 1 = enero, para leer los casos más fácil).
@@ -83,5 +84,38 @@ describe('Ocasión de temporada según el país', () => {
     for (const country of [...COUNTRIES, 'INT'] as const) {
       for (let d = 0; d < 366; d++) assert.ok(isOccasion(seasonalOccasion(new Date(2026, 0, 1 + d, 12), country)), `${country} día ${d}`);
     }
+  });
+});
+
+describe('Portada según fecha y país', () => {
+  it('conserva Navidad hasta el 28/12 y Reyes solo en países que lo tienen en su calendario', () => {
+    assert.notEqual(homeOccasion(at(2026, 12, 4), 'AR'), 'navidad');
+    assert.equal(homeOccasion(at(2026, 12, 5), 'US'), 'navidad');
+    assert.equal(homeOccasion(at(2026, 12, 28), 'BR'), 'navidad');
+    for (const country of ['AR', 'UY', 'ES', 'MX', 'IT'] as const) {
+      assert.equal(homeOccasion(at(2026, 12, 29), country), 'reyes');
+      assert.equal(homeOccasion(at(2027, 1, 6), country), 'reyes');
+      assert.equal(homeOccasion(at(2027, 1, 7), country), null);
+    }
+    for (const country of ['US', 'BR', 'CL', 'PT', 'INT'] as const) {
+      assert.equal(homeOccasion(at(2027, 1, 1), country), 'anionuevo');
+      assert.equal(homeOccasion(at(2027, 1, 2), country), null);
+    }
+  });
+
+  it('destaca otras fechas solo cuando están próximas y vuelve a la normalidad después', () => {
+    assert.equal(homeOccasion(at(2027, 10, 16), 'AR'), 'diamadre');
+    assert.equal(homeOccasion(at(2027, 10, 18), 'AR'), null);
+    assert.equal(homeOccasion(at(2027, 10, 16), 'BR'), null);
+    assert.equal(homeOccasion(at(2027, 6, 8), 'BR'), 'sanvalentin');
+    assert.equal(homeOccasion(at(2027, 6, 8), 'AR'), null);
+    assert.equal(homeOccasion(at(2027, 2, 6), 'AR'), null);
+    assert.equal(homeOccasion(at(2027, 2, 7), 'AR'), 'sanvalentin');
+    assert.equal(homeOccasion(at(2027, 2, 15), 'AR'), null);
+  });
+
+  it('usa el calendario internacional si faltan datos de país para la portada', () => {
+    assert.equal(detectCountry(['es'], 'UTC', 'INT'), 'INT');
+    assert.equal(detectCountry(['es-ES'], 'UTC', 'INT'), 'ES');
   });
 });

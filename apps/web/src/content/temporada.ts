@@ -77,9 +77,9 @@ const asCountry = (code: string): Country | null => ((COUNTRIES as readonly stri
  * País de quien entra, sin llamar a ningún servicio. La zona horaria dice dónde está la
  * persona (alguien en Buenos Aires con el navegador en inglés sigue festejando en octubre);
  * si la zona no es de un país conocido, vale la región del idioma (es-MX, pt-BR…). Una
- * zona o región reconocible pero sin fechas propias da INT; sin ningún dato, la Argentina.
+ * zona o región reconocible pero sin fechas propias da INT; sin ningún dato, el respaldo indicado (AR por defecto).
  */
-export function detectCountry(languages: readonly string[], timeZone: string | undefined): Country {
+export function detectCountry(languages: readonly string[], timeZone: string | undefined, fallback: Country = DEFAULT_COUNTRY): Country {
   if (timeZone !== undefined && timeZone !== '') {
     for (const [prefix, country] of TZ_PREFIX) if (timeZone === prefix || (prefix.endsWith('/') && timeZone.startsWith(prefix))) return country;
   }
@@ -92,16 +92,16 @@ export function detectCountry(languages: readonly string[], timeZone: string | u
     if (known !== null) return known;
     foreign = true;
   }
-  return foreign ? 'INT' : DEFAULT_COUNTRY;
+  return foreign ? 'INT' : fallback;
 }
 
 /** Lo que dice el navegador, envuelto para que nunca rompa la página. */
-export function browserCountry(): Country {
+export function browserCountry(fallback: Country = DEFAULT_COUNTRY): Country {
   try {
     const langs = typeof navigator === 'undefined' ? [] : (navigator.languages ?? [navigator.language]);
-    return detectCountry(langs, Intl.DateTimeFormat().resolvedOptions().timeZone);
+    return detectCountry(langs, Intl.DateTimeFormat().resolvedOptions().timeZone, fallback);
   } catch {
-    return DEFAULT_COUNTRY;
+    return fallback;
   }
 }
 
